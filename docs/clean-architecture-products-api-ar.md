@@ -1,7 +1,8 @@
 
-![alt text](<Clean Architecture API Blueprint-1.png>)
-
 # Clean Architecture في ASP.NET Core — مثال Products API
+
+<img width="1536" height="1024" alt="Clean Architecture API Blueprint-1" src="https://github.com/user-attachments/assets/12bbe2d3-f6a4-4cb3-8e5d-149f87348035" />
+
 
 > [!abstract] الفكرة في سطرين
 > هنقسم مشروع المنتجات لأجزاء، كل جزء له مسؤولية واضحة. والأهم إن اعتماد الكود يبقى ناحية قلب النظام: **Domain**، والتفاصيل الخارجية زي قاعدة البيانات تفضل برّه.
@@ -424,4 +425,4 @@ Three-Tier مش غلط. الاختيار على حسب حجم المشروع و�
 > `API` يستقبل HTTP، و`Application` ينفذ المطلوب، و`Domain` يحفظ مفاهيم وقواعد النظام، و`Infrastructure` يتعامل مع EF Core وقاعدة البيانات. الاعتماد يتجه ناحية القلب، والـDI يوصل العقد بالتنفيذ.
 
 
-![alt text](<Clean Architecture ASP.NET Core Cheat Sheet-1.png>)
+<img width="1536" height="1024" alt="Clean Architecture ASP NET Core Cheat Sheet-1" src="https://github.com/user-attachments/assets/b2d8927c-7b39-489a-bb9d-9cabe288c106" />
