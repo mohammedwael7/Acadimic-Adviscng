@@ -1,0 +1,115 @@
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-muted);
+}
+
+.field {
+  margin-bottom: var(--space-16);
+}
+
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: var(--space-8);
+}
+
+.field-box {
+  position: relative;
+}
+
+.field-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--space-40);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+}
+
+.field-input::placeholder {
+  color: var(--text-muted);
+}
+
+.field-input:focus {
+  border-color: var(--primary);
+}
+
+.field-input.has-error {
+  border-color: var(--error);
+}
+
+.field-icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-12);
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.field-toggle {
+  position: absolute;
+  top: 50%;
+  left: var(--space-12);
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: flex;
+}
+
+.field-error {
+  display: block;
+  margin-top: var(--space-4);
+  font-size: 12px;
+  color: var(--error);
+}
+
+.app-btn {
+  height: 48px;
+  padding: 0 var(--space-24);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.app-btn-dark {
+  background: #012a49;
+  color: var(--text-inverse);
+}
+
+.app-btn-dark:hover:not(:disabled) {
+  background: var(--primary);
+}
+
+.app-btn-accent {
+  background: var(--accent);
+  color: var(--primary);
+}
+
+.app-btn-accent:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+.alert-error {
+  background: var(--error-tint);
+  color: var(--error);
+  padding: var(--space-12);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: var(--space-16);
+}

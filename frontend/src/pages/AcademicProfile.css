@@ -1,0 +1,35 @@
+.profile-id {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  margin-bottom: var(--space-16);
+}
+.profile-id h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.profile-badge-slot { min-height: 24px; }
+.profile-input {
+  width: 260px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  outline: none;
+}
+.profile-input:focus { border-color: var(--primary); }
+.profile-actions { gap: var(--space-12); }
