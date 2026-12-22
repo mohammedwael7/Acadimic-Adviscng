@@ -207,7 +207,8 @@ jobs:
         run: |
           # أي تعديل على الفحوصات نفسها بيترفض
           git checkout -- .github frontend/eslint.config.js frontend/package.json 2>/dev/null || true
-          git add -A
+          # ناتج الـ Build مش متجاهل في backend/.gitignore، فبنستبعده هنا
+          git add -A -- . ':(exclude,glob)**/bin/**' ':(exclude,glob)**/obj/**' ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/dist/**'
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
