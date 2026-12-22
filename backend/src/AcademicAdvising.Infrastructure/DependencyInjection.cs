@@ -14,6 +14,9 @@ public static class DependencyInjection
     /// <summary>The connection string is never in Git: use User Secrets locally and an environment variable elsewhere.</summary>
     public const string ConnectionStringName = "AcademicAdvising";
 
+    /// <summary>Marks the health checks that decide whether the API can take traffic.</summary>
+    public const string ReadyTag = "ready";
+
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
@@ -21,6 +24,10 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>((provider, options) => options
             .UseSqlServer(RequiredConnectionString(configuration))
             .AddInterceptors(provider.GetRequiredService<EntityRulesInterceptor>()));
+
+        services.AddLogging();
+        services.AddHealthChecks()
+            .AddCheck<DatabaseHealthCheck>("database", tags: [ReadyTag], timeout: TimeSpan.FromSeconds(5));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IUserRepository, UserRepository>();

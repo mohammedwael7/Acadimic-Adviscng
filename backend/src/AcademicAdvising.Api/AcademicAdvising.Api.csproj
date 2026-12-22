@@ -7,7 +7,9 @@
     <ProjectReference Include="..\AcademicAdvising.Infrastructure\AcademicAdvising.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Asp.Versioning.OpenApi" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Serilog.AspNetCore" />
   </ItemGroup>
 </Project>
