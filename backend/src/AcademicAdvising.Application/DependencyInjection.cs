@@ -1,9 +1,17 @@
+using System.Globalization;
+using AcademicAdvising.Application.Common.Messaging;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AcademicAdvising.Application;
 
 public static class DependencyInjection
 {
-    /// <summary>Registers the use-case handlers. Feature threads add theirs here.</summary>
-    public static IServiceCollection AddApplication(this IServiceCollection services) => services;
+    /// <summary>Registers the use cases. A new handler or validator is found by itself.</summary>
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        // The people who read these messages are students and advisors, whatever the server's language is.
+        ValidatorOptions.Global.LanguageManager.Culture = CultureInfo.GetCultureInfo("ar");
+        return services.AddHandlersFrom(typeof(DependencyInjection).Assembly);
+    }
 }

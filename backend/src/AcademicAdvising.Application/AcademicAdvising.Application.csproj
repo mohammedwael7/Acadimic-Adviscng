@@ -3,6 +3,7 @@
     <ProjectReference Include="..\AcademicAdvising.Domain\AcademicAdvising.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
 </Project>
