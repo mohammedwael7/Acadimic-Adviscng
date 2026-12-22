@@ -1,0 +1,16 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+TestResults/
+
+# Node
+node_modules/
+dist/
+
+# Secrets
+.env
+.env.local
+appsettings.Local.json

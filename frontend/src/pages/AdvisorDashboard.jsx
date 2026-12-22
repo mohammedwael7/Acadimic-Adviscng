@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Users, FileText, AlertTriangle, CalendarDays, Info, ChevronLeft } from "lucide-react";
-import { Badge, val } from "../components/common/Shared";
+import { Badge } from "../components/common/Shared";
+import { val } from "../utils/val";
 import { useAuth } from "../context/AuthContext";
 import { getAdvisorDashboard } from "../services/advisorService";
 import "./Dashboard.css";
