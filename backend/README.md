@@ -37,6 +37,34 @@ dotnet ef database update -p src/AcademicAdvising.Infrastructure -s src/Academic
 dotnet run --project src/AcademicAdvising.Api
 ```
 
+`/health/live` answers when the process runs. `/health/ready` answers `Healthy` only when the database is reachable
+and has every migration. In Development, the OpenAPI document is at `/openapi/v1.json`.
+
+## Settings
+
+| Setting | Meaning |
+| --- | --- |
+| `ConnectionStrings:AcademicAdvising` | Required. A secret: User Secrets or an environment variable. |
+| `Cors:AllowedOrigins` | The addresses of the frontend, without a slash at the end. Development allows `http://localhost:5173`. Set it on every deployment, or browsers are refused. |
+| `RateLimiting:Login:PermitLimit`, `WindowSeconds` | Login attempts per address. The documents give no number, so 10 per 60 seconds is temporary (OQ-13). |
+
+Academic numbers never go here. They are rows in `AcademicRules`.
+
+## Add a use case
+
+1. In Application, write a command or query, its handler (`ICommandHandler` or `IQueryHandler`) and, if it takes input,
+   an `AbstractValidator`. They are registered by themselves, and the validator runs before the handler.
+2. Return `Result<T>`: a value, or an `Error` such as `Error.NotFound()` or `Error.RuleViolation(...)`. Validators check
+   the shape of the input. Academic rules belong to the Domain or the Rules Engine.
+3. In Api, derive the controller from `ApiControllerBase`, add `[ApiVersion(1)]` and
+   `[Route("api/v{version:apiVersion}/...")]`, and return `Respond(result)`.
+
+Every error is a ProblemDetails with `type`, `title`, `status`, `traceId`, `code` and, when there is a list, `errors`:
+`field` and `message` for 400, `ruleCode`, `severity` and `message` for 422.
+
+Logs hide the values of properties such as `Password`, `Token`, `NationalId` and `StudentCode`, and any number of 14 digits.
+Every line of a request carries the id that the response returns in `X-Correlation-Id`.
+
 ## Tests
 
 The Infrastructure tests need a real SQL Server. They start one in Docker, or use the server named in
@@ -46,6 +74,7 @@ The Infrastructure tests need a real SQL Server. They start one in Docker, or us
 dotnet test --project tests/AcademicAdvising.Domain.UnitTests                                    # one layer
 dotnet test --project tests/AcademicAdvising.Domain.UnitTests --filter-trait "Task=T03.08"       # one task
 dotnet test --project tests/AcademicAdvising.Infrastructure.Tests --filter-trait "Gate=T03"      # phase gate
+dotnet test --project tests/AcademicAdvising.Api.IntegrationTests --filter-trait "Gate=T02"      # phase gate
 dotnet test                                                                                      # everything
 ```
 

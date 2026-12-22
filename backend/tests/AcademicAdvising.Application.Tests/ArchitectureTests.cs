@@ -3,14 +3,19 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AcademicAdvising.Application.Tests;
 
-/// <summary>The layer holds only its ports today. The use cases of T04 onwards bring their own tests here.</summary>
 [Trait("Task", "T02.2")]
 public class ArchitectureTests
 {
     [Fact]
     public void The_application_layer_knows_no_database_and_no_web()
     {
-        string[] allowed = ["AcademicAdvising.Domain", "Microsoft.Extensions.DependencyInjection.Abstractions"];
+        string[] allowed =
+        [
+            "AcademicAdvising.Domain",
+            "FluentValidation",
+            "FluentValidation.DependencyInjectionExtensions",
+            "Microsoft.Extensions.DependencyInjection.Abstractions",
+        ];
 
         Assert.All(typeof(IUnitOfWork).Assembly.GetReferencedAssemblies(), reference =>
             Assert.True(allowed.Contains(reference.Name) || reference.Name!.StartsWith("System."), reference.Name));
