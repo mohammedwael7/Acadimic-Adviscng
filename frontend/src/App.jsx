@@ -24,6 +24,13 @@ import AdvisorMeetings from "./pages/AdvisorMeetings";
 import MeetingDetails from "./pages/MeetingDetails";
 import AdvisorNotifications from "./pages/AdvisorNotifications";
 import AdvisorSettings from "./pages/AdvisorSettings";
+import AdvisorStudent from "./pages/AdvisorStudent";
+import {
+  StudentOverviewTab,
+  StudentTranscriptTab,
+  StudentStudyPlanTab,
+  StudentRegistrationTab,
+} from "./pages/AdvisorStudentTabs";
 
 function App() {
   return (
@@ -44,6 +51,12 @@ function App() {
       >
         <Route path="/advisor/dashboard" element={<AdvisorDashboard />} />
         <Route path="/advisor/students" element={<Placeholder title="الطلاب" />} />
+        <Route path="/advisor/students/:id" element={<AdvisorStudent />}>
+          <Route index element={<StudentOverviewTab />} />
+          <Route path="transcript" element={<StudentTranscriptTab />} />
+          <Route path="study-plan" element={<StudentStudyPlanTab />} />
+          <Route path="registration" element={<StudentRegistrationTab />} />
+        </Route>
         <Route path="/advisor/meetings" element={<AdvisorMeetings />} />
          <Route path="/advisor/meetings/:id" element={<MeetingDetails />} />   
         <Route path="/advisor/notifications" element={<AdvisorNotifications />} />

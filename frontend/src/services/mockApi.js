@@ -620,3 +620,87 @@ export function advisorProfileSaveMock(phone) {
   advisorPhone = phone ?? "";
   return wait({ ok: true });
 }
+/* ---------- ملف الطالب عند المرشد ---------- */
+// ملف الباك فيه طالبة واحدة بس (portal.profile)، فملف الطالب عند المرشد بيرجّع بياناتها
+const findStudent = (id) =>
+  String(id) === String(pr.studentId) ? null : fail("الطالب غير موجود ضمن طلاب المرشد");
+
+const initials = (name) =>
+  name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join(" ");
+
+export function advisorStudentMock(id) {
+  return (
+    findStudent(id) ??
+    wait({
+      id: pr.studentId,
+      name: pr.fullNameAr,
+      initials: initials(pr.fullNameAr),
+      studentCode: pr.studentNumber,
+      division: pr.division.nameAr,
+      level: levelLabel,
+      year: sem.academicYear,
+      term: sem.term,
+    })
+  );
+}
+
+export const advisorStudentTranscriptMock = (id) => findStudent(id) ?? transcriptMock();
+
+export function advisorStudentStudyPlanMock(id) {
+  return (
+    findStudent(id) ??
+    studyPlanMock().then((plan) => ({
+      ...plan,
+      info: {
+        program: pr.program.nameAr,
+        planName: P.studyPlan.planName,
+        level: LEVELS[pr.academicLevel],
+        // متطلبات التخرج من اللايحة (مادة 9)، مش من studyPlan.totalRequiredCredits (144 في الملف)
+        totalCredits: P.academicRegulations.graduationMinimumCredits,
+      },
+    }))
+  );
+}
+
+const REQUEST_STATUS = {
+  Draft: { label: "مسودة", type: "muted" },
+  Submitted: { label: "مرسل", type: "info" },
+  Approved: { label: "مؤكد", type: "success" },
+  Rejected: { label: "مرفوض", type: "error" },
+};
+const ENROLL_STATUS = {
+  Registered: { label: "مسجل", type: "success" },
+  Dropped: { label: "محذوف", type: "muted" },
+  Withdrawn: { label: "منسحب", type: "muted" },
+};
+const catalogByCode = Object.fromEntries(P.academicRegulations.courseCatalog.map((c) => [c.code, c]));
+
+export function advisorStudentRegistrationMock(id) {
+  const r = P.registration;
+  const items = P.enrollments.items;
+  return (
+    findStudent(id) ??
+    wait({
+      semester: `${sem.term.replace("الفصل ", "")} · ${yearLabel}`,
+      // الملف مفيهوش تاريخ إرسال للطلب الحالي
+      submittedAt: r.currentRequest.submittedAt ? fmtDate(r.currentRequest.submittedAt) : "",
+      hours: P.enrollments.totalCredits,
+      count: P.enrollments.totalCourses,
+      status: REQUEST_STATUS[r.currentRequest.status] ?? null,
+      courses: items.map((e) => {
+        const cat = catalogByCode[e.courseCode];
+        return {
+          id: e.enrollmentId,
+          name: e.titleAr,
+          code: e.courseCode,
+          hours: e.creditHours,
+          // نوع المقرر من كتالوج اللايحة لو الكود موجود فيه، غير كده فاضي
+          type: cat ? (cat.required ? "إجباري" : "اختياري") : "",
+          status: ENROLL_STATUS[e.status] ?? null,
+        };
+      }),
+      // الملف مفيهوش سجل تغييرات لطلب التسجيل
+      log: [],
+    })
+  );
+}
