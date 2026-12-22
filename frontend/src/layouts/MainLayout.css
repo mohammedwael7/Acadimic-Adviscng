@@ -1,0 +1,20 @@
+.main-layout {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-page);
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.main-page {
+  padding: var(--space-32);
+}
+
+@media (max-width: 992px) {
+  .main-page {
+    padding: var(--space-16);
+  }
+}

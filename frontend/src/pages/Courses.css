@@ -1,0 +1,36 @@
+.courses-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 44px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+}
+
+.courses-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  background: transparent;
+}
+
+.courses-cta {
+  justify-content: flex-end;
+  margin-top: var(--space-16);
+  margin-bottom: var(--space-8);
+}
+
+.reason-row td {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding-top: 0;
+  height: auto;
+}
+
+.row-no-border td {
+  border-bottom: none;
+}
