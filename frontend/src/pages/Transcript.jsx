@@ -178,7 +178,8 @@
 
 import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
-import { Badge, val } from "../components/common/Shared";
+import { Badge } from "../components/common/Shared";
+import { val } from "../utils/format";
 import { getTranscript } from "../services/transcriptService";
 import { TRANSCRIPT_STATIC } from "./transcriptStatic";
 import "./Dashboard.css";
@@ -276,13 +277,11 @@ function TermCard({ t }) {
 }
 
 function Transcript() {
-  const [data, setData] = useState(null);
+  // البيانات الثابتة بتتحط كقيمة ابتدائية بدل setState جوه الـ effect
+  const [data, setData] = useState(USE_STATIC ? TRANSCRIPT_STATIC : null);
 
   useEffect(() => {
-    if (USE_STATIC) {
-      setData(TRANSCRIPT_STATIC);
-      return;
-    }
+    if (USE_STATIC) return;
     getTranscript()
       .then(setData)
       .catch(() => setData(null));
