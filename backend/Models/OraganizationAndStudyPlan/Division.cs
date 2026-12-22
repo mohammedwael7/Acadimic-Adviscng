@@ -9,7 +9,8 @@
         public bool IsActive { get; set; }
     
     }
-    public class ProgramDivision : Division
+    // جدول ربط بين Program و Division (many-to-many)، مش نوع من Division
+    public class ProgramDivision
     {
         public int ProgramId { get; set; }
         public int DivisionId { get; set; }
