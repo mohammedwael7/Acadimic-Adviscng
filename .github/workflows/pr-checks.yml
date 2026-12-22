@@ -1,0 +1,249 @@
+# فحص كل Pull Request قبل الـ Merge على main
+#
+# 1. checks:     يشغّل .github/scripts/ci-checks.sh (Lint + Build + Tests للفرونت والباك)
+# 2. auto-merge: لو كل حاجة نجحت والـ PR رايح على main، يعمل Squash merge لوحده
+# 3. auto-fix:   لو الفحص فشل، Claude يصلح الأخطاء، ويتأكد إن الفحص بقى ناجح،
+#                ويفتح PR بالإصلاح على فرع الـ PR الأصلي ويدمجه، وبعدين يعيد فحص الـ PR الأصلي
+#                (اللي هيتدمج على main لوحده لو نجح).
+#
+# مطلوب مرة واحدة في إعدادات الريبو:
+#   - Secret اسمه ANTHROPIC_API_KEY
+#   - Settings > Actions > General > Workflow permissions:
+#       "Read and write permissions" + "Allow GitHub Actions to create and approve pull requests"
+#
+# عشان توقفي الـ Auto-merge لـ PR معين: حطي عليه Label اسمه no-auto-merge، أو خليه Draft.
+
+name: PR Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  # بيستخدمه auto-fix عشان يعيد فحص الـ PR الأصلي بعد الإصلاح
+  # (الـ Push اللي بيعمله GITHUB_TOKEN مبيشغّلش pull_request تاني)
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "رقم الـ Pull Request"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  context:
+    name: PR info
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+      head_ref: ${{ steps.pr.outputs.head_ref }}
+      head_sha: ${{ steps.pr.outputs.head_sha }}
+      base_ref: ${{ steps.pr.outputs.base_ref }}
+      same_repo: ${{ steps.pr.outputs.same_repo }}
+      draft: ${{ steps.pr.outputs.draft }}
+      no_auto_merge: ${{ steps.pr.outputs.no_auto_merge }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+        run: |
+          gh pr view "$NUMBER" -R "$GITHUB_REPOSITORY" \
+            --json number,headRefName,headRefOid,baseRefName,isDraft,isCrossRepository,labels > pr.json
+          {
+            echo "number=$(jq -r .number pr.json)"
+            echo "head_ref=$(jq -r .headRefName pr.json)"
+            echo "head_sha=$(jq -r .headRefOid pr.json)"
+            echo "base_ref=$(jq -r .baseRefName pr.json)"
+            echo "same_repo=$(jq -r 'if .isCrossRepository then "false" else "true" end' pr.json)"
+            echo "draft=$(jq -r .isDraft pr.json)"
+            echo "no_auto_merge=$(jq -r '[.labels[].name] | index("no-auto-merge") != null' pr.json)"
+          } >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Lint, build and test
+    needs: context
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.context.outputs.head_sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run checks
+        run: |
+          set -o pipefail
+          bash .github/scripts/ci-checks.sh 2>&1 | tee ci.log
+
+      - name: Upload log for auto-fix
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-log
+          path: ci.log
+          retention-days: 3
+
+  auto-merge:
+    name: Auto-merge to main
+    needs: [context, checks]
+    if: >-
+      needs.checks.result == 'success' &&
+      needs.context.outputs.base_ref == 'main' &&
+      needs.context.outputs.same_repo == 'true' &&
+      needs.context.outputs.draft == 'false' &&
+      needs.context.outputs.no_auto_merge == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Squash merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.context.outputs.number }}
+          SHA: ${{ needs.context.outputs.head_sha }}
+        # --match-head-commit: ميدمجش لو حد عمل Push جديد بعد الفحص
+        run: gh pr merge "$NUMBER" -R "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$SHA"
+
+  auto-fix:
+    name: Auto-fix with Claude
+    needs: [context, checks]
+    # مبيصلحش PR جاي من Fork، ولا PR إصلاح عمله Claude نفسه (عشان ميدخلش في Loop)
+    if: >-
+      always() &&
+      needs.checks.result == 'failure' &&
+      needs.context.outputs.same_repo == 'true' &&
+      !startsWith(needs.context.outputs.head_ref, 'claude/fix-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ needs.context.outputs.number }}
+      HEAD_REF: ${{ needs.context.outputs.head_ref }}
+      FIX_BRANCH: claude/fix-pr-${{ needs.context.outputs.number }}
+    steps:
+      - name: Skip if a fix PR is already open
+        id: guard
+        run: |
+          open=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$FIX_BRANCH" --state open --json number --jq 'length')
+          echo "skip=$([ "$open" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.skip == 'false'
+        with:
+          ref: ${{ needs.context.outputs.head_ref }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        if: steps.guard.outputs.skip == 'false'
+        with:
+          name: ci-log
+          path: ${{ runner.temp }}/ci
+
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.skip == 'false'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.guard.outputs.skip == 'false'
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Claude fixes the failing checks
+        if: steps.guard.outputs.skip == 'false'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PULL REQUEST: #${{ needs.context.outputs.number }} (branch ${{ needs.context.outputs.head_ref }})
+
+            The CI checks for this pull request failed. The full log is at:
+            ${{ runner.temp }}/ci/ci.log
+            The checks are defined in .github/scripts/ci-checks.sh
+            (frontend: npm ci, lint, build, tests; backend: dotnet build, dotnet test).
+
+            Fix the code so that every check passes, then run
+            `bash .github/scripts/ci-checks.sh` to confirm.
+
+            Rules:
+            - Make the smallest change that fixes each error. Do not refactor or restyle unrelated code.
+            - Never weaken the checks: do not edit .github/, eslint.config.js, package.json scripts,
+              do not add eslint-disable comments, and do not delete or skip tests.
+            - Do not change academic rules or business logic to make a test pass. If a failure needs
+              a decision about the academic regulations, leave it unfixed and explain why.
+            - Do not commit, push or open pull requests. The workflow does that.
+            - Finish with a short summary of what you changed and why.
+          claude_args: |
+            --max-turns 40
+            --allowedTools Read,Edit,Write,Glob,Grep,Bash(bash .github/scripts/ci-checks.sh)
+
+      - name: Commit the fix to a new branch
+        if: steps.guard.outputs.skip == 'false'
+        id: commit
+        run: |
+          # أي تعديل على الفحوصات نفسها بيترفض
+          git checkout -- .github frontend/eslint.config.js frontend/package.json 2>/dev/null || true
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$FIX_BRANCH"
+          git commit -m "Fix CI failures in #$NUMBER (Claude auto-fix)"
+          git push --force -u origin "$FIX_BRANCH"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the fix
+        if: steps.commit.outputs.changed == 'true'
+        id: verify
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          bash .github/scripts/ci-checks.sh 2>&1 | tee verify.log
+
+      - name: Open the fix PR and merge it if verified
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          VERIFIED: ${{ steps.verify.outcome == 'success' }}
+        run: |
+          if [ "$VERIFIED" = "true" ]; then result="✅ الفحوصات نجحت بعد الإصلاح."; else result="❌ الفحوصات لسه فاشلة بعد الإصلاح، محتاج مراجعة يدوية."; fi
+          fix_pr=$(gh pr create -R "$GITHUB_REPOSITORY" --base "$HEAD_REF" --head "$FIX_BRANCH" \
+            --title "Auto-fix CI for #$NUMBER" \
+            --body "إصلاح تلقائي من Claude لأخطاء الفحص في #$NUMBER. $result")
+          if [ "$VERIFIED" = "true" ]; then
+            gh pr merge "$fix_pr" -R "$GITHUB_REPOSITORY" --squash --delete-branch
+            # إعادة فحص الـ PR الأصلي، ولو نجح هيتدمج على main لوحده
+            gh workflow run pr-checks.yml -R "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}" -f pr="$NUMBER"
+          else
+            gh pr comment "$NUMBER" -R "$GITHUB_REPOSITORY" --body "Claude حاول يصلح أخطاء الفحص لكن لسه فيه أخطاء: $fix_pr"
+          fi
+
+      - name: Report when nothing could be fixed
+        if: steps.guard.outputs.skip == 'false' && steps.commit.outputs.changed == 'false'
+        run: gh pr comment "$NUMBER" -R "$GITHUB_REPOSITORY" --body "الفحص فشل، وClaude معملش أي تعديل. راجعي سجل الـ Workflow."
