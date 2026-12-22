@@ -32,7 +32,7 @@ jobs:
       - run: npm run build
 
   backend:
-    name: Backend (build)
+    name: Backend (build, tests per layer)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,4 +42,14 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - run: dotnet build AcademicAdvisingProject.slnx
+      - run: dotnet build -c Release
+      # One step per layer, inner layer first, so a red step names the layer that broke.
+      - name: Domain layer
+        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Domain.UnitTests
+      - name: Application layer
+        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Application.Tests
+      # Testcontainers starts a real SQL Server in Docker.
+      - name: Infrastructure layer
+        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Infrastructure.Tests
+      - name: Api layer
+        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Api.IntegrationTests
