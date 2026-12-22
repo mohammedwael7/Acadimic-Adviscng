@@ -28,7 +28,8 @@ const STATUS = {
 
 const LEGEND = ["passed", "inProgress", "remaining", "planned"];
 
-function TermTable({ term, courses, isCurrent }) {
+// جدول فصل واحد، بتستخدمه صفحة الطالب وتاب الخطة عند المرشد
+export function TermTable({ term, courses, isCurrent }) {
   return (
     <section className={`card ${isCurrent ? "term-current" : ""}`}>
       <h3 className="dash-head-solo">

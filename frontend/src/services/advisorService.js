@@ -9,6 +9,10 @@ import {
   proposeMeetingMock,
   addMeetingNoteMock,
   scheduleMeetingMock,
+  advisorStudentMock,
+  advisorStudentTranscriptMock,
+  advisorStudentStudyPlanMock,
+  advisorStudentRegistrationMock,
 } from "./mockApi";
 
 export async function getAdvisorDashboard() {
@@ -56,5 +60,31 @@ export async function addMeetingNote(id, text) {
 export async function scheduleMeeting(payload) {
   if (USE_MOCK) return scheduleMeetingMock(payload);
   const res = await api.post("/advisor/meetings", payload);
+  return res.data;
+}
+/* ---------- ملف الطالب عند المرشد ---------- */
+// كل المسارات افتراضية، اتأكدي منها من الباك
+
+export async function getAdvisorStudent(id) {
+  if (USE_MOCK) return advisorStudentMock(id);
+  const res = await api.get(`/advisor/students/${id}`);
+  return res.data;
+}
+
+export async function getAdvisorStudentTranscript(id) {
+  if (USE_MOCK) return advisorStudentTranscriptMock(id);
+  const res = await api.get(`/advisor/students/${id}/transcript`);
+  return res.data;
+}
+
+export async function getAdvisorStudentStudyPlan(id) {
+  if (USE_MOCK) return advisorStudentStudyPlanMock(id);
+  const res = await api.get(`/advisor/students/${id}/study-plan`);
+  return res.data;
+}
+
+export async function getAdvisorStudentRegistration(id) {
+  if (USE_MOCK) return advisorStudentRegistrationMock(id);
+  const res = await api.get(`/advisor/students/${id}/registration`);
   return res.data;
 }

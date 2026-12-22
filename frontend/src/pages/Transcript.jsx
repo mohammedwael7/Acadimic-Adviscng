@@ -180,12 +180,10 @@ import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { Badge, val } from "../components/common/Shared";
 import { getTranscript } from "../services/transcriptService";
-import { TRANSCRIPT_STATIC } from "./transcriptStatic";
+import { TRANSCRIPT_STATIC, USE_STATIC } from "./transcriptStatic";
 import "./Dashboard.css";
 import "./Transcript.css";
 
-// true = بيانات ثابتة زي التصميم (مؤقتًا) | false = من الـ service والباك
-const USE_STATIC = true;
 
 const one = (n) => (n == null ? "" : Number(n).toFixed(1));
 const pct = (n) => (n == null ? "" : `${Number(n).toFixed(2)}%`);
@@ -275,29 +273,13 @@ function TermCard({ t }) {
   );
 }
 
-function Transcript() {
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    if (USE_STATIC) {
-      setData(TRANSCRIPT_STATIC);
-      return;
-    }
-    getTranscript()
-      .then(setData)
-      .catch(() => setData(null));
-  }, []);
-
+// محتوى السجل (من غير عنوان الصفحة)، بتستخدمه صفحة الطالب وتاب السجل عند المرشد
+export function TranscriptContent({ data }) {
   const s = data?.summary;
   const terms = data?.terms ?? [];
 
   return (
-    <div className="dash">
-      <div>
-        <h1 className="dash-title">السجل الأكاديمي</h1>
-        <p className="dash-sub">نتائج دراسية حسب العام والفصل الدراسي</p>
-      </div>
-
+    <>
       {/* ملخص السجل المعتمد */}
       <section className="card">
         <h3 className="dash-head-solo">ملخص السجل المعتمد</h3>
@@ -320,34 +302,59 @@ function Transcript() {
             <>
               {val(s.qualityPoints)} نقطة ÷ {val(s.gpaHours)} ساعة محتسبة في المعدل ={" "}
               <bdi className="tr-ltr">{val(s.gpa)} / 4.00</bdi>
-            </>
-          ) : (
-            ""
-          )}
-        </p>
-        <p className="note">سلم الدرجات: A = 4.0 · B+ = 3.5 · B = 3.0 · C = 2.0 · F = 0.0 · W = منسحب</p>
-      </section>
+          </>
+        ) : (
+          ""
+        )}
+      </p>
+      <p className="note">سلم الدرجات: A = 4.0 · B+ = 3.5 · B = 3.0 · C = 2.0 · F = 0.0 · W = منسحب</p>
+    </section>
 
-      {/* الفصول: بتظهر بس لو فيها بيانات، والفصل الجديد بيظهر لوحده بعد اعتماده */}
-      {terms.map((t) => (
-        <TermCard t={t} key={t.id ?? `${t.academicYear}-${t.term}`} />
-      ))}
+    {/* الفصول: بتظهر بس لو فيها بيانات، والفصل الجديد بيظهر لوحده بعد اعتماده */}
+    {terms.map((t) => (
+      <TermCard t={t} key={t.id ?? `${t.academicYear}-${t.term}`} />
+    ))}
 
-      {data && terms.length === 0 && (
-        <div className="empty-box">
-          <span className="empty-icon"><CalendarDays size={22} /></span>
-          <strong>لا توجد نتائج معتمدة بعد</strong>
-          <p>ستظهر نتائج كل فصل هنا بعد اعتمادها.</p>
-        </div>
-      )}
+    {data && terms.length === 0 && (
+      <div className="empty-box">
+        <span className="empty-icon"><CalendarDays size={22} /></span>
+        <strong>لا توجد نتائج معتمدة بعد</strong>
+        <p>ستظهر نتائج كل فصل هنا بعد اعتمادها.</p>
+      </div>
+    )}
 
-      {/* كيف تحتسب النتائج */}
-      <section className="tr-how">
-        <h4>كيف تُحتسب النتائج؟</h4>
-        <p>المقرر الراسب F يظل ظاهرًا ويدخل في حساب المعدل بصفر نقاط دون ساعات مكتسبة.</p>
-        <p>المقرر المنسحب W يظل ظاهرًا لكنه لا يدخل في المعدل ولا في الساعات المكتسبة.</p>
-        <p>لا تُحتسب مقررات الفصل الحالي قبل اعتماد نتائجها.</p>
-      </section>
+    {/* كيف تحتسب النتائج */}
+    <section className="tr-how">
+      <h4>كيف تُحتسب النتائج؟</h4>
+      <p>المقرر الراسب F يظل ظاهرًا ويدخل في حساب المعدل بصفر نقاط دون ساعات مكتسبة.</p>
+      <p>المقرر المنسحب W يظل ظاهرًا لكنه لا يدخل في المعدل ولا في الساعات المكتسبة.</p>
+      <p>لا تُحتسب مقررات الفصل الحالي قبل اعتماد نتائجها.</p>
+    </section>
+    </>
+  );
+}
+
+function Transcript() {
+  const [data, setData] = useState(null);
+
+  useEffect(() => {
+    if (USE_STATIC) {
+      setData(TRANSCRIPT_STATIC);
+      return;
+    }
+    getTranscript()
+      .then(setData)
+      .catch(() => setData(null));
+  }, []);
+
+  return (
+    <div className="dash">
+      <div>
+        <h1 className="dash-title">السجل الأكاديمي</h1>
+        <p className="dash-sub">نتائج دراسية حسب العام والفصل الدراسي</p>
+      </div>
+
+      <TranscriptContent data={data} />
 
       <p className="dash-footer">جامعة الزقازيق · نظام الإرشاد الأكاديمي</p>
     </div>
