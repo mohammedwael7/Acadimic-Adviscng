@@ -2,8 +2,6 @@ import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import "./Shared.css";
 
-export const val = (v, suffix = "") => (v === undefined || v === null ? "" : `${v}${suffix}`);
-
 export function SectionHead({ title, to }) {
   return (
     <div className="dash-head">
