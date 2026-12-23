@@ -41,9 +41,12 @@ public sealed class SqlServerFixture : IAsyncLifetime
         new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(NewDatabase()).Options);
 
     /// <summary>The whole application on its own migrated database, for work that needs its own transaction.</summary>
-    public async Task<ServiceProvider> CreateApplicationAsync()
+    /// <param name="replace">Replaces services with the ones a test controls.</param>
+    /// <param name="settings">More settings, such as Email:Host.</param>
+    public async Task<ServiceProvider> CreateApplicationAsync(
+        Action<IServiceCollection>? replace = null, params (string Key, string Value)[] settings)
     {
-        var services = BuildServices(NewDatabase());
+        var services = BuildServices(NewDatabase(), replace, settings);
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
         return services;
@@ -83,12 +86,15 @@ public sealed class SqlServerFixture : IAsyncLifetime
     private string ConnectionTo(string database) =>
         new SqlConnectionStringBuilder(_server) { InitialCatalog = database }.ConnectionString;
 
-    private static ServiceProvider BuildServices(string connection)
+    private static ServiceProvider BuildServices(
+        string connection, Action<IServiceCollection>? replace = null, params (string Key, string Value)[] settings)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection([new($"ConnectionStrings:{DependencyInjection.ConnectionStringName}", connection)])
+            .AddInMemoryCollection(settings.Select(s => KeyValuePair.Create(s.Key, (string?)s.Value)))
             .Build();
-        return new ServiceCollection().AddApplication().AddInfrastructure(configuration)
-            .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        var services = new ServiceCollection().AddApplication().AddInfrastructure(configuration);
+        replace?.Invoke(services);
+        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 }
