@@ -131,8 +131,38 @@ public sealed class ConstraintTests(SqlServerFixture fixture) : DatabaseTest(fix
     {
         var course = await CourseAsync();
 
-        await AssertRejectedAsync("UQ_Courses_CourseCode",
+        await AssertRejectedAsync("UQ_Courses_CourseCode_CodeVariant",
             new Course(course.CourseCode, "آخر", 3, CourseScope.Department, 1, departmentId: 1));
+    }
+
+    [Fact]
+    [Trait("Task", "T04.7")]
+    public async Task A_code_can_name_a_second_course_once()
+    {
+        var course = await CourseAsync();
+        await SaveAsync(Second());
+
+        await AssertRejectedAsync("UQ_Courses_CourseCode_CodeVariant", Second());
+
+        Course Second() => new(course.CourseCode, "آخر", 3, CourseScope.Department, 1, 1, codeVariant: "ب");
+    }
+
+    [Fact]
+    [Trait("Task", "T04.7")]
+    public async Task A_plan_prerequisite_belongs_to_a_course_of_the_plan_and_is_another_course()
+    {
+        var semester = await SemesterAsync();
+        var (course, other) = (await CourseAsync(), await CourseAsync());
+        var plan = StudyPlan.ForProgram(1, "خطة", 1, semester.SemesterId, 108);
+        plan.AddRequiredCourse(course.CourseId, 1, 3, 2, 1);
+        await SaveAsync(plan);
+
+        await AssertSqlRejectedAsync("CK_StudyPlanCoursePrerequisites_NotSelf", $"""
+            INSERT StudyPlanCoursePrerequisites VALUES ({plan.StudyPlanId}, {course.CourseId}, 1, {course.CourseId})
+            """);
+        await AssertSqlRejectedAsync("FK_StudyPlanCoursePrerequisites_StudyPlanCourses", $"""
+            INSERT StudyPlanCoursePrerequisites VALUES ({plan.StudyPlanId}, {other.CourseId}, 1, {course.CourseId})
+            """);
     }
 
     [Fact]

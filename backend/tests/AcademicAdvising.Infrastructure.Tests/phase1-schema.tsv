@@ -2,6 +2,8 @@
 #   AdvisingMeetings.PreferredAt and AlternativeAt are removed (decision 3 of the threads review).
 #   AuditLogs.ActionCategory is nvarchar(20), because its value ViewDelegated does not fit nvarchar(12).
 #   Notifications.AbsenceEventId has no foreign key until Phase 2.
+#   StudyPlanCourses.CreditHours and UnknownPrerequisites, StudyPlanCoursePrerequisites and Courses.CodeVariant are
+#   added, because hours and prerequisites differ between plans (user's decision of 23 December 2026).
 # RefreshTokens and the RowVersion columns are technical, so the test lists them separately.
 # Table	Column	Type	Nullability	Key	Default
 Roles	RoleId	int	NOT NULL	PK	
@@ -87,7 +89,8 @@ GradePublications	IsPublished	bit	NOT NULL		0
 GradePublications	PublishedAt	datetime2	NULL		
 GradePublications	PublishedByUserId	int	NULL	FK→Users	
 Courses	CourseId	int	NOT NULL	PK	
-Courses	CourseCode	nvarchar(20)	NOT NULL	UQ	
+Courses	CourseCode	nvarchar(20)	NOT NULL		
+Courses	CodeVariant	nvarchar(20)	NULL		
 Courses	TitleAr	nvarchar(200)	NOT NULL		
 Courses	TitleEn	nvarchar(200)	NULL		
 Courses	CreditHours	tinyint	NOT NULL		
@@ -124,10 +127,16 @@ StudyPlans	UpdatedAt	datetime2	NULL
 StudyPlanCourses	StudyPlanId	int	NOT NULL	PK, FK→StudyPlans	
 StudyPlanCourses	CourseId	int	NOT NULL	PK, FK→Courses	
 StudyPlanCourses	CategoryId	int	NOT NULL	FK→RequirementCategories	
+StudyPlanCourses	CreditHours	tinyint	NOT NULL		
 StudyPlanCourses	IsRequired	bit	NOT NULL		1
 StudyPlanCourses	ElectiveGroupId	int	NULL	FK→PlanElectiveGroups	
 StudyPlanCourses	RecommendedLevel	tinyint	NULL		
 StudyPlanCourses	RecommendedTerm	tinyint	NULL		
+StudyPlanCourses	UnknownPrerequisites	nvarchar(100)	NULL		
+StudyPlanCoursePrerequisites	StudyPlanId	int	NOT NULL	PK, FK→StudyPlanCourses	
+StudyPlanCoursePrerequisites	CourseId	int	NOT NULL	PK, FK→StudyPlanCourses	
+StudyPlanCoursePrerequisites	GroupNo	tinyint	NOT NULL	PK	
+StudyPlanCoursePrerequisites	PrerequisiteCourseId	int	NOT NULL	PK, FK→Courses	
 PlanElectiveGroups	ElectiveGroupId	int	NOT NULL	PK	
 PlanElectiveGroups	StudyPlanId	int	NOT NULL	FK→StudyPlans	
 PlanElectiveGroups	NameAr	nvarchar(150)	NOT NULL		

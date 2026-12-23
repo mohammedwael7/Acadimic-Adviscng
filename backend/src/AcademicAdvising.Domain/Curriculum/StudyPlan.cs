@@ -76,16 +76,23 @@ public sealed class StudyPlan : IAuditable
         return group;
     }
 
-    public void AddRequiredCourse(int courseId, int categoryId, byte? level = null, byte? term = null) =>
-        AddCourse(new StudyPlanCourse(courseId, categoryId, null, level, term));
+    public void AddRequiredCourse(int courseId, int categoryId, byte creditHours, byte? level, byte? term) =>
+        AddCourse(new StudyPlanCourse(courseId, categoryId, null, creditHours, level, term));
 
     public void AddElectiveCourse(
-        int courseId, int categoryId, PlanElectiveGroup group, byte? level = null, byte? term = null)
+        int courseId, int categoryId, PlanElectiveGroup group, byte creditHours, byte? level, byte? term)
     {
         Guard.That(_electiveGroups.Contains(group), Guard.InvalidValue,
             "The elective group belongs to another study plan.");
-        AddCourse(new StudyPlanCourse(courseId, categoryId, group, level, term));
+        AddCourse(new StudyPlanCourse(courseId, categoryId, group, creditHours, level, term));
     }
+
+    /// <summary>The course needs one of these courses, besides its other prerequisites.</summary>
+    public void AddPrerequisite(int courseId, IReadOnlyCollection<int> oneOf) =>
+        DraftCourse(courseId).AddPrerequisite(oneOf);
+
+    public void NoteUnknownPrerequisites(int courseId, string codes) =>
+        DraftCourse(courseId).NoteUnknownPrerequisites(codes);
 
     public void SetRequirement(int categoryId, short minCredits)
     {
@@ -114,6 +121,13 @@ public sealed class StudyPlan : IAuditable
         Guard.That(_courses.All(c => c.CourseId != course.CourseId), "DUPLICATE_COURSE",
             "The course is already in the plan.");
         _courses.Add(course);
+    }
+
+    private StudyPlanCourse DraftCourse(int courseId)
+    {
+        EnsureDraft();
+        return _courses.SingleOrDefault(c => c.CourseId == courseId)
+            ?? throw new DomainException(Guard.InvalidValue, "The course is not in the plan.");
     }
 
     private void EnsureDraft() => Guard.State(Status == StudyPlanStatus.Draft, Status, "edit the study plan");

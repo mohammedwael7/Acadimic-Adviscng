@@ -1,19 +1,25 @@
 namespace AcademicAdvising.Domain.Curriculum;
 
-/// <param name="Code">The course code.</param>
-/// <param name="CreditHours">The course's hours.</param>
+/// <param name="Code">The course key.</param>
+/// <param name="CreditHours">The course's hours in this plan.</param>
 /// <param name="Category">The code of its requirement category.</param>
 /// <param name="Level">Null only for a university requirement, which can be taken at any level.</param>
 /// <param name="Term">1 or 2, or null together with the level.</param>
 /// <param name="Group">The name of its elective group, or null for a required course.</param>
+/// <param name="UnknownPrerequisites">Prerequisite codes that the regulations never define.</param>
 public sealed record PlannedCourse(
-    string Code, byte CreditHours, string Category, byte? Level, byte? Term, string? Group);
+    string Code, byte CreditHours, string Category, byte? Level, byte? Term, string? Group,
+    string? UnknownPrerequisites = null);
+
+/// <summary>The course needs at least one of the others.</summary>
+public sealed record PlannedPrerequisite(string Course, IReadOnlyList<string> OneOf);
 
 public sealed record PlannedGroup(string Name, byte RequiredCredits, byte? RequiredCourses);
 
 public sealed record PlanContent(
     IReadOnlyList<PlannedCourse> Courses, IReadOnlyList<PlannedGroup> Groups,
-    IReadOnlyDictionary<string, int> Requirements, int TotalCredits);
+    IReadOnlyDictionary<string, int> Requirements, int TotalCredits,
+    IReadOnlyList<PlannedPrerequisite> Prerequisites);
 
 /// <summary>
 /// Checks a whole study plan before it becomes active. A plan is typed from the regulations by hand, and a
@@ -25,17 +31,15 @@ public static class PlanCheck
     /// <param name="plan">The plan.</param>
     /// <param name="officialCredits">The hours that the regulations give for this kind of plan (Art. 9).</param>
     /// <param name="maxTermCredits">The highest allowed load of a term (Art. 14).</param>
-    /// <param name="prerequisites">Pairs of a course code and the code it requires.</param>
     public static IReadOnlyList<string> Problems(
-        PlanContent plan, int officialCredits, int maxTermCredits,
-        IReadOnlyCollection<(string Course, string Requires)> prerequisites) =>
+        PlanContent plan, int officialCredits, int maxTermCredits) =>
     [
         .. Totals(plan, officialCredits),
         .. Courses(plan),
         .. Groups(plan),
         .. Categories(plan),
         .. Terms(plan, maxTermCredits),
-        .. Order(plan, prerequisites),
+        .. Order(plan),
     ];
 
     private static IEnumerable<string> Totals(PlanContent plan, int officialCredits)
@@ -128,17 +132,18 @@ public static class PlanCheck
         }
     }
 
-    private static IEnumerable<string> Order(
-        PlanContent plan, IReadOnlyCollection<(string Course, string Requires)> prerequisites)
+    // A course outside the plan could be passed before it, such as a Level 1 course for the plan of a program.
+    private static IEnumerable<string> Order(PlanContent plan)
     {
         var positions = plan.Courses.Where(c => c.Level is not null && c.Term is not null)
             .DistinctBy(c => c.Code).ToDictionary(c => c.Code, c => (c.Level!.Value * 10) + c.Term!.Value);
-        foreach (var (course, requires) in prerequisites)
+        foreach (var (course, oneOf) in plan.Prerequisites)
         {
-            if (positions.TryGetValue(course, out var position) && positions.TryGetValue(requires, out var earlier)
-                && earlier >= position)
+            if (positions.TryGetValue(course, out var position)
+                && oneOf.All(code => positions.TryGetValue(code, out var other) && other >= position))
             {
-                yield return $"Course {course} comes before or together with its prerequisite {requires}.";
+                yield return
+                    $"Course {course} comes before or together with its prerequisite {string.Join('|', oneOf)}.";
             }
         }
     }
