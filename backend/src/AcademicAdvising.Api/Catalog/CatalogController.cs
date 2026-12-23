@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AcademicAdvising.Api.Catalog;
 
-/// <summary>What the college teaches. Every signed-in user can read it, and it says nothing about a student.</summary>
+/// <summary>What the college teaches. Every signed-in user can read it.</summary>
 [ApiVersion(1)]
 [Route("api/v{version:apiVersion}")]
 public sealed class CatalogController : ApiControllerBase
@@ -40,15 +40,22 @@ public sealed class CatalogController : ApiControllerBase
         [FromQuery] GetOfferings query, [FromServices] IQueryHandler<GetOfferings, OfferingItem[]> handler,
         CancellationToken cancellationToken) => Respond(await handler.HandleAsync(query, cancellationToken));
 
+    /// <summary>
+    /// A course with the hours and prerequisites of the student's plan. An advisor names the student, and students
+    /// get their own plan.
+    /// </summary>
     [HttpGet("courses/{courseId}")]
     public async Task<ActionResult<CourseDetails>> Course(
-        int courseId, [FromServices] IQueryHandler<GetCourse, CourseDetails> handler,
-        CancellationToken cancellationToken) => Respond(await handler.HandleAsync(new(courseId), cancellationToken));
+        int courseId, [FromQuery] string? student, [FromServices] IQueryHandler<GetCourse, CourseDetails> handler,
+        CancellationToken cancellationToken) =>
+        Respond(await handler.HandleAsync(new(courseId, student), cancellationToken));
 
     [HttpGet("courses/{courseId}/prerequisites")]
-    public async Task<ActionResult<CourseLink[]>> Prerequisites(
-        int courseId, [FromServices] IQueryHandler<GetCoursePrerequisites, CourseLink[]> handler,
-        CancellationToken cancellationToken) => Respond(await handler.HandleAsync(new(courseId), cancellationToken));
+    public async Task<ActionResult<CoursePrerequisites>> Prerequisites(
+        int courseId, [FromQuery] string? student,
+        [FromServices] IQueryHandler<GetCoursePrerequisites, CoursePrerequisites> handler,
+        CancellationToken cancellationToken) =>
+        Respond(await handler.HandleAsync(new(courseId, student), cancellationToken));
 
     [HttpGet("study-plans/{studyPlanId}")]
     public async Task<ActionResult<StudyPlanView>> StudyPlan(

@@ -29,7 +29,7 @@ public sealed class StudentPlanTests(SqlServerFixture sql) : RecordTest(sql)
         {
             foreach (var course in new[] { passed, failed, registered, remaining, retaken, repeated })
             {
-                plan.AddRequiredCourse(course.CourseId, College, 1, 1);
+                plan.AddRequiredCourse(course.CourseId, College, course.CreditHours, 1, 1);
             }
         }));
         await ResultAsync(student, past, passed);
@@ -61,8 +61,10 @@ public sealed class StudentPlanTests(SqlServerFixture sql) : RecordTest(sql)
         var student = await StudentAsync();
         var semester = await SemesterAsync();
         var (first, second) = (await CourseAsync(), await CourseAsync());
-        var division = await DivisionPlanAsync(semester, p => p.AddRequiredCourse(first.CourseId, College, 1, 1));
-        var program = await ProgramPlanAsync(semester, p => p.AddRequiredCourse(second.CourseId, Major, 2, 1));
+        var division = await DivisionPlanAsync(
+            semester, p => p.AddRequiredCourse(first.CourseId, College, first.CreditHours, 1, 1));
+        var program = await ProgramPlanAsync(
+            semester, p => p.AddRequiredCourse(second.CourseId, Major, second.CreditHours, 2, 1));
         await FollowAsync(student, division, ended: true);
         await FollowAsync(student, program);
 
@@ -75,19 +77,16 @@ public sealed class StudentPlanTests(SqlServerFixture sql) : RecordTest(sql)
     }
 
     [Fact]
-    public async Task The_plan_tells_required_from_elective_and_names_the_prerequisites()
+    public async Task The_plan_tells_required_from_elective()
     {
         var student = await StudentAsync();
         var semester = await SemesterAsync();
-        var (basis, choice, ended) = (await CourseAsync(), await CourseAsync(), await CourseAsync());
-        await AddAsync(new CoursePrerequisite(choice.CourseId, basis.CourseId, semester.SemesterId));
-        var old = new CoursePrerequisite(choice.CourseId, ended.CourseId, semester.SemesterId);
-        old.End(semester.SemesterId);
-        await AddAsync(old);
+        var (basis, choice) = (await CourseAsync(), await CourseAsync());
         await FollowAsync(student, await DivisionPlanAsync(semester, plan =>
         {
-            plan.AddRequiredCourse(basis.CourseId, College, 1, 1);
-            plan.AddElectiveCourse(choice.CourseId, College, plan.AddElectiveGroup("اختياري", 3, 1), 1, 2);
+            plan.AddRequiredCourse(basis.CourseId, College, basis.CreditHours, 1, 1);
+            plan.AddElectiveCourse(
+                choice.CourseId, College, plan.AddElectiveGroup("اختياري", 3, 1), choice.CreditHours, 1, 2);
             plan.SetRequirement(College, 30);
         }));
 
@@ -99,12 +98,34 @@ public sealed class StudentPlanTests(SqlServerFixture sql) : RecordTest(sql)
         Assert.Equal((basis.CourseCode, "COLL", 1, 1), (required.Text("courseCode"), required.Text("category"),
             required.Int("level"), required.Int("term")));
         Assert.False(elective.GetProperty("isRequired").GetBoolean());
-        Assert.Equal([basis.CourseCode], elective.List("prerequisites").Select(p => p.Text("courseCode")));
         var group = plan.List("electiveGroups").Single();
         Assert.Equal(elective.Int("electiveGroupId"), group.Int("electiveGroupId"));
         Assert.Equal((3, 1), (group.Int("requiredCredits"), group.Int("requiredCourses")));
         Assert.Equal(("COLL", 30), (plan.List("requirements").Single().Text("category"),
             plan.List("requirements").Single().Int("minCredits")));
+    }
+
+    [Fact]
+    public async Task Hours_and_prerequisites_are_those_of_the_plan_and_not_of_the_department()
+    {
+        var student = await StudentAsync();
+        var semester = await SemesterAsync();
+        var (course, needed, either, or, ofDepartment) = (await CourseAsync(creditHours: 3), await CourseAsync(),
+            await CourseAsync(), await CourseAsync(), await CourseAsync());
+        await AddAsync(new CoursePrerequisite(course.CourseId, ofDepartment.CourseId, semester.SemesterId));
+        await FollowAsync(student, await DivisionPlanAsync(semester, plan =>
+        {
+            plan.AddRequiredCourse(course.CourseId, College, 2, 1, 1);
+            plan.AddPrerequisite(course.CourseId, [needed.CourseId]);
+            plan.AddPrerequisite(course.CourseId, [either.CourseId, or.CourseId]);
+            plan.NoteUnknownPrerequisites(course.CourseId, "ك 999");
+        }));
+
+        var shown = (await PlansAsync(student)).List("plans").Single().List("courses").Single();
+
+        Assert.Equal(2, shown.Int("creditHours"));
+        Assert.Equal([[needed.CourseId], [either.CourseId, or.CourseId]], shown.PrerequisiteIds());
+        Assert.Equal("ك 999", shown.Text("unknownPrerequisites"));
     }
 
     [Fact]

@@ -40,13 +40,11 @@ internal sealed class StudentFileRepository(AppDbContext context) : IStudentFile
     public async Task<IReadOnlyList<AssignedPlan>> GetPlansAsync(
         int studentId, CancellationToken cancellationToken = default)
     {
-        // The choice of CurriculumRepository: the latest plan of each kind, whether or not it has ended.
-        var assigned = await context.StudentStudyPlans.Where(p => p.StudentId == studentId)
-            .OrderByDescending(p => p.EffectiveFrom).ThenByDescending(p => p.StudentStudyPlanId)
-            .Select(p => new { p.StudyPlanId, IsCurrent = p.EffectiveTo == null, OfProgram = p.StudyPlan.ProgramId != null })
+        var planIds = (await CurrentPlans.OfAsync(context, [studentId], cancellationToken))[studentId].ToList();
+        return await context.StudyPlans.Where(p => planIds.Contains(p.StudyPlanId)).OrderBy(p => p.ProgramId != null)
+            .Select(p => new AssignedPlan(p.StudyPlanId, context.StudentStudyPlans.Any(
+                s => s.StudentId == studentId && s.StudyPlanId == p.StudyPlanId && s.EffectiveTo == null)))
             .ToListAsync(cancellationToken);
-        return [.. assigned.DistinctBy(p => p.OfProgram).OrderBy(p => p.OfProgram)
-            .Select(p => new AssignedPlan(p.StudyPlanId, p.IsCurrent))];
     }
 
     public async Task<IReadOnlyDictionary<string, string>> GetCategoryNamesAsync(

@@ -15,7 +15,11 @@ public interface ICatalogRepository
     Task<Paged<CourseItem>> SearchCoursesAsync(SearchCourses search, CancellationToken cancellationToken = default);
 
     /// <summary>Also finds a course that is no longer active, because old records link to it.</summary>
-    Task<CourseDetails?> GetCourseAsync(int courseId, CancellationToken cancellationToken = default);
+    /// <param name="courseId">The course.</param>
+    /// <param name="studentId">Whose plan gives the hours and prerequisites. Null leaves those of the catalog.</param>
+    /// <param name="cancellationToken">Cancels the query.</param>
+    Task<CourseDetails?> GetCourseAsync(
+        int courseId, int? studentId, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<OfferingItem>> GetOfferingsAsync(int semesterId, CancellationToken cancellationToken = default);
 

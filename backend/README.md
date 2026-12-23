@@ -121,8 +121,15 @@ Every line of a request carries the id that the response returns in `X-Correlati
 | `GET students/{student}/advisor` | The current advisor. 404 `ADVISOR_NOT_ASSIGNED` when there is none. |
 | `GET departments`, `divisions`, `programs?divisionId=` | Reference lists. |
 | `GET courses?search=&level=&departmentId=&page=&pageSize=` | The active courses, in pages of up to 100. |
-| `GET courses/{id}`, `courses/{id}/prerequisites`, `courses/offerings?semesterId=` | One course, and what a semester offers. |
+| `GET courses/{id}?student=`, `courses/{id}/prerequisites?student=` | One course, by the plan of the student. |
+| `GET courses/offerings?semesterId=` | What a semester offers. |
 | `GET study-plans/{id}` | A whole plan that is not a draft. |
+
+Hours and prerequisites belong to a plan. The course page takes them from the student's plan and names it in
+`studyPlanId`. A student may leave `student` out, and an advisor passes the id. When `studyPlanId` is null, the page shows
+the department's hours, and an empty `prerequisites` does not mean that there are none. Course lists and offerings always
+show the department's hours. In `prerequisites` every group is needed, and one course of its `oneOf` is enough.
+`unknownPrerequisites` holds codes that the regulations never define. Two courses can share one `courseCode`, so link by id.
 
 `{student}` is an id or `me`. The student and the current advisor get the same answer, except that `nationalId` is null
 for the advisor: together with the student code it opens the student's account.

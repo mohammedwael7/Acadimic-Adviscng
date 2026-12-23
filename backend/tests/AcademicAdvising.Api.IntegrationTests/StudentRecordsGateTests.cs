@@ -60,8 +60,8 @@ public sealed class StudentRecordsGateTests(SqlServerFixture sql) : RecordTest(s
         var (passed, failed) = (await CourseAsync(), await CourseAsync());
         await FollowAsync(student, await DivisionPlanAsync(semester, plan =>
         {
-            plan.AddRequiredCourse(passed.CourseId, College, 1, 1);
-            plan.AddRequiredCourse(failed.CourseId, College, 1, 1);
+            plan.AddRequiredCourse(passed.CourseId, College, passed.CreditHours, 1, 1);
+            plan.AddRequiredCourse(failed.CourseId, College, failed.CreditHours, 1, 1);
             plan.SetRequirement(College, 30);
         }));
         await EnrollAsync(student, semester, await CourseAsync());

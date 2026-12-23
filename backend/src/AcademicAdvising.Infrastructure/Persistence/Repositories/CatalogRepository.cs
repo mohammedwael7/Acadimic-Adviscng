@@ -48,13 +48,14 @@ internal sealed class CatalogRepository(AppDbContext context) : ICatalogReposito
                 || c.TitleAr.Contains(text) || c.TitleEn!.Contains(text));
         }
 
-        var items = await courses.OrderBy(c => c.CourseCode)
+        var items = await courses.OrderBy(c => c.CourseCode).ThenBy(c => c.CourseId)
             .Skip((search.Page - 1) * search.PageSize).Take(search.PageSize)
             .Select(ToCourseItem).ToListAsync(cancellationToken);
         return new(items, search.Page, search.PageSize, await courses.CountAsync(cancellationToken));
     }
 
-    public async Task<CourseDetails?> GetCourseAsync(int courseId, CancellationToken cancellationToken = default)
+    public async Task<CourseDetails?> GetCourseAsync(
+        int courseId, int? studentId, CancellationToken cancellationToken = default)
     {
         var course = await context.Courses.AsNoTracking().Include(c => c.Department)
             .Include(c => c.Prerequisites.Where(p => p.IsActive)).ThenInclude(p => p.PrerequisiteCourse)
@@ -64,20 +65,36 @@ internal sealed class CatalogRepository(AppDbContext context) : ICatalogReposito
             return null;
         }
 
+        var planned = studentId is null ? null : await PlannedAsync(courseId, studentId.Value, cancellationToken);
         var coordinator = course.CoordinatorAdvisorId is null
             ? null
             : await context.Advisors.Where(a => a.AdvisorId == course.CoordinatorAdvisorId)
                 .Select(a => a.User.FullNameAr).SingleAsync(cancellationToken);
-        return new(course.CourseId, course.CourseCode, course.TitleAr, course.TitleEn, course.CreditHours,
+        return new(course.CourseId, course.CourseCode, course.TitleAr, course.TitleEn,
+            planned?.CreditHours ?? course.CreditHours,
             course.LectureHours, course.PracticalHours, course.CourseLevel, course.CourseScope,
             course.Department is null ? null : ReferenceItem.From(course.Department), course.DescriptionAr,
-            course.LearningOutcomes, coordinator, course.IsActive, Links(course));
+            course.LearningOutcomes, coordinator, course.IsActive, planned?.StudyPlanId,
+            planned is null ? Groups(course) : Groups(planned), planned?.UnknownPrerequisites);
+    }
+
+    /// <summary>The course in the student's plans. The program plan goes before the division plan.</summary>
+    private async Task<StudyPlanCourse?> PlannedAsync(
+        int courseId, int studentId, CancellationToken cancellationToken)
+    {
+        var planIds = (await CurrentPlans.OfAsync(context, [studentId], cancellationToken))[studentId].ToList();
+        return await context.StudyPlanCourses.AsNoTracking()
+            .Include(c => c.Prerequisites).ThenInclude(p => p.PrerequisiteCourse)
+            .Where(c => c.CourseId == courseId && planIds.Contains(c.StudyPlanId))
+            .OrderByDescending(c => context.StudyPlans.Any(
+                p => p.StudyPlanId == c.StudyPlanId && p.ProgramId != null))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<OfferingItem>> GetOfferingsAsync(
         int semesterId, CancellationToken cancellationToken = default) =>
         await context.CourseOfferings.Where(o => o.SemesterId == semesterId && o.IsActive)
-            .OrderBy(o => o.Course.CourseCode)
+            .OrderBy(o => o.Course.CourseCode).ThenBy(o => o.CourseId)
             .Select(o => new OfferingItem(o.OfferingId, o.SemesterId,
                 new CourseItem(o.Course.CourseId, o.Course.CourseCode, o.Course.TitleAr, o.Course.TitleEn,
                     o.Course.CreditHours, o.Course.CourseLevel,
@@ -98,7 +115,7 @@ internal sealed class CatalogRepository(AppDbContext context) : ICatalogReposito
             .Include(p => p.ElectiveGroups)
             .Include(p => p.Courses).ThenInclude(c => c.Category)
             .Include(p => p.Courses).ThenInclude(c => c.Course)
-            .ThenInclude(c => c.Prerequisites.Where(p => p.IsActive)).ThenInclude(p => p.PrerequisiteCourse)
+            .Include(p => p.Courses).ThenInclude(c => c.Prerequisites).ThenInclude(p => p.PrerequisiteCourse)
             .Where(p => studyPlanIds.Contains(p.StudyPlanId) && p.Status != StudyPlanStatus.Draft)
             .ToListAsync(cancellationToken);
         return [.. plans.Select(ToView)];
@@ -115,14 +132,24 @@ internal sealed class CatalogRepository(AppDbContext context) : ICatalogReposito
 
         // Courses without a level come last.
         [.. plan.Courses.OrderBy(c => c.RecommendedLevel ?? byte.MaxValue).ThenBy(c => c.RecommendedTerm)
-            .ThenBy(c => c.Course.CourseCode, StringComparer.Ordinal)
+            .ThenBy(c => c.Course.CourseCode, StringComparer.Ordinal).ThenBy(c => c.CourseId)
             .Select(c => new PlanCourseView(c.CourseId, c.Course.CourseCode, c.Course.TitleAr, c.Course.TitleEn,
-                c.Course.CreditHours, c.Category.Code, c.RecommendedLevel, c.RecommendedTerm, c.IsRequired,
-                c.ElectiveGroupId, Links(c.Course)))]);
+                c.CreditHours, c.Category.Code, c.RecommendedLevel, c.RecommendedTerm, c.IsRequired,
+                c.ElectiveGroupId, Groups(c), c.UnknownPrerequisites))]);
 
-    private static CourseLink[] Links(Course course) =>
+    private static PrerequisiteGroup[] Groups(StudyPlanCourse course) =>
     [
-        .. course.Prerequisites.Select(p => p.PrerequisiteCourse).OrderBy(c => c.CourseCode, StringComparer.Ordinal)
-            .DistinctBy(c => c.CourseId).Select(c => new CourseLink(c.CourseId, c.CourseCode, c.TitleAr)),
+        .. course.Prerequisites.GroupBy(p => p.GroupNo).OrderBy(g => g.Key)
+            .Select(g => new PrerequisiteGroup([.. Ordered(g.Select(p => p.PrerequisiteCourse)).Select(CourseLink.From)])),
     ];
+
+    /// <summary>The department's table knows no alternatives.</summary>
+    private static PrerequisiteGroup[] Groups(Course course) =>
+    [
+        .. Ordered(course.Prerequisites.Select(p => p.PrerequisiteCourse).DistinctBy(c => c.CourseId))
+            .Select(c => new PrerequisiteGroup([CourseLink.From(c)])),
+    ];
+
+    private static IEnumerable<Course> Ordered(IEnumerable<Course> courses) =>
+        courses.OrderBy(c => c.CourseCode, StringComparer.Ordinal).ThenBy(c => c.CourseId);
 }

@@ -102,10 +102,10 @@ public sealed class StudentProfileTests(SqlServerFixture sql) : RecordTest(sql)
             await CourseAsync(), await CourseAsync(), await CourseAsync());
         await FollowAsync(student, await DivisionPlanAsync(published, plan =>
         {
-            plan.AddRequiredCourse(big.CourseId, University);
-            plan.AddRequiredCourse(small.CourseId, College, 1, 1);
-            plan.AddRequiredCourse(failed.CourseId, College, 1, 1);
-            plan.AddRequiredCourse(unpublished.CourseId, College, 1, 2);
+            plan.AddRequiredCourse(big.CourseId, University, big.CreditHours, null, null);
+            plan.AddRequiredCourse(small.CourseId, College, small.CreditHours, 1, 1);
+            plan.AddRequiredCourse(failed.CourseId, College, failed.CreditHours, 1, 1);
+            plan.AddRequiredCourse(unpublished.CourseId, College, unpublished.CreditHours, 1, 2);
             plan.SetRequirement(University, 4);
             plan.SetRequirement(College, 30);
         }));
@@ -143,7 +143,7 @@ public sealed class StudentProfileTests(SqlServerFixture sql) : RecordTest(sql)
         var course = await CourseAsync(146);
         await FollowAsync(student, await DivisionPlanAsync(semester, plan =>
         {
-            plan.AddRequiredCourse(course.CourseId, Major, 1, 1);
+            plan.AddRequiredCourse(course.CourseId, Major, course.CreditHours, 1, 1);
             plan.SetRequirement(Major, 146);
         }));
         await ResultAsync(student, semester, course);

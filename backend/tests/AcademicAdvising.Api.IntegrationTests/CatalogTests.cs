@@ -126,8 +126,113 @@ public sealed class CatalogTests(SqlServerFixture sql) : RecordTest(sql)
             details.Int("creditHours"), details.Int("lectureHours"), details.Int("practicalHours"), details.Text("scope")));
         Assert.Equal(("وصف", "مخرجات", "مرشد"),
             (details.Text("descriptionAr"), details.Text("learningOutcomes"), details.Text("coordinatorName")));
-        Assert.Equal([needed.CourseId], details.List("prerequisites").Select(p => p.Int("courseId")));
-        Assert.Equal([needed.CourseId], prerequisites.EnumerateArray().Select(p => p.Int("courseId")));
+        Assert.True(details.IsNull("studyPlanId"));
+        Assert.Equal([[needed.CourseId]], details.PrerequisiteIds());
+        Assert.Equal([[needed.CourseId]], prerequisites.PrerequisiteIds());
+    }
+
+    [Fact]
+    public async Task A_course_has_the_hours_and_prerequisites_of_the_plan_of_the_student()
+    {
+        var semester = await SemesterAsync();
+        var (course, needed, either, or, ofDepartment) = (await CourseAsync(creditHours: 3), await CourseAsync(),
+            await CourseAsync(), await CourseAsync(), await CourseAsync());
+        await AddAsync(new CoursePrerequisite(course.CourseId, ofDepartment.CourseId, semester.SemesterId));
+        var plan = await ProgramPlanAsync(semester, p =>
+        {
+            p.AddRequiredCourse(course.CourseId, Major, 2, 2, 1);
+            p.AddPrerequisite(course.CourseId, [needed.CourseId]);
+            p.AddPrerequisite(course.CourseId, [either.CourseId, or.CourseId]);
+            p.NoteUnknownPrerequisites(course.CourseId, "ك 999");
+        });
+        var (student, other) = (await StudentAsync(), await StudentAsync());
+        await FollowAsync(student, plan);
+        var (own, advisor) = (await TokenOfAsync(student), await AdvisorTokenOfAsync(student));
+        var path = $"courses/{course.CourseId}";
+
+        foreach (var answer in new[]
+        {
+            await GetAsync(path, own),
+            await GetAsync($"{path}/prerequisites", own),
+            await GetAsync($"{path}?student=me", own),
+            await GetAsync($"{path}?student={student.StudentId}", advisor),
+            await GetAsync($"{path}/prerequisites?student={student.StudentId}", advisor),
+        })
+        {
+            Assert.Equal(plan.StudyPlanId, answer.Int("studyPlanId"));
+            Assert.Equal([[needed.CourseId], [either.CourseId, or.CourseId]], answer.PrerequisiteIds());
+            Assert.Equal("ك 999", answer.Text("unknownPrerequisites"));
+        }
+
+        Assert.Equal(2, (await GetAsync(path, own)).Int("creditHours"));
+        Assert.Equal(2, (await GetAsync($"{path}?student={student.StudentId}", advisor)).Int("creditHours"));
+
+        // Without a student, or for one whose plan does not have the course, only the department's table is left.
+        foreach (var token in new[] { advisor, await TokenOfAsync(other) })
+        {
+            var catalog = await GetAsync(path, token);
+            Assert.True(catalog.IsNull("studyPlanId"));
+            Assert.Equal(3, catalog.Int("creditHours"));
+            Assert.Equal([[ofDepartment.CourseId]], catalog.PrerequisiteIds());
+        }
+    }
+
+    [Fact]
+    public async Task After_streaming_the_program_plan_decides_and_the_division_plan_still_answers_for_its_courses()
+    {
+        var semester = await SemesterAsync();
+        var (both, first) = (await CourseAsync(creditHours: 4), await CourseAsync(creditHours: 4));
+        var student = await StudentAsync();
+        await FollowAsync(student, await ProgramPlanAsync(
+            semester, p => p.AddRequiredCourse(both.CourseId, Major, 2, 2, 1)));
+        await FollowAsync(student, await DivisionPlanAsync(semester, p =>
+        {
+            p.AddRequiredCourse(both.CourseId, College, 3, 1, 1);
+            p.AddRequiredCourse(first.CourseId, College, 3, 1, 1);
+        }), ended: true);
+        var token = await TokenOfAsync(student);
+
+        Assert.Equal(2, (await GetAsync($"courses/{both.CourseId}", token)).Int("creditHours"));
+        Assert.Equal(3, (await GetAsync($"courses/{first.CourseId}", token)).Int("creditHours"));
+    }
+
+    [Theory]
+    [Trait("Gate", "T07")]
+    [InlineData("")]
+    [InlineData("/prerequisites")]
+    public async Task The_course_page_does_not_open_the_plan_of_somebody_else(string route)
+    {
+        var (course, student) = (await CourseAsync(), await StudentAsync());
+        var stranger = await AdvisorTokenOfAsync(await StudentAsync());
+
+        foreach (var token in new[] { stranger, await ReaderAsync() })
+        {
+            await RefusedAsync(SendAsync(HttpMethod.Get,
+                $"courses/{course.CourseId}{route}?student={student.StudentId}", token), 404, "NOT_FOUND");
+        }
+    }
+
+    [Fact]
+    public async Task Two_courses_with_one_code_are_both_found_and_stay_on_their_pages()
+    {
+        var code = $"T {Next()}";
+        var title = Unique();
+        var courses = new List<int>();
+        foreach (var variant in new[] { null, "ب", "ج" })
+        {
+            courses.Add((await AddAsync(new Course(
+                code, title, 3, CourseScope.Department, 1, 1, codeVariant: variant))).CourseId);
+        }
+
+        var token = await ReaderAsync();
+        var found = new List<System.Text.Json.JsonElement>();
+        for (var page = 1; page <= 3; page++)
+        {
+            found.AddRange((await GetAsync($"courses?search={title}&pageSize=1&page={page}", token)).List("items"));
+        }
+
+        Assert.Equal(courses, found.Select(c => c.Int("courseId")));
+        Assert.All(found, c => Assert.Equal(code, c.Text("courseCode")));
     }
 
     [Theory]
@@ -162,14 +267,15 @@ public sealed class CatalogTests(SqlServerFixture sql) : RecordTest(sql)
     {
         var semester = await SemesterAsync();
         var course = await CourseAsync();
-        var plan = await ProgramPlanAsync(semester, p => p.AddRequiredCourse(course.CourseId, Major, 2, 1));
+        var plan = await ProgramPlanAsync(semester, p => p.AddRequiredCourse(course.CourseId, Major, 2, 2, 1));
         var draft = await AddAsync(StudyPlan.ForProgram(2, "مسودة", (short)Next(), semester.SemesterId, 108));
         var token = await ReaderAsync();
 
         var found = await GetAsync($"study-plans/{plan.StudyPlanId}", token);
 
         Assert.Equal((plan.PlanName, 108), (found.Text("name"), found.Int("totalCredits")));
-        Assert.Equal([course.CourseId], found.List("courses").Select(c => c.Int("courseId")));
+        Assert.Equal([(course.CourseId, 2)],
+            found.List("courses").Select(c => (c.Int("courseId"), c.Int("creditHours"))));
         await RefusedAsync(SendAsync(HttpMethod.Get, $"study-plans/{draft.StudyPlanId}", token), 404, "NOT_FOUND");
     }
 }

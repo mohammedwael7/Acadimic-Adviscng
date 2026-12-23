@@ -181,4 +181,8 @@ internal static class JsonExtensions
 
     public static List<JsonElement> List(this JsonElement json, string name) =>
         [.. json.GetProperty(name).EnumerateArray()];
+
+    /// <summary>The ids of the prerequisites: one list for each group of alternatives.</summary>
+    public static List<List<int>> PrerequisiteIds(this JsonElement json) =>
+        [.. json.List("prerequisites").Select(g => g.List("oneOf").Select(c => c.Int("courseId")).Order().ToList())];
 }

@@ -29,7 +29,8 @@ public sealed record StudentPlanView(
 /// <summary>A course of the plan with the state it has for this student (FR-PLAN-03).</summary>
 public sealed record StudentPlanCourse(
     int CourseId, string CourseCode, string TitleAr, string? TitleEn, byte CreditHours, string Category, byte? Level,
-    byte? Term, bool IsRequired, int? ElectiveGroupId, CourseStatus Status, IReadOnlyList<CourseLink> Prerequisites);
+    byte? Term, bool IsRequired, int? ElectiveGroupId, CourseStatus Status,
+    IReadOnlyList<PrerequisiteGroup> Prerequisites, string? UnknownPrerequisites);
 
 internal sealed class GetStudentStudyPlanHandler(
     IStudentScope scope, IStudentFileRepository files, ICatalogRepository catalog, StudentRecordReader records)
@@ -59,5 +60,6 @@ internal sealed class GetStudentStudyPlanHandler(
         plan.Requirements, plan.ElectiveGroups,
         [.. plan.Courses.Select(c => new StudentPlanCourse(
             c.CourseId, c.CourseCode, c.TitleAr, c.TitleEn, c.CreditHours, c.Category, c.Level, c.Term, c.IsRequired,
-            c.ElectiveGroupId, statuses.GetValueOrDefault(c.CourseId, CourseStatus.Remaining), c.Prerequisites))]);
+            c.ElectiveGroupId, statuses.GetValueOrDefault(c.CourseId, CourseStatus.Remaining), c.Prerequisites,
+            c.UnknownPrerequisites))]);
 }
