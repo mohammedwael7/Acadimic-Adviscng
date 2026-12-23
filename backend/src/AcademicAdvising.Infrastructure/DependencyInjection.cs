@@ -1,3 +1,4 @@
+using AcademicAdvising.Application.Advising;
 using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Catalog;
 using AcademicAdvising.Application.Common.Jobs;
@@ -8,6 +9,7 @@ using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
 using AcademicAdvising.Application.Students;
+using AcademicAdvising.Infrastructure.Advising;
 using AcademicAdvising.Infrastructure.DataLoading;
 using AcademicAdvising.Infrastructure.Email;
 using AcademicAdvising.Infrastructure.Persistence;
@@ -57,6 +59,10 @@ public static class DependencyInjection
         services.AddScoped<IRegistrationReader, RegistrationReader>();
         services.AddScoped<IRegistrationStore, RegistrationStore>();
         services.AddScoped<IRecommendationRepository, RecommendationRepository>();
+
+        services.AddScoped<IMeetingRepository, MeetingRepository>();
+        services.AddScoped<IAdvisingNoteRepository, AdvisingNoteRepository>();
+        services.AddScoped<IMeetingNotifier, MeetingNotifier>();
 
         services.AddOptions<JwtSettings>().Bind(configuration.GetSection(JwtSettings.Section))
             .ValidateDataAnnotations()

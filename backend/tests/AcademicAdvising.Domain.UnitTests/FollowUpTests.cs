@@ -143,6 +143,34 @@ public class AdvisingTests
     }
 
     [Fact]
+    [Trait("Task", "T26.1")]
+    public void Moving_a_meeting_keeps_its_mode_unless_a_new_one_is_given()
+    {
+        var meeting = NewMeeting();
+        meeting.Schedule(Now.AddDays(1), "مكتب", Now, MeetingMode.InPerson);
+        meeting.Schedule(Now.AddDays(2), "مكتب", Now);
+        Assert.Equal(MeetingMode.InPerson, meeting.MeetingMode);
+
+        meeting.Schedule(Now.AddDays(2), "https://meet.test/x", Now, MeetingMode.Online);
+
+        Assert.Equal(MeetingMode.Online, meeting.MeetingMode);
+    }
+
+    [Fact]
+    [Trait("Task", "T26.1")]
+    public void A_meeting_is_open_until_it_is_cancelled()
+    {
+        var meeting = NewMeeting();
+        Assert.True(meeting.IsOpen);
+        meeting.Schedule(Now.AddDays(1), "مكتب", Now);
+        Assert.True(meeting.IsOpen);
+
+        meeting.Cancel("سبب");
+
+        Assert.False(meeting.IsOpen);
+    }
+
+    [Fact]
     public void A_meeting_is_not_scheduled_in_the_past() =>
         AssertRefused("INVALID_VALUE", () => NewMeeting().Schedule(Now, "مكتب", Now));
 

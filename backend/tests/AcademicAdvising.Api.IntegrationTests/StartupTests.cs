@@ -1,5 +1,6 @@
 using System.Net;
 using AcademicAdvising.Api.IntegrationTests.Support;
+using AcademicAdvising.Application.Advising;
 using AcademicAdvising.Application.Catalog;
 using AcademicAdvising.Application.Common.Jobs;
 using AcademicAdvising.Application.Common.Persistence;
@@ -65,6 +66,9 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IAuditTrail))]
     [InlineData(typeof(IRequestContext))]
     [InlineData(typeof(IStudentScope))]
+    [InlineData(typeof(IMeetingRepository))]
+    [InlineData(typeof(IAdvisingNoteRepository))]
+    [InlineData(typeof(IMeetingNotifier))]
     [InlineData(typeof(IJobLock))]
     [InlineData(typeof(IRiskRepository))]
     [InlineData(typeof(INotifier))]

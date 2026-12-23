@@ -157,6 +157,20 @@ Every error is a ProblemDetails with `type`, `title`, `status`, `traceId`, `code
 Logs hide the values of properties such as `Password`, `Token`, `NationalId` and `StudentCode`, and any number of 14 digits.
 Every line of a request carries the id that the response returns in `X-Correlation-Id`.
 
+## Meetings and notes
+
+| Endpoint under `/api/v1` | For |
+| --- | --- |
+| `GET meetings`, `GET meetings/{id}` | Both sides. Filters: `status`, `studentId`, `page`, `pageSize`. |
+| `POST meetings` | A student sends `topic` only. An advisor sends `studentId` and `topic`, and may add `riskId` or `scheduledAt` with `location` and `meetingMode`. |
+| `POST meetings/{id}/cancel` | Both sides, with a mandatory `reason`. An advisor refuses a request this way: there is no Rejected status. |
+| `PUT meetings/{id}/schedule`, `complete`, `no-show` | The advisor. `schedule` again moves the meeting. |
+| `GET notes`, `POST notes` | A student reads the shared notes. The advisor adds and reads all. Notes are never edited or deleted. |
+
+Times carry a zone (`2026-12-24T10:00:00Z`). An advisor reaches only the meetings addressed to them, while the student is
+still theirs. 409 `MEETING_CLOSED` or `MEETING_NOT_SCHEDULED` means the page is out of date.
+The other side is told through `INotifier`, in the application and by email.
+
 ## Risks and notifications
 
 | Endpoint under `/api/v1` | For |
