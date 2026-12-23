@@ -23,7 +23,11 @@ public sealed class RecommendationPlannerTests : RegistrationRulesTest
     private static int[] Ids(IEnumerable<PlannedCourse> plan) => [.. plan.Select(c => c.CourseId)];
 
     private static RegistrationFacts Requires(RegistrationFacts facts, int course, params int[] prerequisites) =>
-        With(facts, course, c => c with { Prerequisites = prerequisites });
+        RequiresOneOf(facts, course, [.. prerequisites.Select(p => (int[])[p])]);
+
+    /// <summary>One passed course of every group is enough.</summary>
+    private static RegistrationFacts RequiresOneOf(RegistrationFacts facts, int course, params int[][] groups) =>
+        With(facts, course, c => c with { Prerequisites = groups });
 
     [Fact]
     public void The_required_courses_of_the_term_come_first_and_choices_fill_the_rest()
@@ -80,10 +84,46 @@ public sealed class RecommendationPlannerTests : RegistrationRulesTest
     }
 
     [Fact]
+    public void Of_several_ways_to_open_a_course_only_one_is_urgent()
+    {
+        // 903 is a choice and 204 has to be passed anyway, so 204 is the shorter way.
+        var plan = Plan(RequiresOneOf(Facts(), 301, [903, 204, 205]));
+
+        Assert.Equal([204, 201], Ids(plan).Take(2));
+        Assert.Equal([204], Ids(plan.Where(c => c.Kind == RecommendationKind.Prerequisite)));
+    }
+
+    [Fact]
+    public void Among_choices_the_one_that_can_be_taken_now_is_urgent()
+    {
+        var facts = With(RequiresOneOf(Facts(), 301, [901, 902]), 901, c => c with { Offer = null });
+
+        Assert.Equal((902, RecommendationKind.Prerequisite), (Plan(facts)[0].CourseId, Plan(facts)[0].Kind));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_way_that_is_passed_or_awaited_leaves_nothing_urgent(bool passed)
+    {
+        var facts = RequiresOneOf(Facts(), 301, [901, 205]);
+
+        var plan = passed
+            ? Plan(facts with { PassedCourseIds = facts.PassedCourseIds.Append(901).ToHashSet() })
+            : Plan(facts, awaited: [901]);
+
+        Assert.Equal(201, plan[0].CourseId);
+    }
+
+    [Fact]
+    public void An_unknown_prerequisite_is_a_warning_and_does_not_hide_the_course() => Assert.Contains(
+        201, Ids(Plan(With(Facts(), 201, c => c with { UnknownPrerequisites = "X 1" }))));
+
+    [Fact]
     public void A_long_list_of_opened_courses_fits_the_column()
     {
         var facts = Enumerable.Range(301, 10).Concat(Enumerable.Range(401, 10))
-            .Aggregate(Facts(), (f, id) => With(f, id, c => c with { Code = new string('x', 20), Prerequisites = [201] }));
+            .Aggregate(Facts(), (f, id) => With(f, id, c => c with { Code = new string('x', 20), Prerequisites = [[201]] }));
 
         Assert.InRange(Plan(facts)[0].ReasonText.Length, 1, 300);
     }
@@ -192,7 +232,8 @@ public sealed class RecommendationPlannerTests : RegistrationRulesTest
             var ids = Ids(Plan(facts));
 
             planned += ids.Length;
-            Assert.All(ids, id => Assert.Empty(RegistrationRules.CheckCourse(facts, id)));
+            Assert.All(ids, id => Assert.DoesNotContain(
+                RegistrationRules.CheckCourse(facts, id), f => f.Severity == ValidationSeverity.Fail));
             Assert.All(Refusals(facts, ids), f => Assert.Equal("CREDIT_MIN", f.Item1));
             Assert.Equal(ids.Length, ids.Distinct().Count());
         }
@@ -209,7 +250,9 @@ public sealed class RecommendationPlannerTests : RegistrationRulesTest
             {
                 Offer = random.Next(5) == 0 ? null : new(id, random.Next(6) == 0 ? 0 : null, random.Next(8) == 0),
                 Prerequisites = id < 900 && id > 200 && random.Next(3) == 0
-                    ? [((id / 100 - 1) * 100) + random.Next(1, 11)] : [],
+                    ? [[.. Enumerable.Range(0, random.Next(1, 3)).Select(_ => ((id / 100 - 1) * 100) + random.Next(1, 11))]]
+                    : [],
+                UnknownPrerequisites = random.Next(10) == 0 ? "X 1" : null,
             });
         }
 

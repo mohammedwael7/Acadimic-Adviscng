@@ -15,12 +15,7 @@ internal sealed class RecommendationRepository(AppDbContext context) : IRecommen
     public async Task<IReadOnlyDictionary<int, byte>> GetCourseTermsAsync(
         int studentId, CancellationToken cancellationToken = default)
     {
-        // The choice of CurriculumRepository: the latest plan of each kind, whether or not it has ended.
-        var assigned = await context.StudentStudyPlans.Where(p => p.StudentId == studentId)
-            .OrderByDescending(p => p.EffectiveFrom).ThenByDescending(p => p.StudentStudyPlanId)
-            .Select(p => new { p.StudyPlanId, IsProgramPlan = p.StudyPlan.ProgramId != null })
-            .ToListAsync(cancellationToken);
-        var planIds = assigned.DistinctBy(p => p.IsProgramPlan).Select(p => p.StudyPlanId).ToList();
+        var planIds = (await CurrentPlans.OfAsync(context, [studentId], cancellationToken))[studentId].ToList();
         var terms = await context.StudyPlanCourses
             .Where(c => planIds.Contains(c.StudyPlanId) && c.RecommendedTerm != null)
             .Select(c => new { c.CourseId, Term = c.RecommendedTerm!.Value }).ToListAsync(cancellationToken);

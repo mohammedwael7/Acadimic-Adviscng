@@ -145,7 +145,7 @@ public sealed class ProgramsGateTests(SqlServerFixture sql) : RegistrationApiTes
         var plan = StudyPlan.ForProgram(programId, "خطة برنامج", (short)(2000 + Next()), SemesterId, 108);
         foreach (var course in courses)
         {
-            plan.AddRequiredCourse(course.CourseId, 3, course.CourseLevel, 1);
+            plan.AddRequiredCourse(course.CourseId, 3, course.CreditHours, course.CourseLevel, 1);
         }
 
         db.Add(plan);

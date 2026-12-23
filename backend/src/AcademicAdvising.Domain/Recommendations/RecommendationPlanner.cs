@@ -36,10 +36,12 @@ public static class RecommendationPlanner
 
         // An awaited course may turn out passed, so it already takes its place in a choice.
         var hoped = facts with { PassedCourseIds = facts.PassedCourseIds.Union(awaitedCourseIds).ToHashSet() };
-        var opened = OpenedCourses(facts);
-        var candidates = facts.Curriculum.Courses.DistinctBy(c => c.CourseId)
+        var eligible = facts.Curriculum.Courses.DistinctBy(c => c.CourseId)
             .Where(c => !awaitedCourseIds.Contains(c.CourseId)
-                && RegistrationRules.CheckCourse(facts, c.CourseId).Count == 0)
+                && RegistrationRules.CheckCourse(facts, c.CourseId).All(f => f.Severity != ValidationSeverity.Fail))
+            .ToList();
+        var opened = OpenedCourses(hoped, eligible.Select(c => c.CourseId).ToHashSet());
+        var candidates = eligible
             .Select(c => (Course: c, Term: terms.GetValueOrDefault(c.CourseId),
                 Opens: opened.GetValueOrDefault(c.CourseId) ?? []))
             .Select(c => (c.Course, c.Term, c.Opens, Choice: Describe(facts, c.Course, c.Term, c.Opens)))
@@ -134,32 +136,41 @@ public static class RecommendationPlanner
     }
 
     /// <summary>
-    /// For each course, the required courses that cannot be taken before it, directly or through another one.
-    /// A choice does not count, because the student can choose something else.
+    /// For each course, the required courses that wait for it, directly or through another one. A choice does
+    /// not count, because the student can choose something else.
     /// </summary>
-    private static Dictionary<int, List<int>> OpenedCourses(RegistrationFacts facts)
+    private static Dictionary<int, List<int>> OpenedCourses(RegistrationFacts facts, HashSet<int> eligible)
     {
         var opened = new Dictionary<int, List<int>>();
-        var required = facts.Curriculum.Courses
+        var planned = facts.Curriculum.Courses.DistinctBy(c => c.CourseId).ToDictionary(c => c.CourseId);
+        var required = planned.Values
             .Where(c => c.ElectiveGroupId is null && !facts.PassedCourseIds.Contains(c.CourseId))
-            .OrderBy(c => c.Level).ThenBy(c => facts.CodeOf(c.CourseId), StringComparer.Ordinal)
-            .Select(c => c.CourseId).Distinct();
-        foreach (var target in required)
+            .OrderBy(c => c.Level).ThenBy(c => facts.CodeOf(c.CourseId), StringComparer.Ordinal);
+        foreach (var target in required.Select(c => c.CourseId))
         {
             var seen = new HashSet<int> { target };
             var next = new Queue<int>([target]);
             while (next.TryDequeue(out var id))
             {
                 foreach (var needed in (facts.Courses.GetValueOrDefault(id)?.Prerequisites ?? [])
-                    .Where(p => !facts.PassedCourseIds.Contains(p) && seen.Add(p)))
+                    .Where(oneOf => !oneOf.Any(facts.PassedCourseIds.Contains)).Select(ShortestWay))
                 {
-                    opened.TryAdd(needed, []);
-                    opened[needed].Add(target);
-                    next.Enqueue(needed);
+                    if (needed is { } course && seen.Add(course))
+                    {
+                        opened.TryAdd(course, []);
+                        opened[course].Add(target);
+                        next.Enqueue(course);
+                    }
                 }
             }
         }
 
         return opened;
+
+        // One course of the group is enough: one that is required anyway, or else one that is open now.
+        int? ShortestWay(IReadOnlyList<int> oneOf) => oneOf.Where(planned.ContainsKey)
+            .OrderBy(id => planned[id].ElectiveGroupId is null ? 0 : 1).ThenBy(id => eligible.Contains(id) ? 0 : 1)
+            .ThenBy(id => planned[id].Level ?? byte.MaxValue).ThenBy(facts.CodeOf, StringComparer.Ordinal)
+            .Select(id => (int?)id).FirstOrDefault();
     }
 }

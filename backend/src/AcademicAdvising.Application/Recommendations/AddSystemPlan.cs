@@ -56,7 +56,7 @@ internal sealed class AddSystemPlanHandler(
                 ? new Dictionary<int, byte>()
                 : await reader.GetRegisteredCreditsAsync(request.StudentId, request.SemesterId, token);
             var courses = await reader.GetCoursesAsync(
-                request.Semester, [.. plan.Items.Select(i => i.CourseId)], token);
+                request.StudentId, request.Semester, [.. plan.Items.Select(i => i.CourseId)], token);
             foreach (var item in plan.Items.OrderBy(i => i.Priority))
             {
                 var code = courses[item.CourseId].Code;
