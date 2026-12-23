@@ -1,114 +1,279 @@
-import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
-import { LayoutDashboard } from "lucide-react";
+import { useStudentTabData as useTabData } from "../hooks/useStudentTabData";
+import { FileX } from "lucide-react";
 import { Badge } from "../components/common/Shared";
+import { MobileCards } from "../components/common/MobileCards";
 import { val } from "../utils/format";
 import {
+  getAdvisorStudentOverview,
   getAdvisorStudentTranscript,
   getAdvisorStudentStudyPlan,
   getAdvisorStudentRegistration,
 } from "../services/advisorService";
-import { TranscriptContent } from "./Transcript";
-import { TRANSCRIPT_STATIC, USE_STATIC } from "./transcriptStatic";
+import { TermCard } from "./Transcript";
 import { TermTable } from "./StudyPlan";
-import { PLAN_TERMS } from "./planTerms";
 import "./Dashboard.css";
+import "./Transcript.css";
 import "./StudyPlan.css";
 import "./AdvisorStudent.css";
 
-// بيحمّل بيانات التاب بالـ id بتاع الطالب من الـ Outlet
-function useTabData(load) {
-  const { id } = useOutletContext();
-  const [data, setData] = useState(null);
-  useEffect(() => {
-    load(id)
-      .then(setData)
-      .catch(() => setData(null));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
-  return data;
-}
+/* تابات ملف الطالب عند المرشد (تصميم 03–06). البيانات جاهزة من الباك، الفرونت بيعرض بس. */
 
-/* ---------- نظرة عامة (لسه مفيش تصميم) ---------- */
-export function StudentOverviewTab() {
+function NoData() {
   return (
     <div className="empty-box">
-      <span className="empty-icon"><LayoutDashboard size={22} /></span>
-      <strong>نظرة عامة (قيد التنفيذ)</strong>
+      <span className="empty-icon"><FileX size={22} /></span>
+      <strong>لا توجد بيانات لهذا الطالب</strong>
     </div>
   );
 }
 
-/* ---------- السجل الأكاديمي: نفس محتوى سجل الطالب ---------- */
-// USE_STATIC نفس مفتاح صفحة الطالب في transcriptStatic.js
-const loadTranscript = (id) =>
-  USE_STATIC ? Promise.resolve(TRANSCRIPT_STATIC) : getAdvisorStudentTranscript(id);
+// حقل بعنوان صغير فوق القيمة (value نص، أو children لو محتاج تنسيق)
+const Field = ({ label, value, children }) => (
+  <div className="stu-field">
+    <small>{label}</small>
+    <span>{children ?? val(value)}</span>
+  </div>
+);
 
-export function StudentTranscriptTab() {
-  const data = useTabData(loadTranscript);
-  return <TranscriptContent data={data} />;
+/* ---------- 03 · نظرة عامة ---------- */
+export function StudentOverviewTab() {
+  const data = useTabData(getAdvisorStudentOverview);
+  if (data === null) return <NoData />;
+  const p = data?.personal;
+  const a = data?.academic;
+  const current = data?.currentCourses ?? [];
+  const failed = data?.failedCourses ?? [];
+
+  return (
+    <>
+      <div className="stu-overview">
+        <section className="card">
+          <h3 className="dash-head-solo">المعلومات الشخصية والأكاديمية</h3>
+          <div className="stu-grid stu-grid-3">
+            <Field label="اسم الطالب" value={p?.name} />
+            <Field label="الرقم الجامعي" value={p?.studentCode} />
+            <Field label="البريد الجامعي" value={p?.email} />
+            <Field label="البرنامج" value={p?.program} />
+            <Field label="القسم" value={p?.department} />
+            <Field label="المستوى الدراسي" value={p?.level} />
+            <Field label="العام الدراسي" value={p?.academicYear} />
+            <Field label="بيانات القيد" value={p?.enrollment} />
+            <Field label="الفصل الحالي" value={p?.term} />
+          </div>
+        </section>
+
+        <section className="card">
+          <h3 className="dash-head-solo">الملخص الأكاديمي</h3>
+          <div className="stu-grid stu-grid-2">
+            <Field label="المعدل التراكمي">{a && <bdi dir="ltr">{a.gpa} / {a.gpaScale}</bdi>}</Field>
+            <Field label="الساعات المكتسبة" value={a ? `${a.earnedHours} من ${a.requiredHours}` : ""} />
+            <Field label="الساعات المسجلة" value={a?.registeredHours} />
+            <Field label="المقررات المجتازة" value={a?.passedCourses} />
+            <Field label="الفصل الحالي" value={a?.currentTerm} />
+          </div>
+        </section>
+      </div>
+
+      <section className="card">
+        <h3 className="dash-head-solo">مقررات الفصل الحالي</h3>
+        <div className="table-wrap m-hide-sm">
+          <table className="courses-table plan-table">
+            <thead>
+              <tr>
+                <th>اسم المقرر</th>
+                <th>كود المقرر</th>
+                <th>الساعات</th>
+                <th>المتطلب</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              {current.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.name}</td>
+                  <td>{c.code}</td>
+                  <td>{c.hours} ساعات</td>
+                  <td>{c.prerequisite || "---"}</td>
+                  <td>{c.status && <Badge type={c.status.type}>{c.status.label}</Badge>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <MobileCards
+          items={current.map((c) => ({
+            key: c.id,
+            title: c.name,
+            badge: c.status,
+            meta: [`كود المقرر: ${c.code}`, `${c.hours} ساعات`, `المتطلب: ${c.prerequisite || "---"}`],
+          }))}
+        />
+        {data && current.length === 0 && <p className="note">لا توجد مقررات مسجلة في الفصل الحالي.</p>}
+      </section>
+
+      {failed.length > 0 && (
+        <section className="card">
+          <h3 className="dash-head-solo">مقررات لم يتم اجتيازها</h3>
+          <div className="table-wrap m-hide-sm">
+            <table className="courses-table plan-table">
+              <thead>
+                <tr>
+                  <th>اسم المقرر</th>
+                  <th>كود المقرر</th>
+                  <th>الساعات</th>
+                  <th>الدرجة</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                {failed.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.name}</td>
+                    <td>{c.code}</td>
+                    <td>{c.hours} ساعات</td>
+                    <td className="stu-score-fail">{val(c.score)}</td>
+                    <td>{c.status && <Badge type={c.status.type}>{c.status.label}</Badge>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <MobileCards
+            items={failed.map((c) => ({
+              key: c.id,
+              title: c.name,
+              badge: c.status,
+              tone: "error",
+              meta: [`كود المقرر: ${c.code}`, `${c.hours} ساعات`, `الدرجة: ${val(c.score)}`],
+            }))}
+          />
+        </section>
+      )}
+    </>
+  );
 }
 
-/* ---------- الخطة الدراسية ----------
-شكل البيانات: نفس خطة الطالب + info
-{ currentTerm, terms: { "1-1": [...] }, info: { program, planName, level, totalCredits } }
-*/
-export function StudentStudyPlanTab() {
-  const data = useTabData(getAdvisorStudentStudyPlan);
-  const info = data?.info;
+/* ---------- 04 · السجل الأكاديمي ----------
+شكل البيانات: { summary: { gpa, gpaScale, earnedHours, gpaHours, qualityPoints }, gradeScale, terms: [...] }
+(الفصول نفس شكل سجل الطالب في transcriptStatic.js) */
+export function StudentTranscriptTab() {
+  const data = useTabData(getAdvisorStudentTranscript);
+  if (data === null) return <NoData />;
+  const s = data?.summary;
 
   return (
     <>
       <section className="card">
-        <h3 className="dash-head-solo">الخطة المعتمدة للبرنامج</h3>
-        <div className="stu-fields">
-          <div><small>البرنامج</small><span>{val(info?.program)}</span></div>
-          <div><small>نسخة الخطة</small><span>{val(info?.planName)}</span></div>
-          <div><small>المستوى الحالي</small><span>{val(info?.level)}</span></div>
-          <div><small>إجمالي متطلبات البرنامج</small><span>{val(info?.totalCredits, " ساعة")}</span></div>
+        <h3 className="dash-head-solo">ملخص السجل المعتمد</h3>
+        <div className="tr-summary stu-summary-3">
+          {[
+            { label: "المعدل التراكمي", value: val(s?.gpa) },
+            { label: "الساعات المكتسبة", value: val(s?.earnedHours) },
+            { label: "ساعات المعدل", value: val(s?.gpaHours) },
+          ].map((c) => (
+            <div className="tr-sum-card" key={c.label}>
+              <span><i className="dot" style={{ background: "var(--success)" }} /> {c.label}</span>
+              <strong>{c.value}</strong>
+            </div>
+          ))}
         </div>
+        <p className="tr-formula">
+          {s ? (
+            <>
+              {s.qualityPoints} نقطة ÷ {s.gpaHours} ساعة محتسبة في المعدل ={" "}
+              <bdi className="tr-ltr" dir="ltr">{s.gpa} / {s.gpaScale}</bdi>
+            </>
+          ) : (
+            ""
+          )}
+        </p>
+        <p className="note">{data?.gradeScale ?? ""}</p>
       </section>
 
-      {PLAN_TERMS.map((t) => (
+      {(data?.terms ?? []).map((t) => (
+        <TermCard t={t} key={t.id} mobileCards />
+      ))}
+
+      <section className="tr-how">
+        <h4>كيف تُحتسب النتائج؟</h4>
+        <p>المقرر الراسب يظل ظاهرًا ويدخل في حساب المعدل بصفر نقاط، دون ساعات مكتسبة.</p>
+        <p>عند تكرار الرسوب في مقرر، يُحتسب الرسوب مرة واحدة فقط في المعدل التراكمي (مادة 20).</p>
+        <p>لا تُحتسب مقررات الفصل الحالي قبل اعتماد نتائجها.</p>
+      </section>
+    </>
+  );
+}
+
+/* ---------- 05 · الخطة الدراسية ----------
+شكل البيانات:
+{ title, summary, currentTerm, terms: [{ key, level, semester, hours, courses: [{ id, name, code, hours, prerequisite, status, retake }] }] }
+*/
+const PLAN_LEGEND = [
+  { key: "passed", label: "مجتازة", type: "success" },
+  { key: "inProgress", label: "قيد الدراسة", type: "info" },
+  { key: "remaining", label: "متبقية", type: "muted" },
+  { key: "planned", label: "مخطط لها", type: "warning" },
+];
+
+const hoursLabel = (h) => (h === 1 ? "ساعة واحدة" : h === 2 ? "ساعتان" : `${h} ساعات`);
+
+export function StudentStudyPlanTab() {
+  const data = useTabData(getAdvisorStudentStudyPlan);
+  if (data === null) return <NoData />;
+
+  return (
+    <>
+      <section className="card">
+        <h3 className="dash-head-solo">{data?.title ?? ""}</h3>
+        <p className="stu-lead">{data?.summary ?? ""}</p>
+        <div className="plan-legend">
+          {PLAN_LEGEND.map((l) => (
+            <Badge key={l.key} type={l.type}>{l.label}</Badge>
+          ))}
+        </div>
+        <p className="note">هذه خريطة متطلبات وليست سجل درجات. اجتياز المتطلبات السابقة شرط لإتاحة المقررات.</p>
+      </section>
+
+      {(data?.terms ?? []).map((t) => (
         <TermTable
           key={t.key}
           term={t}
-          courses={data?.terms?.[t.key] ?? []}
-          isCurrent={data?.currentTerm === t.key}
+          courses={t.courses.map((c) => ({ ...c, hoursLabel: hoursLabel(c.hours) }))}
+          isCurrent={data.currentTerm === t.key}
+          mobileCards
         />
       ))}
     </>
   );
 }
 
-/* ---------- تسجيل المواد (عرض فقط) ----------
+/* ---------- 06 · تسجيل المقررات (عرض فقط) ----------
 شكل البيانات:
 {
-  semester, submittedAt, hours, count,
+  semester, submittedAt, hours, count, termLabel,
   status: { label, type },
   courses: [{ id, name, code, hours, type, status: { label, type } }],
   log: [{ id, text, time }]
 }
 */
 export function StudentRegistrationTab() {
-  const { student } = useOutletContext();
   const data = useTabData(getAdvisorStudentRegistration);
+  if (data === null) return <NoData />;
   const courses = data?.courses ?? [];
   const log = data?.log ?? [];
-  const rows = data ? courses : [undefined, undefined, undefined]; // صفوف هيكلية قبل وصول البيانات
 
   return (
     <>
       <section className="card">
         <div className="stu-reg-head">
           <h3 className="dash-head-solo">ملخص التسجيل</h3>
-          {data?.status && <Badge type={data.status.type}>{data.status.label}</Badge>}
+          {data?.status && <Badge type={data.status.type}>• {data.status.label}</Badge>}
         </div>
-        <div className="stu-fields">
-          <div><small>الفصل الدراسي</small><span>{val(data?.semester)}</span></div>
-          <div><small>تاريخ الإرسال</small><span>{val(data?.submittedAt)}</span></div>
-          <div><small>الساعات المسجلة</small><span>{val(data?.hours)}</span></div>
-          <div><small>عدد المقررات</small><span>{val(data?.count)}</span></div>
+        <div className="stu-grid stu-grid-4 stu-grid-flat">
+          <Field label="الفصل الدراسي" value={data?.semester} />
+          <Field label="تاريخ الإرسال" value={data?.submittedAt} />
+          <Field label="الساعات المسجلة" value={data?.hours} />
+          <Field label="عدد المقررات" value={data?.count} />
         </div>
         <p className="stu-info">
           أرسل الطالب هذا التسجيل. المراجعة الإرشادية للاطلاع، وليست خطوة اعتماد إلزامية.
@@ -117,8 +282,10 @@ export function StudentRegistrationTab() {
 
       <section className="card">
         <h3 className="dash-head-solo">المقررات المسجلة</h3>
-        <p className="stu-lead">{student?.term ? `تم تسجيل هذه المقررات في ${student.term}.` : ""}</p>
-        <div className="table-wrap">
+        <p className="stu-lead">
+          {data?.termLabel ? `المقررات التي سجلها الطالب ل${data.termLabel}. للاطلاع فقط.` : ""}
+        </p>
+        <div className="table-wrap m-hide-sm">
           <table className="courses-table stu-reg-table">
             <thead>
               <tr>
@@ -130,18 +297,26 @@ export function StudentRegistrationTab() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((c, i) => (
-                <tr key={c?.id ?? i}>
-                  <td>{c?.name ?? ""}</td>
-                  <td>{c?.code ?? ""}</td>
-                  <td>{c?.hours != null ? `${c.hours} ساعات` : ""}</td>
-                  <td>{c?.type ?? ""}</td>
-                  <td>{c?.status && <Badge type={c.status.type}>{c.status.label}</Badge>}</td>
+              {courses.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.name}</td>
+                  <td>{c.code}</td>
+                  <td>{c.hours} ساعات</td>
+                  <td>{c.type}</td>
+                  <td>{c.status && <Badge type={c.status.type}>{c.status.label}</Badge>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <MobileCards
+          items={courses.map((c) => ({
+            key: c.id,
+            title: c.name,
+            badge: c.status,
+            meta: [`كود المقرر: ${c.code}`, `${c.hours} ساعات`, c.type],
+          }))}
+        />
         {data && courses.length === 0 && <p className="note">لا توجد مقررات مسجلة لهذا الفصل.</p>}
       </section>
 

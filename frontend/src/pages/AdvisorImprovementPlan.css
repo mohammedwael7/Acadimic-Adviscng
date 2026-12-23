@@ -1,0 +1,108 @@
+/* ---------- خطة التحسين (تصميم 07a–07d) ---------- */
+
+/* الإنذار */
+.ip-warning {
+  background: var(--warning-tint);
+  border-radius: var(--radius-lg);
+  padding: var(--space-20) var(--space-24);
+}
+.ip-warning h3 { display: flex; align-items: center; gap: var(--space-8); font-size: 16px; font-weight: 700; color: var(--warning); margin-bottom: var(--space-4); }
+.ip-warning p { font-size: 13px; color: var(--text-primary); padding-inline-start: 28px; }
+
+.ip-empty { padding: var(--space-32) var(--space-16); }
+.ip-status { margin-bottom: var(--space-8); }
+
+/* البنود */
+.ip-items { list-style: none; padding: 0; margin: 0; }
+.ip-item {
+  display: grid;
+  grid-template-columns: 44px 1fr 200px 110px;
+  align-items: center; gap: var(--space-16);
+  padding: var(--space-20) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ip-item-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  background: var(--primary-tint); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.ip-item-text strong { display: block; font-size: 13px; font-weight: 600; }
+.ip-item-text small { font-size: 11px; color: var(--text-secondary); }
+.ip-item-term { font-size: 13px; color: var(--text-secondary); }
+.ip-item-action { display: flex; justify-content: flex-end; }
+.ip-btn-sm {
+  height: 36px; padding: 0 var(--space-16);
+  border: 1px solid var(--primary); border-radius: var(--radius-sm);
+  background: var(--bg-surface); color: var(--primary);
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.ip-btn-sm:hover { background: var(--primary-subtle); }
+
+/* الفورم */
+.ip-form { display: flex; flex-direction: column; gap: var(--space-16); }
+.ip-form .dash-head-solo { margin-bottom: 0; }
+.ip-field { display: flex; flex-direction: column; gap: var(--space-8); flex: 1; }
+.ip-field > span { font-size: 13px; font-weight: 600; }
+.ip-field input {
+  height: 48px; padding: 0 var(--space-12);
+  border: 1px solid var(--border-default); border-radius: var(--radius-md);
+  background: var(--bg-muted); color: var(--text-primary);
+  font: inherit; font-size: 14px;
+}
+.ip-field input:focus { outline: none; border-color: var(--primary); background: var(--bg-surface); }
+.ip-field input.has-error { border-color: var(--error); }
+.ip-field-row { display: flex; gap: var(--space-16); }
+.ip-form .note { margin: 0; }
+
+.ip-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-12); margin-top: var(--space-16); }
+.ip-form .ip-actions { margin-top: 0; }
+.ip-actions .app-btn { display: inline-flex; align-items: center; gap: var(--space-8); height: 44px; }
+
+/* صفوف عنوان/قيمة (الخطة النشطة + المخاطر) */
+.ip-rows { margin: 0; }
+.ip-rows > div {
+  display: grid; grid-template-columns: 150px 1fr; gap: var(--space-16);
+  padding: var(--space-16) 0; border-bottom: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+.ip-rows dt { color: var(--text-secondary); }
+.ip-rows dd { margin: 0; font-weight: 500; }
+.ip-rows-plan > div { grid-template-columns: 160px 1fr; }
+
+/* المخاطر */
+.ip-risks { display: flex; flex-direction: column; gap: var(--space-16); }
+.ip-risk { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-20); }
+.ip-risk-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-12); margin-bottom: var(--space-8); }
+.ip-risk-head h4 { display: flex; align-items: center; gap: var(--space-8); font-size: 15px; font-weight: 700; color: var(--primary); }
+.ip-risk-head h4 svg { color: var(--warning); }
+.ip-risk-head h4.ip-risk-error svg { color: var(--error); }
+.ip-risk-badges { display: flex; gap: var(--space-8); }
+.ip-risk > p { font-size: 13px; margin-bottom: var(--space-4); }
+
+/* سجل الإنذارات */
+.ip-warn-table td { height: 54px; }
+.ip-warn-cards { display: none; list-style: none; padding: 0; margin: 0; flex-direction: column; gap: var(--space-8); }
+.ip-warn-cards li { border: 1px solid var(--border-default); border-radius: 10px; padding: var(--space-12); }
+.ip-warn-cards li div { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-8); }
+.ip-warn-cards small { font-size: 12px; color: var(--text-secondary); }
+
+/* نافذة الإغلاق */
+.md-box .ip-field { margin-top: var(--space-16); }
+
+@media (max-width: 992px) {
+  .ip-item { grid-template-columns: 44px 1fr; }
+  .ip-item-term, .ip-item-action { grid-column: 2; justify-content: flex-start; }
+}
+
+@media (max-width: 576px) {
+  .ip-warning { padding: var(--space-16); }
+  .ip-warning p { padding-inline-start: 0; }
+  .ip-item { border: 1px solid var(--border-subtle); border-radius: 10px; padding: var(--space-12); margin-bottom: var(--space-12); }
+  .ip-field-row { flex-direction: column; }
+  .ip-actions { flex-direction: column-reverse; align-items: stretch; }
+  .ip-actions .app-btn { justify-content: center; }
+  .ip-rows > div { grid-template-columns: 1fr; gap: 4px; }
+  .ip-risk { padding: var(--space-12); }
+  .ip-risk-head { flex-direction: column-reverse; align-items: flex-start; }
+  .ip-warn-cards { display: flex; }
+}

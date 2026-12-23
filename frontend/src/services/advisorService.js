@@ -9,10 +9,15 @@ import {
   proposeMeetingMock,
   addMeetingNoteMock,
   scheduleMeetingMock,
+  advisorStudentsMock,
   advisorStudentMock,
+  advisorStudentOverviewMock,
   advisorStudentTranscriptMock,
   advisorStudentStudyPlanMock,
   advisorStudentRegistrationMock,
+  improvementPlanMock,
+  saveImprovementPlanMock,
+  closeImprovementPlanMock,
 } from "./mockApi";
 
 export async function getAdvisorDashboard() {
@@ -62,12 +67,26 @@ export async function scheduleMeeting(payload) {
   const res = await api.post("/advisor/meetings", payload);
   return res.data;
 }
-/* ---------- ملف الطالب عند المرشد ---------- */
+/* ---------- طلاب المرشد ---------- */
 // كل المسارات افتراضية، اتأكدي منها من الباك
+
+// params: { q, program, level, standing, page, pageSize }
+// الرد: { items, total, assignedTotal, page, pageSize, filters: { programs, levels, standings } }
+export async function getAdvisorStudents(params) {
+  if (USE_MOCK) return advisorStudentsMock(params);
+  const res = await api.get("/advisor/students", { params });
+  return res.data;
+}
 
 export async function getAdvisorStudent(id) {
   if (USE_MOCK) return advisorStudentMock(id);
   const res = await api.get(`/advisor/students/${id}`);
+  return res.data;
+}
+
+export async function getAdvisorStudentOverview(id) {
+  if (USE_MOCK) return advisorStudentOverviewMock(id);
+  const res = await api.get(`/advisor/students/${id}/overview`);
   return res.data;
 }
 
@@ -86,5 +105,27 @@ export async function getAdvisorStudentStudyPlan(id) {
 export async function getAdvisorStudentRegistration(id) {
   if (USE_MOCK) return advisorStudentRegistrationMock(id);
   const res = await api.get(`/advisor/students/${id}/registration`);
+  return res.data;
+}
+
+/* ---------- خطة التحسين ---------- */
+// الرد: { warning, plan, suggestions, risks, warnings, ... } (الشكل في data/advisorStudentsDemo.js)
+export async function getImprovementPlan(id) {
+  if (USE_MOCK) return improvementPlanMock(id);
+  const res = await api.get(`/advisor/students/${id}/improvement-plan`);
+  return res.data;
+}
+
+// body: { goal, startDate, reviewDate, justification, items: [...] }
+export async function saveImprovementPlan(id, body) {
+  if (USE_MOCK) return saveImprovementPlanMock(id, body);
+  const res = await api.put(`/advisor/students/${id}/improvement-plan`, body);
+  return res.data;
+}
+
+// outcome: "completed" | "cancelled"
+export async function closeImprovementPlan(id, { outcome, note }) {
+  if (USE_MOCK) return closeImprovementPlanMock(id, { outcome, note });
+  const res = await api.post(`/advisor/students/${id}/improvement-plan/close`, { outcome, note });
   return res.data;
 }

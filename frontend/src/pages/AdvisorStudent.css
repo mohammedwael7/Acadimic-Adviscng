@@ -1,4 +1,67 @@
-/* ---------- ملف الطالب عند المرشد ---------- */
+/* ---------- طلاب المرشد: القائمة + ملف الطالب (تصميم 02–06) ---------- */
+
+/* رأس الصفحة مع عدد الطلاب */
+.stu-page-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); }
+.stu-count {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--info-tint); color: var(--info);
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.stu-count .dot { width: 5px; height: 5px; background: var(--info); }
+
+.stu-title { margin-bottom: var(--space-4); }
+.stu-lead { font-size: 12px; color: var(--text-secondary); margin-bottom: var(--space-16); }
+.stu-info {
+  padding: var(--space-12) var(--space-16);
+  background: var(--info-tint);
+  border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 600; color: var(--info);
+}
+.card .stu-info { margin-top: var(--space-16); }
+.stu-scope { border-radius: 0; }
+
+/* البحث والفلاتر */
+.stu-filters { display: flex; align-items: center; gap: var(--space-12); margin-bottom: var(--space-16); }
+.stu-search {
+  flex: 1; max-width: 595px; height: 48px;
+  display: flex; align-items: center; gap: var(--space-12);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--border-default); border-radius: var(--radius-md);
+  background: var(--bg-surface); color: var(--text-muted);
+}
+.stu-search input { flex: 1; border: none; outline: none; font: inherit; font-size: 14px; background: transparent; color: var(--text-primary); }
+.stu-filter {
+  height: 36px; padding: 0 var(--space-8);
+  border: none; border-radius: var(--radius-md);
+  background: var(--bg-muted); color: var(--primary);
+  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+
+/* جدول الطلاب */
+.stu-list-table td { height: 54px; font-size: 12px; }
+.stu-list-table td.stu-name { font-size: 14px; font-weight: 600; color: var(--primary); }
+.stu-open {
+  display: inline-flex; align-items: center; gap: var(--space-8);
+  height: 36px; padding: 0 var(--space-16);
+  font-size: 12px; font-weight: 700; color: var(--primary); text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.stu-open:hover { background: var(--bg-muted); }
+.stu-open-card { align-self: flex-start; padding: 0; height: auto; }
+
+/* الصفحات */
+.stu-pages { display: flex; justify-content: center; align-items: center; gap: var(--space-8); margin-top: var(--space-16); }
+.stu-pages button {
+  min-width: 28px; height: 28px; padding: 0 var(--space-8);
+  border: 1px solid var(--border-subtle); border-radius: 4px;
+  background: var(--bg-surface); color: var(--primary);
+  font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.stu-pages button.active { background: #f5f5f5; border-color: #f5f5f5; }
+.stu-pages button:disabled { opacity: 0.4; cursor: default; }
+
+/* المسار */
 .stu-crumbs { display: flex; align-items: center; gap: var(--space-8); font-size: 12px; color: var(--text-secondary); }
 .stu-crumbs a { color: var(--info); text-decoration: none; font-weight: 600; }
 .stu-crumbs span { min-height: 18px; }
@@ -6,62 +69,53 @@
 /* كارت الطالب والتابات */
 .stu-card { padding-bottom: var(--space-16); }
 .stu-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-16);
-  flex-wrap: wrap;
-  padding-bottom: var(--space-16);
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-16);
+  flex-wrap: wrap; padding-bottom: var(--space-16);
   border-bottom: 1px solid var(--border-subtle);
 }
 .stu-who { display: flex; align-items: center; gap: var(--space-12); }
 .stu-avatar {
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--primary-tint);
-  color: var(--primary);
-  font-weight: 700;
-  font-size: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%;
+  object-fit: cover;
+  background: var(--primary-tint); color: var(--primary);
+  font-weight: 700; font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
 }
 .stu-who h2 { font-size: 20px; font-weight: 700; color: var(--primary); min-height: 28px; }
-.stu-who p { font-size: 12px; font-weight: 600; color: var(--text-secondary); min-height: 18px; }
-.stu-term { font-size: 12px; color: var(--text-secondary); min-height: 18px; }
+.stu-who p { font-size: 12px; font-weight: 600; color: var(--text-secondary); min-height: 18px; white-space: pre-wrap; }
+.stu-term { font-size: 12px; color: var(--text-secondary); min-height: 18px; white-space: pre-wrap; }
 
 .stu-tabs { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-12); }
 .stu-tabs a {
-  padding: var(--space-8) var(--space-16);
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--primary);
-  text-decoration: none;
+  padding: var(--space-8) var(--space-16); border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 700; color: var(--primary); text-decoration: none; text-align: center;
 }
 .stu-tabs a:hover { background: var(--bg-muted); }
 .stu-tabs a.active { background: var(--info-tint); }
 
-/* حقول بعنوان صغير فوق القيمة (الخطة + ملخص التسجيل) */
-.stu-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-16); }
-.stu-fields small { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
-.stu-fields span { display: block; font-size: 13px; font-weight: 700; min-height: 20px; }
+/* حقول بعنوان صغير فوق القيمة */
+.stu-grid { display: grid; }
+.stu-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.stu-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.stu-grid-4 { grid-template-columns: repeat(4, 1fr); gap: var(--space-16); }
+.stu-grid:not(.stu-grid-flat) > .stu-field { padding: var(--space-16) 0; border-bottom: 1px solid var(--border-subtle); }
+.stu-grid-3 > .stu-field:nth-last-child(-n + 3),
+.stu-grid-2 > .stu-field:last-child,
+.stu-grid-2 > .stu-field:nth-last-child(2):nth-child(odd) { border-bottom: none; }
+.stu-field small { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.stu-field span { display: block; font-size: 13px; font-weight: 700; color: var(--text-primary); min-height: 20px; }
 
-/* ملخص التسجيل */
+/* نظرة عامة: الكارتين جنب بعض */
+.stu-overview { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); align-items: stretch; }
+.stu-overview .card .dash-head-solo { margin-bottom: 0; }
+.stu-score-fail { color: var(--error); }
+
+/* السجل: 3 كروت ملخص */
+.tr-summary.stu-summary-3 { grid-template-columns: repeat(3, 1fr); }
+
+/* التسجيل */
 .stu-reg-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); margin-bottom: var(--space-16); }
 .stu-reg-head h3 { margin-bottom: 0; }
-.stu-info {
-  margin-top: var(--space-16);
-  padding: var(--space-12) var(--space-16);
-  background: var(--info-tint);
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  color: var(--primary);
-}
-.stu-lead { font-size: 12px; color: var(--text-secondary); margin-bottom: var(--space-16); }
-
 .stu-reg-table { table-layout: fixed; width: 100%; min-width: 620px; }
 .stu-reg-table td { height: 54px; }
 .stu-reg-table th:nth-child(n + 2), .stu-reg-table td:nth-child(n + 2) { width: 14%; text-align: center; }
@@ -69,20 +123,35 @@
 /* سجل التغييرات */
 .stu-log { list-style: none; padding: 0; margin: 0; }
 .stu-log li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-16);
-  padding: var(--space-12) 0;
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: 13px;
+  display: flex; justify-content: space-between; gap: var(--space-16);
+  padding: var(--space-12) 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px;
 }
 .stu-log li strong { font-weight: 600; }
 .stu-log li span { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
 
 @media (max-width: 992px) {
-  .stu-fields { grid-template-columns: repeat(2, 1fr); }
+  .stu-overview { grid-template-columns: 1fr; }
+  .stu-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .stu-filters { flex-wrap: wrap; }
+  .stu-search { flex-basis: 100%; max-width: none; }
 }
+
 @media (max-width: 576px) {
-  .stu-fields { grid-template-columns: 1fr; }
+  .stu-page-head { align-items: flex-start; }
+  .dash-title { font-size: 22px; }
+  .stu-filters { flex-direction: column; align-items: stretch; }
+  .stu-filter { width: 100%; }
+  .stu-filters .stu-search { flex: none; }
+  .stu-open-card { align-self: flex-end; }
+
+  .stu-head { flex-direction: column; align-items: flex-start; }
+  .stu-tabs { display: grid; grid-template-columns: repeat(2, 1fr); }
+
+  .stu-grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .stu-grid-3 > .stu-field { border-bottom: none !important; padding: var(--space-8) 0; }
+  .stu-grid-2 > .stu-field { padding: var(--space-8) 0; }
+  .tr-summary.stu-summary-3 { grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+  .tr-summary.stu-summary-3 .tr-sum-card { padding: var(--space-12); }
+
   .stu-log li { flex-direction: column; gap: 4px; }
 }

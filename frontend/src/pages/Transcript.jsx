@@ -179,6 +179,7 @@
 import { useEffect, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { Badge } from "../components/common/Shared";
+import { MobileCards } from "../components/common/MobileCards";
 import { val } from "../utils/format";
 import { getTranscript } from "../services/transcriptService";
 import { TRANSCRIPT_STATIC, USE_STATIC } from "./transcriptStatic";
@@ -217,10 +218,12 @@ function StatsRow({ title, s }) {
   );
 }
 
-function TermCard({ t }) {
+// فصل واحد في السجل، بتستخدمه صفحة الطالب وتاب السجل عند المرشد
+// mobileCards: يعرض كروت مكان الجدول على الموبايل (تصميم المرشد)
+export function TermCard({ t, mobileCards = false }) {
   return (
     <section className="card">
-      <h3 className="dash-head-solo">العام الأكاديمي: {t.academicYear}</h3>
+      <h3 className="dash-head-solo">العام الأكاديمي: <bdi dir="ltr">{t.academicYear}</bdi></h3>
 
       <div className="tr-meta">
         <div><small>المستوى الدراسي</small><span>{val(t.level)}</span></div>
@@ -233,7 +236,7 @@ function TermCard({ t }) {
         <StatsRow title="نتيجة الفصل" s={t.semester} />
       </div>
 
-      <div className="table-wrap">
+      <div className={`table-wrap ${mobileCards ? "m-hide-sm" : ""}`}>
         <table className="courses-table tr-table">
           <thead>
             <tr>
@@ -270,6 +273,25 @@ function TermCard({ t }) {
           </tbody>
         </table>
       </div>
+      {mobileCards && (
+        <MobileCards
+          items={(t.courses ?? []).map((c, i) => ({
+            key: c.id ?? i,
+            num: i + 1,
+            title: c.name,
+            badge: PASS[c.status],
+            meta: [
+              `كود المقرر: ${c.code}`,
+              `عظمى: ${val(c.max)}`,
+              `صغرى: ${val(c.min)}`,
+              `ساعات: ${val(c.hours)}`,
+              `نقاط: ${one(c.points)}`,
+              `درجة: ${c.score == null ? "—" : c.score}`,
+              c.grade ? `تقدير: ${c.grade}` : "",
+            ],
+          }))}
+        />
+      )}
     </section>
   );
 }

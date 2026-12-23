@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MobileCards } from "../components/common/MobileCards";
 import { Badge } from "../components/common/Shared";
 import { getStudyPlan } from "../services/studyPlanService";
 import { PLAN_TERMS } from "./planTerms";
@@ -29,13 +30,15 @@ const STATUS = {
 const LEGEND = ["passed", "inProgress", "remaining", "planned"];
 
 // جدول فصل واحد، بتستخدمه صفحة الطالب وتاب الخطة عند المرشد
-export function TermTable({ term, courses, isCurrent }) {
+// mobileCards: يعرض كروت مكان الجدول على الموبايل (تصميم المرشد)
+// c.hoursLabel: نص الساعات لو مختلف (ساعتان / ساعة واحدة)، و c.retake: صف إعادة مقرر بلون مميز
+export function TermTable({ term, courses, isCurrent, mobileCards = false }) {
   return (
     <section className={`card ${isCurrent ? "term-current" : ""}`}>
       <h3 className="dash-head-solo">
         المستوى {term.level} · الفصل {term.semester} · {term.hours} ساعة
       </h3>
-      <div className="table-wrap">
+      <div className={`table-wrap ${mobileCards ? "m-hide-sm" : ""}`}>
         <table className="courses-table plan-table">
           <thead>
             <tr>
@@ -47,14 +50,14 @@ export function TermTable({ term, courses, isCurrent }) {
             </tr>
           </thead>
           <tbody>
-            {Array.from({ length: Math.max(term.rows, courses.length) }).map((_, i) => {
+            {Array.from({ length: Math.max(term.rows ?? 0, courses.length) }).map((_, i) => {
               const c = courses[i];
               const s = c ? STATUS[c.status] : null;
               return (
-                <tr key={c?.id ?? i} className={c?.prereqUnmet ? "row-unmet" : ""}>
+                <tr key={c?.id ?? i} className={c?.prereqUnmet || c?.retake ? "row-unmet" : ""}>
                   <td>{c?.name ?? ""}</td>
                   <td>{c?.code ?? ""}</td>
-                  <td>{c?.hours != null ? `${c.hours} ساعات` : ""}</td>
+                  <td>{c?.hoursLabel ?? (c?.hours != null ? `${c.hours} ساعات` : "")}</td>
                   <td>{c ? c.prerequisite || "---" : ""}</td>
                   <td>{s && <Badge type={s.type}>{s.label}</Badge>}</td>
                 </tr>
@@ -63,6 +66,20 @@ export function TermTable({ term, courses, isCurrent }) {
           </tbody>
         </table>
       </div>
+      {mobileCards && (
+        <MobileCards
+          items={courses.map((c, i) => ({
+            key: c.id ?? i,
+            title: c.name,
+            badge: STATUS[c.status],
+            meta: [
+              c.code ? `كود المقرر: ${c.code}` : "",
+              c.hoursLabel ?? `${c.hours} ساعات`,
+              `المتطلب: ${c.prerequisite || "---"}`,
+            ],
+          }))}
+        />
+      )}
     </section>
   );
 }

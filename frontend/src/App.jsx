@@ -5,7 +5,6 @@ import AdvisorLogin from "./pages/AdvisorLogin";
 import ForgotPassword from "./pages/ForgotPassword";
 import AdvisorDashboard from "./pages/AdvisorDashboard";
 import AdvisorLayout from "./layouts/AdvisorLayout";
-import Placeholder from "./pages/Placeholder";
 import Dashboard from "./pages/Dashboard";
 import AcademicProfile from "./pages/AcademicProfile";
 import StudyPlan from "./pages/StudyPlan";
@@ -24,7 +23,9 @@ import AdvisorMeetings from "./pages/AdvisorMeetings";
 import MeetingDetails from "./pages/MeetingDetails";
 import AdvisorNotifications from "./pages/AdvisorNotifications";
 import AdvisorSettings from "./pages/AdvisorSettings";
+import AdvisorStudents from "./pages/AdvisorStudents";
 import AdvisorStudent from "./pages/AdvisorStudent";
+import AdvisorImprovementPlan from "./pages/AdvisorImprovementPlan";
 import {
   StudentOverviewTab,
   StudentTranscriptTab,
@@ -50,12 +51,13 @@ function App() {
         }
       >
         <Route path="/advisor/dashboard" element={<AdvisorDashboard />} />
-        <Route path="/advisor/students" element={<Placeholder title="الطلاب" />} />
+        <Route path="/advisor/students" element={<AdvisorStudents />} />
         <Route path="/advisor/students/:id" element={<AdvisorStudent />}>
           <Route index element={<StudentOverviewTab />} />
           <Route path="transcript" element={<StudentTranscriptTab />} />
           <Route path="study-plan" element={<StudentStudyPlanTab />} />
           <Route path="registration" element={<StudentRegistrationTab />} />
+          <Route path="improvement-plan" element={<AdvisorImprovementPlan />} />
         </Route>
         <Route path="/advisor/meetings" element={<AdvisorMeetings />} />
          <Route path="/advisor/meetings/:id" element={<MeetingDetails />} />   

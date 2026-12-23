@@ -1,3 +1,13 @@
+import {
+  DEMO_STUDENTS,
+  DEMO_YEAR,
+  DEMO_TERM,
+  DEMO_OVERVIEW,
+  DEMO_TRANSCRIPT,
+  DEMO_STUDY_PLAN,
+  DEMO_REGISTRATION,
+  DEMO_IMPROVEMENT,
+} from "../data/advisorStudentsDemo";
 import raw from "../data/backendData.json";
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === "true";
@@ -620,87 +630,96 @@ export function advisorProfileSaveMock(phone) {
   advisorPhone = phone ?? "";
   return wait({ ok: true });
 }
-/* ---------- ملف الطالب عند المرشد ---------- */
-// ملف الباك فيه طالبة واحدة بس (portal.profile)، فملف الطالب عند المرشد بيرجّع بياناتها
-const findStudent = (id) =>
-  String(id) === String(pr.studentId) ? null : fail("الطالب غير موجود ضمن طلاب المرشد");
+/* ---------- طلاب المرشد (قائمة الطلاب + ملف الطالب + خطة التحسين) ----------
+البيانات من data/advisorStudentsDemo.js (منقولة من تصميم الفيجما) */
 
-const initials = (name) =>
+const findDemoStudent = (id) => DEMO_STUDENTS.find((s) => s.id === String(id));
+const notAssigned = () => fail("الطالب غير موجود ضمن طلاب المرشد");
+// بيانات تاب معين للطالب، أو null لو ملهوش بيانات تجريبية
+const byStudent = (map, id) => (findDemoStudent(id) ? wait(map[String(id)] ?? null) : notAssigned());
+
+const initialsOf = (name) =>
   name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join(" ");
 
+export function advisorStudentsMock({ q = "", program = "", level = "", standing = "", page = 1, pageSize = 9 } = {}) {
+  const term = q.trim();
+  const rows = DEMO_STUDENTS.filter(
+    (s) =>
+      (!term || s.name.includes(term) || s.id.includes(term)) &&
+      (!program || s.program === program) &&
+      (!level || s.level === level) &&
+      (!standing || s.standing.label === standing),
+  );
+  const start = (page - 1) * pageSize;
+  return wait({
+    items: rows.slice(start, start + pageSize),
+    total: rows.length,
+    assignedTotal: DEMO_STUDENTS.length,
+    page,
+    pageSize,
+    filters: {
+      programs: [...new Set(DEMO_STUDENTS.map((s) => s.program).filter(Boolean))],
+      levels: ["الأول", "الثاني", "الثالث", "الرابع"],
+      standings: [...new Set(DEMO_STUDENTS.map((s) => s.standing.label))],
+    },
+  });
+}
+
 export function advisorStudentMock(id) {
-  return (
-    findStudent(id) ??
-    wait({
-      id: pr.studentId,
-      name: pr.fullNameAr,
-      initials: initials(pr.fullNameAr),
-      studentCode: pr.studentNumber,
-      division: pr.division.nameAr,
-      level: levelLabel,
-      year: sem.academicYear,
-      term: sem.term,
-    })
-  );
+  const s = findDemoStudent(id);
+  if (!s) return notAssigned();
+  return wait({
+    id: s.id,
+    name: s.name,
+    initials: initialsOf(s.name),
+    avatarUrl: null,
+    studentCode: s.id,
+    program: s.program,
+    level: s.level ? `المستوى ${s.level}` : "",
+    year: DEMO_YEAR,
+    term: DEMO_TERM,
+    assignmentActive: true,
+  });
 }
 
-export const advisorStudentTranscriptMock = (id) => findStudent(id) ?? transcriptMock();
+export const advisorStudentOverviewMock = (id) => byStudent(DEMO_OVERVIEW, id);
+export const advisorStudentTranscriptMock = (id) => byStudent(DEMO_TRANSCRIPT, id);
+export const advisorStudentStudyPlanMock = (id) => byStudent(DEMO_STUDY_PLAN, id);
+export const advisorStudentRegistrationMock = (id) => byStudent(DEMO_REGISTRATION, id);
 
-export function advisorStudentStudyPlanMock(id) {
-  return (
-    findStudent(id) ??
-    studyPlanMock().then((plan) => ({
-      ...plan,
-      info: {
-        program: pr.program.nameAr,
-        planName: P.studyPlan.planName,
-        level: LEVELS[pr.academicLevel],
-        // متطلبات التخرج من اللايحة (مادة 9)، مش من studyPlan.totalRequiredCredits (144 في الملف)
-        totalCredits: P.academicRegulations.graduationMinimumCredits,
-      },
-    }))
-  );
+// خطة التحسين بتتحفظ في الذاكرة طول ما الصفحة مفتوحة (Mock بس)
+const improvementStore = {};
+const emptyImprovement = { warning: null, plan: null, suggestions: [], risks: [], warnings: [] };
+
+function improvementOf(id) {
+  if (!improvementStore[id]) {
+    improvementStore[id] = structuredClone(DEMO_IMPROVEMENT[id] ?? emptyImprovement);
+  }
+  return improvementStore[id];
 }
 
-const REQUEST_STATUS = {
-  Draft: { label: "مسودة", type: "muted" },
-  Submitted: { label: "مرسل", type: "info" },
-  Approved: { label: "مؤكد", type: "success" },
-  Rejected: { label: "مرفوض", type: "error" },
-};
-const ENROLL_STATUS = {
-  Registered: { label: "مسجل", type: "success" },
-  Dropped: { label: "محذوف", type: "muted" },
-  Withdrawn: { label: "منسحب", type: "muted" },
-};
-const catalogByCode = Object.fromEntries(P.academicRegulations.courseCatalog.map((c) => [c.code, c]));
+export function improvementPlanMock(id) {
+  if (!findDemoStudent(id)) return notAssigned();
+  return wait(structuredClone(improvementOf(String(id))));
+}
 
-export function advisorStudentRegistrationMock(id) {
-  const r = P.registration;
-  const items = P.enrollments.items;
-  return (
-    findStudent(id) ??
-    wait({
-      semester: `${sem.term.replace("الفصل ", "")} · ${yearLabel}`,
-      // الملف مفيهوش تاريخ إرسال للطلب الحالي
-      submittedAt: r.currentRequest.submittedAt ? fmtDate(r.currentRequest.submittedAt) : "",
-      hours: P.enrollments.totalCredits,
-      count: P.enrollments.totalCourses,
-      status: REQUEST_STATUS[r.currentRequest.status] ?? null,
-      courses: items.map((e) => {
-        const cat = catalogByCode[e.courseCode];
-        return {
-          id: e.enrollmentId,
-          name: e.titleAr,
-          code: e.courseCode,
-          hours: e.creditHours,
-          // نوع المقرر من كتالوج اللايحة لو الكود موجود فيه، غير كده فاضي
-          type: cat ? (cat.required ? "إجباري" : "اختياري") : "",
-          status: ENROLL_STATUS[e.status] ?? null,
-        };
-      }),
-      // الملف مفيهوش سجل تغييرات لطلب التسجيل
-      log: [],
-    })
-  );
+export function saveImprovementPlanMock(id, body) {
+  if (!findDemoStudent(id)) return notAssigned();
+  const data = improvementOf(String(id));
+  data.plan = {
+    ...body,
+    id: data.plan?.id ?? `plan-${Date.now()}`,
+    status: { label: "نشطة", type: "success" },
+  };
+  return wait(structuredClone(data));
+}
+
+export function closeImprovementPlanMock(id, { outcome, note }) {
+  if (!findDemoStudent(id)) return notAssigned();
+  const data = improvementOf(String(id));
+  if (!data.plan) return fail("لا توجد خطة نشطة");
+  // الخطة المغلقة بتتشال من العرض، وسجل الخطط القديمة مش في التصميم
+  data.closedPlans = [...(data.closedPlans ?? []), { ...data.plan, outcome, note }];
+  data.plan = null;
+  return wait(structuredClone(data));
 }

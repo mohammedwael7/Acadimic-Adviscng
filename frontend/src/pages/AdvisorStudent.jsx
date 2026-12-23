@@ -6,14 +6,19 @@ import { getAdvisorStudent } from "../services/advisorService";
 import "./Dashboard.css";
 import "./AdvisorStudent.css";
 
-/* ملف الطالب عند المرشد: هيدر الطالب + التابات، وكل تاب صفحة لوحدها جوه الـ Outlet
+/* ملف الطالب عند المرشد (تصميم 03–07): هيدر الطالب + 5 تابات، وكل تاب صفحة لوحدها جوه الـ Outlet
 
 شكل البيانات المتوقعة من الباك (أسماء افتراضية):
-{ id, name, initials, studentCode, division, level, year, term }
+{ id, name, initials, avatarUrl, studentCode, program, level, year, term }
 */
 
 const TABS = [
-  { path: "", label: "نظرة عامة", title: "نظرة عامة", sub: "" },
+  {
+    path: "",
+    label: "نظرة عامة",
+    title: "ملف الطالب",
+    sub: "البيانات الأكاديمية للطالب ضمن الإسناد الإرشادي الحالي.",
+  },
   {
     path: "transcript",
     label: "السجل الأكاديمي",
@@ -28,9 +33,15 @@ const TABS = [
   },
   {
     path: "registration",
-    label: "تسجيل المواد",
-    title: "تسجيل المواد",
+    label: "تسجيل المقررات",
+    title: "تسجيل المقررات",
     sub: "مراجعة تسجيل المقررات الفعلي وتحديثاته.",
+  },
+  {
+    path: "improvement-plan",
+    label: "خطة التحسين",
+    title: "خطة التحسين",
+    sub: "يضعها المرشد عندما يرى أن الطالب يحتاج إليها، حسب حالته الأكاديمية.",
   },
 ];
 
@@ -78,18 +89,22 @@ function AdvisorStudent() {
           <section className="card stu-card">
             <div className="stu-head">
               <div className="stu-who">
-                <span className="stu-avatar">{val(student?.initials)}</span>
+                {student?.avatarUrl ? (
+                  <img className="stu-avatar" src={student.avatarUrl} alt="" />
+                ) : (
+                  <span className="stu-avatar">{val(student?.initials)}</span>
+                )}
                 <div>
                   <h2>{val(student?.name)}</h2>
                   <p>
                     {student
-                      ? [student.studentCode, student.division, student.level].filter(Boolean).join(" · ")
+                      ? [student.studentCode, student.program, student.level].filter(Boolean).join("  ·  ")
                       : ""}
                   </p>
                 </div>
               </div>
               <p className="stu-term">
-                {student ? `العام الدراسي ${val(student.year)} · ${val(student.term)}` : ""}
+                {student ? `العام الدراسي ${val(student.year)}  ·  ${val(student.term)}` : ""}
               </p>
             </div>
 
@@ -110,8 +125,6 @@ function AdvisorStudent() {
           <Outlet context={{ id, student }} />
         </>
       )}
-
-      <p className="dash-footer">جامعة الزقازيق · نظام الإرشاد الأكاديمي</p>
     </div>
   );
 }
