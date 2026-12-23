@@ -17,4 +17,11 @@ public sealed class StudentRegistrationController : ApiControllerBase
         string student, int? semesterId, [FromServices] IQueryHandler<GetEligibleCourses, EligibleCoursesView> handler,
         CancellationToken cancellationToken) =>
         Respond(await handler.HandleAsync(new(student, semesterId), cancellationToken));
+
+    /// <summary>The courses the student is registered in, without results.</summary>
+    [HttpGet("enrollments")]
+    public async Task<ActionResult<SemesterCoursesView>> Enrollments(
+        string student, int? semesterId, [FromServices] IQueryHandler<GetSemesterCourses, SemesterCoursesView> handler,
+        CancellationToken cancellationToken) =>
+        Respond(await handler.HandleAsync(new(student, semesterId), cancellationToken));
 }

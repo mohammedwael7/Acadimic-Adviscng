@@ -150,3 +150,38 @@ public class RegistrationRequestTests
         AssertRefused("INVALID_STATE", () => cancelled.Confirm(15, null, Now));
     }
 }
+
+[Trait("Task", "T08.6")]
+public class RequestHandOverTests
+{
+    private static RegistrationRequest Assisted() => RegistrationRequest.StartAssisted(1, 1, 1, 20, "الطالب مسافر");
+
+    [Fact]
+    public void The_student_takes_a_draft_back_without_a_reason()
+    {
+        var request = Assisted();
+        request.HandOver(10, null);
+
+        Assert.Equal((RequestMode.Self, 10, null), (request.Mode, request.ActingUserId, request.AssistReason));
+    }
+
+    [Fact]
+    public void Another_person_takes_a_draft_over_with_a_reason()
+    {
+        var request = RegistrationRequest.StartSelf(1, 1, 1, 10);
+        request.HandOver(20, "الطالب مسافر");
+
+        Assert.Equal((RequestMode.Assisted, 20, "الطالب مسافر"),
+            (request.Mode, request.ActingUserId, request.AssistReason));
+        AssertRefused("INVALID_VALUE", () => request.HandOver(20, " "));
+    }
+
+    [Fact]
+    public void A_closed_request_is_not_handed_over()
+    {
+        var request = Assisted();
+        request.Cancel();
+
+        AssertRefused("INVALID_STATE", () => request.HandOver(10, null));
+    }
+}

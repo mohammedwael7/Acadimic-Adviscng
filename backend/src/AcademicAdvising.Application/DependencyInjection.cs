@@ -19,6 +19,8 @@ public static class DependencyInjection
         services.AddScoped<SessionStarter>();
         services.AddScoped<CredentialCheck>();
         services.AddScoped<RegistrationContext>();
+        services.AddScoped<RequestEditor>();
+        services.AddScoped<RegistrationJournal>();
         return services.AddHandlersFrom(typeof(DependencyInjection).Assembly);
     }
 }

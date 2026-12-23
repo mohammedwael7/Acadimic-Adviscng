@@ -101,3 +101,35 @@ public class RecordsTests
         static StudentSemesterSummary New(SemesterFigures figures) => new(1, 1, figures, Now);
     }
 }
+
+[Trait("Task", "T08.4")]
+public class RegisterAgainTests
+{
+    private static Enrollment Dropped()
+    {
+        var enrollment = Enrollment.Register(1, new CourseOffering(10, 2), 3, 2, 1);
+        enrollment.Drop();
+        return enrollment;
+    }
+
+    [Fact]
+    public void A_dropped_course_comes_back_as_the_same_attempt()
+    {
+        var enrollment = Dropped();
+        enrollment.RegisterAgain(4, 9, EnrollmentMode.Assisted, 70, null);
+
+        Assert.Equal((EnrollmentStatus.Registered, (byte)2, (byte)4),
+            (enrollment.Status, enrollment.AttemptNo, enrollment.CreditHoursAtEnrollment));
+        Assert.Equal((9, EnrollmentMode.Assisted, 70),
+            (enrollment.RegisteredByUserId, enrollment.RegistrationMode, enrollment.RegistrationRequestItemId));
+    }
+
+    [Fact]
+    public void Only_a_dropped_course_comes_back() => AssertRefused("INVALID_STATE",
+        () => Enrollment.Register(1, new CourseOffering(10, 2), 3, 1, 1)
+            .RegisterAgain(3, 1, EnrollmentMode.Self, 70, null));
+
+    [Fact]
+    public void An_override_must_be_named() => AssertRefused("INVALID_VALUE",
+        () => Dropped().RegisterAgain(3, 1, EnrollmentMode.Override, 70, null));
+}
