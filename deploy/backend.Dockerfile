@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- Build ----------
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG API_PROJECT=src/AcademicAdvising.Api/AcademicAdvising.Api.csproj
 WORKDIR /src
 COPY . .
@@ -21,14 +21,14 @@ RUN ConnectionStrings__AcademicAdvising="Server=build-placeholder;Database=Acade
       --configuration Release -o /app/efbundle
 
 # ---------- Migrator (بيشتغل مرة واحدة قبل الـ API) ----------
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS migrator
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS migrator
 WORKDIR /app
 COPY --from=migrations-build /app/efbundle .
 USER $APP_UID
 ENTRYPOINT ["sh", "-c", "exec ./efbundle --connection \"$ConnectionStrings__AcademicAdvising\""]
 
 # ---------- API runtime ----------
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 ENV ASPNETCORE_HTTP_PORTS=8080
 WORKDIR /app
 COPY --from=build /app/publish .
