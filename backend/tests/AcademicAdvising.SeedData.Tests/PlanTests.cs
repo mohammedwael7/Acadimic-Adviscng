@@ -226,13 +226,13 @@ public sealed class PlanTests
     [Trait("Task", "T28.1")]
     public void Level_1_equals_the_files_that_the_loader_reads()
     {
-        var plans = Curriculum.Level1("plan-courses.csv")
+        var plans = Curriculum.Loaded("level1", "plan-courses.csv")
             .Select(c => (c["Owner"], c["CourseCode"], c["Category"], c["Level"], c["Term"], c["Group"] != ""));
         Assert.Equal(plans.Order(), Curriculum.PlanCourses.Where(c => c.Plan is "MATH" or "SCI")
             .Select(c => (c.Plan, c.Course, c.Category, $"{c.Level}", $"{c.Term}", c.Group != "")).Order());
 
         // The loader files write 0 where the regulations print no hours, which is only the university courses.
-        var courses = Curriculum.Level1("courses.csv").Select(c =>
+        var courses = Curriculum.Loaded("level1", "courses.csv").Select(c =>
             (c["CourseCode"], c["TitleAr"], c["CreditHours"], c["DepartmentCode"], c["LectureHours"], c["PracticalHours"]));
         Assert.Equal(courses.Order(), Curriculum.Courses.Where(c => c.Level == 1).Select(c =>
             (c.Code, c.Title, $"{c.Credits}", c.Department, $"{c.Lecture ?? 0}", $"{c.Practical ?? 0}")).Order());

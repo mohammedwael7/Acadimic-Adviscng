@@ -15,5 +15,6 @@ data/*
 !data/level1/
 !data/demo/
 !data/curriculum/
+!data/programs/
 !data/README.md
 *passwords*.csv

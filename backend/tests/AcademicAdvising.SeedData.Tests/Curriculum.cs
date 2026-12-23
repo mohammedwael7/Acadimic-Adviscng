@@ -9,7 +9,7 @@ internal sealed record PlanRow(string Code, string Division, string Program, str
 internal sealed record PlanCourseRow(
     string Plan, string Course, int? Level, int? Term, string Category, string Group, int Credits, string Prerequisites);
 
-internal sealed record GroupRow(string Plan, string Key, int? Level, int? Term, int Credits, int Courses);
+internal sealed record GroupRow(string Plan, string Key, string Name, int? Level, int? Term, int Credits, int Courses);
 
 internal sealed record RequirementRow(string Plan, string Category, int Credits);
 
@@ -33,7 +33,7 @@ internal static class Curriculum
 
     public static readonly IReadOnlyList<GroupRow> Groups = Read("plan-elective-groups.csv",
         "PlanCode,GroupKey,NameAr,RecommendedLevel,RecommendedTerm,RequiredCredits,RequiredCourses",
-        c => new GroupRow(c[0], c[1], Number(c[3]), Number(c[4]), int.Parse(c[5]), int.Parse(c[6])));
+        c => new GroupRow(c[0], c[1], c[2], Number(c[3]), Number(c[4]), int.Parse(c[5]), int.Parse(c[6])));
 
     public static readonly IReadOnlyList<RequirementRow> Requirements = Read("graduation-requirements.csv",
         "PlanCode,CategoryCode,MinCredits", c => new RequirementRow(c[0], c[1], int.Parse(c[2])));
@@ -57,10 +57,10 @@ internal static class Curriculum
     public static string[][] Parse(string prerequisites) =>
         [.. prerequisites.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(all => all.Split('|'))];
 
-    /// <summary>A file of backend/data/level1, which the data loader reads. Each row maps a column name to its value.</summary>
-    public static IEnumerable<Dictionary<string, string>> Level1(string file)
+    /// <summary>A file that the data loader reads, in backend/data. Each row maps a column name to its value.</summary>
+    public static IEnumerable<Dictionary<string, string>> Loaded(string folder, string file)
     {
-        var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "level1", file));
+        var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, folder, file));
         var header = lines[0].Split(',');
         return lines.Skip(1).Select(line => header.Zip(line.Split(',')).ToDictionary(c => c.First, c => c.Second));
     }

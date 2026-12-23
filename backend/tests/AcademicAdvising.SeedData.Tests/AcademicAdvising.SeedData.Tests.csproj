@@ -15,5 +15,6 @@
   <ItemGroup>
     <None Include="..\..\data\curriculum\*.csv" LinkBase="curriculum" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\data\level1\*.csv" LinkBase="level1" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\programs\*.csv" LinkBase="programs" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

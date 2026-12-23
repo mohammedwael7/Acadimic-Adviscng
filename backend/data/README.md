@@ -6,10 +6,11 @@ CSV files for `src/AcademicAdvising.DataLoader`. How to run it is in [../README.
 | --- | --- |
 | `level1/` | **Real.** The Level 1 courses and the plans of both divisions, read from the page images of the 2015 regulations. |
 | `demo/` | **Invented.** Semesters with their dates, staff, seven students and their results. The national ids cannot belong to anyone (month 00). |
-| `curriculum/` | **Real.** All 30 plans as the regulations print them. The loader cannot read this folder yet: see [its README](curriculum/README.md). |
+| `curriculum/` | **Real.** All 30 plans as the regulations print them. The loader does not read this folder: see [its README](curriculum/README.md). |
+| `programs/` | **Real.** The 28 program plans of `curriculum/`, in the format of the loader. The loader needs the per-plan hours and prerequisites first. |
 | anything else | Ignored by Git. Put real student files here, never in the folders above. |
 
-The plans of Levels 2 to 4 (28 programs) are entered in `curriculum/` but not loaded, so a student cannot get a program yet.
+The plans of Levels 2 to 4 (28 programs) are ready in `programs/` but not loaded, so a student cannot get a program yet.
 
 ## Files
 

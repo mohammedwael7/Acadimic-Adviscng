@@ -1,8 +1,8 @@
 # Curriculum seed data (T28)
 
 The 30 study plans of the 2015 regulations (`docs/`): Level 1 for the two divisions, and Levels 2 to 4 for the 28 programs.
-**Nothing loads them into the database yet.** The data loader (T04) reads only `../level1`, whose tables cannot hold
-some of the values here. The tests compare the Level 1 rows of both folders, and run the loader's own plan check on all 30.
+**Nothing loads them into the database yet.** `../programs` holds the 28 program plans in the format of the data loader,
+and `../level1` holds Level 1. The tests compare both folders with this one.
 
 | File | One row is |
 | --- | --- |
@@ -27,23 +27,17 @@ some of the values here. The tests compare the Level 1 rows of both folders, and
 - `UNIV` courses are in the division plans, because they belong to every student and to no program.
 - The `MAJOR`, `ELECT` and `GRADPROJ` credits of a program add up to the 108 of Art. 9. The split is counted from the tables.
 
-## Before the loader can use them
+## What `../programs` does differently
 
-Eight programs have no course with a second value or a reused code: ر, س, ف, ر\\ص, ر\\س, ر\\ف, ف\\س and ك\\س.
-Even they need the "one of" prerequisite of `ر 213`, or of `ف 211` and `ف 215`.
-
-The files keep these values because the database has no place for them yet:
-
-- `CreditHours` per plan. 22 courses have different credits in different tables, and the totals are 108 only with the plan's own value.
-- Two courses with one code. `Courses.CourseCode` is unique.
-- "One of" prerequisites, and prerequisites that differ between plans. `CoursePrerequisites` can only say "all of", for every plan.
-- `TrainingHours`. `Courses` has lecture and practical hours only.
+- Hours that the regulations do not print are 0 there, because the loader needs a number. Here they are empty.
+- A prerequisite code that is not a course of the regulations is in `UnknownPrerequisites`.
+- `SourcePage`, `TitleInPlan`, `TrainingHours` and the prerequisites of the department tables are only here.
 
 ## Change a value
 
-Read it from the page image. The text layer of the PDF has wrong digits. Then run:
+Read it from the page image. The text layer of the PDF has wrong digits. Change it here and in `../programs` or `../level1`, then run:
 
 ```bash
 dotnet test --project tests/AcademicAdvising.SeedData.Tests                               # all, no database needed
-dotnet test --project tests/AcademicAdvising.SeedData.Tests --filter-trait "Task=T28.2"   # T28.1 Level 1, .2 CS, .3 single, .4 double, .5 courses
+dotnet test --project tests/AcademicAdvising.SeedData.Tests --filter-trait "Task=T28.2"   # T28.1 Level 1, .2 CS, .3 single, .4 double, .5 courses, .6 loader files
 ```
