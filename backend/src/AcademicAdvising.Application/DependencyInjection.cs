@@ -2,6 +2,7 @@ using System.Globalization;
 using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
 using AcademicAdvising.Application.Students;
@@ -20,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IStudentScope, StudentScope>();
         services.AddScoped<SessionStarter>();
         services.AddScoped<CredentialCheck>();
+        services.AddScoped<INotifier, Notifier>();
         services.AddScoped<RegistrationContext>();
         services.AddScoped<RequestEditor>();
         services.AddScoped<RegistrationJournal>();

@@ -24,6 +24,9 @@ public sealed class ApiHost : WebApplicationFactory<Program>, ILogEventSink
         [$"ConnectionStrings:{DependencyInjection.ConnectionStringName}"] = NoDatabase,
         ["Jwt:SigningKey"] = SigningKey,
         ["Cors:AllowedOrigins:0"] = "https://app.test",
+
+        // A test that moves the clock must not start the jobs by accident.
+        ["Jobs:Enabled"] = "false",
     };
 
     public string EnvironmentName { get; init; } = "Production";

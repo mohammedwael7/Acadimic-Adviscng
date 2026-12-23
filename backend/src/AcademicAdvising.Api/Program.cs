@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using AcademicAdvising.Api.Auth;
 using AcademicAdvising.Api.Configuration;
 using AcademicAdvising.Api.ErrorHandling;
+using AcademicAdvising.Api.Jobs;
 using AcademicAdvising.Api.Observability;
 using AcademicAdvising.Application;
 using AcademicAdvising.Infrastructure;
@@ -17,6 +18,7 @@ builder.Services.AddApiVersions();
 builder.Services.AddApiCors();
 builder.Services.AddApiRateLimiting();
 builder.Services.AddApiAuth();
+builder.Services.AddApiJobs();
 builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 

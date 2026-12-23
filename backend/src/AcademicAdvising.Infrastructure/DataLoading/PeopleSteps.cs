@@ -77,6 +77,7 @@ internal sealed class StaffStep(IPasswordHasher hasher) : IImportStep
         var password = RandomNumberGenerator.GetString(PasswordCharacters, PasswordLength);
         var user = User.CreateStaff(
             row.Email, hasher.Hash(password), row.NameAr, row.Role, session.Now, row.NameEn);
+        session.TrustEmail(user);
         if (departmentId is { } department)
         {
             var advisor = new Advisor(user, department, row.Title);
@@ -107,6 +108,7 @@ internal sealed class StaffStep(IPasswordHasher hasher) : IImportStep
         }
 
         user.CorrectName(row.NameAr, row.NameEn);
+        session.TrustEmail(user);
         advisor?.UpdateOffice(row.OfficeHours, row.OfficeLocation);
         session.CountExisting(File.Name, advisor is null ? [user] : [user, advisor]);
     }
@@ -213,6 +215,7 @@ internal sealed class StudentStep(IPasswordHasher hasher) : IImportStep
         }
 
         var user = User.CreateStudent(row.Email, hasher.Hash(row.Code), row.NameAr, session.Now, row.NameEn);
+        session.TrustEmail(user);
         var student = new Student(
             user, row.NationalId, row.Code, divisionId, admission.SemesterId, row.Gender, row.Nationality);
         session.Db.Add(student);
@@ -239,6 +242,7 @@ internal sealed class StudentStep(IPasswordHasher hasher) : IImportStep
         }
 
         student.User.CorrectName(row.NameAr, row.NameEn);
+        session.TrustEmail(student.User);
         var isStreamed = AssignProgram(session, lookups, row, student, currentPlan);
         session.CountExisting(File.Name, student, student.User);
         if (isStreamed)

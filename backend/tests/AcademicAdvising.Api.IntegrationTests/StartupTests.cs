@@ -1,8 +1,11 @@
 using System.Net;
 using AcademicAdvising.Api.IntegrationTests.Support;
 using AcademicAdvising.Application.Catalog;
+using AcademicAdvising.Application.Common.Jobs;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.FollowUp;
+using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
 using AcademicAdvising.Application.Students;
@@ -62,6 +65,11 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IAuditTrail))]
     [InlineData(typeof(IRequestContext))]
     [InlineData(typeof(IStudentScope))]
+    [InlineData(typeof(IJobLock))]
+    [InlineData(typeof(IRiskRepository))]
+    [InlineData(typeof(INotifier))]
+    [InlineData(typeof(INotificationRepository))]
+    [InlineData(typeof(IEmailSender))]
     [InlineData(typeof(ICatalogRepository))]
     [InlineData(typeof(IStudentFileRepository))]
     public void Every_port_has_an_implementation(Type port)
