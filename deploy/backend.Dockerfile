@@ -12,7 +12,10 @@ RUN dotnet publish "$API_PROJECT" -c Release -o /app/publish --no-restore /p:Use
 # ملف تنفيذي واحد بيطبّق كل الـ migrations على الداتابيز (بدل dotnet ef database update)
 FROM build AS migrations-build
 RUN dotnet tool restore
-RUN dotnet ef migrations bundle \
+# dotnet ef بيبني الـ host بتاع الـ API عشان يلاقي الـ DbContext، والـ Infrastructure بترفض تبدأ من غير
+# connection string. القيمة دي placeholder للـ build بس (مفيش اتصال)، والحقيقية بتيجي وقت التشغيل.
+RUN ConnectionStrings__AcademicAdvising="Server=build-placeholder;Database=AcademicAdvising;TrustServerCertificate=True" \
+    dotnet ef migrations bundle \
       -p src/AcademicAdvising.Infrastructure \
       -s src/AcademicAdvising.Api \
       -c Release -o /app/efbundle
