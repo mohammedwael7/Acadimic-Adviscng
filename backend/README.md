@@ -8,6 +8,7 @@ ASP.NET Core (.NET 10), EF Core 10 and SQL Server, in four layers. References po
 | `src/AcademicAdvising.Application` | Use cases, and the interfaces they need (`IUnitOfWork`, repositories). |
 | `src/AcademicAdvising.Infrastructure` | `AppDbContext`, table configurations, seed data, migrations, repositories. |
 | `src/AcademicAdvising.Api` | The HTTP host. |
+| `src/AcademicAdvising.DataLoader` | A command that loads college data from CSV files. |
 
 ## Run it locally
 
@@ -39,6 +40,21 @@ dotnet run --project src/AcademicAdvising.Api
 
 `/health/live` answers when the process runs. `/health/ready` answers `Healthy` only when the database is reachable
 and has every migration. In Development, the OpenAPI document is at `/openapi/v1.json`.
+
+## Load data
+
+The loader reads the folders in [data](data/README.md) and uses the same connection string. Look first with `--check`,
+then save:
+
+```bash
+dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/demo --as admin@demo.example.edu --check
+dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/demo --as admin@demo.example.edu \
+  --passwords temporary-passwords.csv
+```
+
+One error anywhere saves nothing, and every error names its file and line. Loading the same files again changes nothing.
+Staff find their temporary password in the file you named: hand them out, then delete it. Loading results does not
+publish them to students. Never load `data/demo` into a real database.
 
 ## Settings
 

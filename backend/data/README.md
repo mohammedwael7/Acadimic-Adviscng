@@ -1,0 +1,38 @@
+# College data
+
+CSV files for `src/AcademicAdvising.DataLoader`. How to run it is in [../README.md](../README.md).
+
+| Folder | What it is |
+| --- | --- |
+| `level1/` | **Real.** The Level 1 courses and the plans of both divisions, read from the page images of the 2015 regulations. |
+| `demo/` | **Invented.** Semesters with their dates, staff, seven students and their results. The national ids cannot belong to anyone (month 00). |
+| anything else | Ignored by Git. Put real student files here, never in the two folders above. |
+
+The plans of Levels 2 to 4 (28 programs) are not entered yet (T28), so a student cannot get a program yet.
+
+## Files
+
+Every column must be present, and a value can be empty where the table says so. Save as UTF-8.
+
+| File | Key | Notes |
+| --- | --- | --- |
+| `semesters.csv` | `AcademicYear`, `Term` | `Status` only moves forward. Closing needs a result for every registration. |
+| `courses.csv` | `CourseCode` | `DepartmentCode` is empty only for university courses. Hours are frozen once a plan counts them. |
+| `prerequisites.csv` | `CourseCode`, `RequiresCode` | A circle is refused. |
+| `plans.csv`, `plan-requirements.csv`, `plan-elective-groups.csv`, `plan-courses.csv` | `Owner`, `Version` | `Owner` is a division (`MATH`, `SCI`) or a program code (`س`). Checked as a whole against the regulations. A loaded plan never changes: use a new version (Art. 29). |
+| `staff.csv` | `Email` | `DepartmentCode` is required for an advisor. |
+| `students.csv` | `NationalId` | `StudentCode` never changes. `ProgramCode` and `ProgramFrom` are empty before streaming. |
+| `advisor-assignments.csv` | `StudentCode` | A new advisor ends the old assignment. |
+| `offerings.csv` | `CourseCode`, `Semester` | An empty `Capacity` means no limit. |
+| `registration-periods.csv` | `Semester`, `Type` | Times need an offset, such as `2026-09-20T08:00+03:00`. |
+| `academic-records.csv` | `StudentCode`, `CourseCode`, `Semester` | `Outcome` is `Registered`, `Graded`, `Absent` or `Deprived`. `Total` is out of 100, `FinalTheory` is the exam's own mark (out of 70, or 60 with a practical). The system works out the grade. |
+
+A semester in another file is written as `2026/2027 First`.
+
+## Known gaps in the Level 1 data
+
+- The regulations contradict themselves about `ح 102`: the table of the science division gives it no prerequisite, and
+  the Zoology department's table requires `ح 101`. It is loaded without one until the faculty decides.
+- `EffectiveFrom` of the plans is the first semester in the demo calendar, not the year of the regulations.
+- The regulations give the university courses credit hours only, so their lecture hours are 0.
+- The weekly applied training hours of the Mathematics courses have no column in the data dictionary.

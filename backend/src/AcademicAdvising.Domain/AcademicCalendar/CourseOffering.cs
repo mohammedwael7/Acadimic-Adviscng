@@ -12,14 +12,9 @@ public sealed class CourseOffering
         int courseId, int semesterId, int? capacity = null, short? plannedSessions = null,
         bool summerOnlyForRetake = false, string? instructorName = null)
     {
-        Guard.That(capacity is null or > 0, Guard.InvalidValue, "Capacity must be positive, or null for no limit.");
-        Guard.That(plannedSessions is null or > 0, Guard.InvalidValue, "PlannedSessions must be positive or null.");
         CourseId = courseId;
         SemesterId = semesterId;
-        Capacity = capacity;
-        PlannedSessions = plannedSessions;
-        SummerOnlyForRetake = summerOnlyForRetake;
-        InstructorName = Guard.Optional(instructorName, 150, nameof(InstructorName));
+        Change(capacity, plannedSessions, summerOnlyForRetake, instructorName);
     }
 
     public int OfferingId { get; private set; }
@@ -38,6 +33,17 @@ public sealed class CourseOffering
 
     public Course Course { get; private set; } = null!;
     public Semester Semester { get; private set; } = null!;
+
+    /// <summary>Changes everything except the course and the semester. A lower capacity removes nobody.</summary>
+    public void Change(int? capacity, short? plannedSessions, bool summerOnlyForRetake, string? instructorName)
+    {
+        Guard.That(capacity is null or > 0, Guard.InvalidValue, "Capacity must be positive, or null for no limit.");
+        Guard.That(plannedSessions is null or > 0, Guard.InvalidValue, "PlannedSessions must be positive or null.");
+        Capacity = capacity;
+        PlannedSessions = plannedSessions;
+        SummerOnlyForRetake = summerOnlyForRetake;
+        InstructorName = Guard.Optional(instructorName, 150, nameof(InstructorName));
+    }
 
     public bool HasRoomFor(int registeredCount) => Capacity is null || registeredCount < Capacity;
 

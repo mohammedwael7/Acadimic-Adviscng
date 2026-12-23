@@ -60,6 +60,15 @@ public sealed partial class Semester : IAuditable
         ResultsLocked = true;
     }
 
+    /// <summary>Corrects the dates. The history of a closed semester does not change.</summary>
+    public void Reschedule(DateOnly startDate, DateOnly endDate)
+    {
+        Guard.State(Status != SemesterStatus.Closed, Status, "move the semester");
+        Guard.That(endDate > startDate, Guard.InvalidValue, "A semester must end after it starts.");
+        StartDate = startDate;
+        EndDate = endDate;
+    }
+
     /// <summary>The study week of a date, starting at 1. Dates before the semester give 0 or less.</summary>
     public int WeekOf(DateOnly date)
     {

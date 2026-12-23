@@ -53,6 +53,15 @@ public sealed class RegistrationPeriod : ICreatedAt
 
     public Semester Semester { get; private set; } = null!;
 
+    public void Reschedule(DateTime opensAt, DateTime closesAt)
+    {
+        Guard.State(State != PeriodState.Closed, State, "move the registration period");
+        Guard.That(Guard.Utc(closesAt, nameof(closesAt)) > Guard.Utc(opensAt, nameof(opensAt)), Guard.InvalidValue,
+            "A registration period must close after it opens.");
+        ScheduledOpenAt = opensAt;
+        ScheduledCloseAt = closesAt;
+    }
+
     /// <summary>A null user means the system opened it on schedule.</summary>
     public void Open(int? byUserId)
     {

@@ -1,7 +1,10 @@
 using AcademicAdvising.Application.Common.Persistence;
+using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Infrastructure.DataLoading;
 using AcademicAdvising.Infrastructure.Persistence;
 using AcademicAdvising.Infrastructure.Persistence.Interceptors;
 using AcademicAdvising.Infrastructure.Persistence.Repositories;
+using AcademicAdvising.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,6 +40,9 @@ public static class DependencyInjection
         services.AddScoped<IAcademicRuleRepository, AcademicRuleRepository>();
         services.AddScoped<ICurriculumRepository, CurriculumRepository>();
         services.AddScoped<IStudentSummaryRepository, StudentSummaryRepository>();
+
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddScoped<DataImporter>();
         return services;
     }
 

@@ -120,6 +120,12 @@ public sealed class User : IAuditable
         PhotoRef = Guard.Optional(photoRef, 300, nameof(PhotoRef));
     }
 
+    public void CorrectName(string fullNameAr, string? fullNameEn)
+    {
+        FullNameAr = Guard.Required(fullNameAr, 150, nameof(FullNameAr));
+        FullNameEn = Guard.Optional(fullNameEn, 150, nameof(FullNameEn));
+    }
+
     public void Deactivate() => IsActive = false;
 
     public void Activate() => IsActive = true;

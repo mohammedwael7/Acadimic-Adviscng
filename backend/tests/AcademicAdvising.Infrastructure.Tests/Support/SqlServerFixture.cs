@@ -37,6 +37,15 @@ public sealed class SqlServerFixture : IAsyncLifetime
     public AppDbContext CreateContextForEmptyDatabase() => new(
         new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(NewDatabase()).Options);
 
+    /// <summary>The whole application on its own migrated database, for work that needs its own transaction.</summary>
+    public async Task<ServiceProvider> CreateApplicationAsync()
+    {
+        var services = BuildServices(NewDatabase());
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+        return services;
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _services.DisposeAsync();
