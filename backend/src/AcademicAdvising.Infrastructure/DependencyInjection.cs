@@ -1,6 +1,8 @@
 using AcademicAdvising.Application.Auth;
+using AcademicAdvising.Application.Catalog;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.Students;
 using AcademicAdvising.Infrastructure.DataLoading;
 using AcademicAdvising.Infrastructure.Persistence;
 using AcademicAdvising.Infrastructure.Persistence.Interceptors;
@@ -42,6 +44,8 @@ public static class DependencyInjection
         services.AddScoped<IAcademicRuleRepository, AcademicRuleRepository>();
         services.AddScoped<ICurriculumRepository, CurriculumRepository>();
         services.AddScoped<IStudentSummaryRepository, StudentSummaryRepository>();
+        services.AddScoped<ICatalogRepository, CatalogRepository>();
+        services.AddScoped<IStudentFileRepository, StudentFileRepository>();
 
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
