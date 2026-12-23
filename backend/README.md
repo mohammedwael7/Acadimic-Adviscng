@@ -110,6 +110,28 @@ Every error is a ProblemDetails with `type`, `title`, `status`, `traceId`, `code
 Logs hide the values of properties such as `Password`, `Token`, `NationalId` and `StudentCode`, and any number of 14 digits.
 Every line of a request carries the id that the response returns in `X-Correlation-Id`.
 
+## Student records and catalog
+
+| Endpoint under `/api/v1` | Answers |
+| --- | --- |
+| `GET students/{student}/profile` | Personal and academic data, the advisor, and the progress towards graduation. |
+| `GET students/{student}/progress` | The hours of each requirement category. |
+| `GET students/{student}/transcript` | Every semester and attempt, with the grades and averages. |
+| `GET students/{student}/study-plan` | The division plan and the program plan, with the state of each course. |
+| `GET students/{student}/advisor` | The current advisor. 404 `ADVISOR_NOT_ASSIGNED` when there is none. |
+| `GET departments`, `divisions`, `programs?divisionId=` | Reference lists. |
+| `GET courses?search=&level=&departmentId=&page=&pageSize=` | The active courses, in pages of up to 100. |
+| `GET courses/{id}`, `courses/{id}/prerequisites`, `courses/offerings?semesterId=` | One course, and what a semester offers. |
+| `GET study-plans/{id}` | A whole plan that is not a draft. |
+
+`{student}` is an id or `me`. The student and the current advisor get the same answer, except that `nationalId` is null
+for the advisor: together with the student code it opens the student's account.
+
+A result that is not published looks like a course without a result. Only `StudentRecordReader` turns enrollments and
+summaries into an answer, and it removes what `GradePublications` does not show. Use it for every new endpoint about
+grades. `trainingCompleted` is always null, because the database has no place for the training yet, so
+`eligibleToGraduate` is `false` or null (unknown) and never true.
+
 ## Tests
 
 The Infrastructure and Api tests need a real SQL Server. They start one in Docker, or use the server named in
