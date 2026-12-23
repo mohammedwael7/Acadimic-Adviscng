@@ -1,0 +1,417 @@
+# The approved Phase 1 schema: Data Dictionary v1.3 of 22 December 2026, with these approved or needed differences:
+#   AdvisingMeetings.PreferredAt and AlternativeAt are removed (decision 3 of the threads review).
+#   AuditLogs.ActionCategory is nvarchar(20), because its value ViewDelegated does not fit nvarchar(12).
+#   Notifications.AbsenceEventId has no foreign key until Phase 2.
+#   StudyPlanCourses.CreditHours and UnknownPrerequisites, StudyPlanCoursePrerequisites and Courses.CodeVariant are
+#   added, because hours and prerequisites differ between plans (user's decision of 23 December 2026).
+# RefreshTokens and the RowVersion columns are technical, so the test lists them separately.
+# Table	Column	Type	Nullability	Key	Default
+Roles	RoleId	int	NOT NULL	PK	
+Roles	RoleName	nvarchar(50)	NOT NULL	UQ	
+Roles	RoleLevel	tinyint	NOT NULL		
+Roles	Description	nvarchar(200)	NULL		
+Users	UserId	int	NOT NULL	PK	
+Users	Email	nvarchar(256)	NOT NULL	UQ	
+Users	PasswordHash	nvarchar(512)	NOT NULL		
+Users	FullNameAr	nvarchar(150)	NOT NULL		
+Users	FullNameEn	nvarchar(150)	NULL		
+Users	PhoneNumber	nvarchar(20)	NULL		
+Users	EmailVerifiedAt	datetime2	NULL		
+Users	NotifyByEmail	bit	NOT NULL		1
+Users	MustChangePassword	bit	NOT NULL		1
+Users	FailedLoginCount	tinyint	NOT NULL		0
+Users	LockedUntil	datetime2	NULL		
+Users	IsActive	bit	NOT NULL		1
+Users	LastLoginAt	datetime2	NULL		
+Users	PhotoRef	nvarchar(300)	NULL		
+Users	AlternateEmail	nvarchar(256)	NULL		
+Users	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Users	UpdatedAt	datetime2	NULL		
+UserRoles	UserId	int	NOT NULL	PK, FK→Users	
+UserRoles	RoleId	int	NOT NULL	PK, FK→Roles	
+UserRoles	AssignedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Departments	DepartmentId	int	NOT NULL	PK	
+Departments	Code	nvarchar(20)	NOT NULL	UQ	
+Departments	NameAr	nvarchar(150)	NOT NULL		
+Departments	NameEn	nvarchar(150)	NULL		
+Departments	IsActive	bit	NOT NULL		1
+Departments	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Departments	UpdatedAt	datetime2	NULL		
+Divisions	DivisionId	int	NOT NULL	PK	
+Divisions	Code	nvarchar(20)	NOT NULL	UQ	
+Divisions	NameAr	nvarchar(100)	NOT NULL		
+Divisions	NameEn	nvarchar(100)	NULL		
+Divisions	IsActive	bit	NOT NULL		1
+Programs	ProgramId	int	NOT NULL	PK	
+Programs	DepartmentId	int	NOT NULL	FK→Departments	
+Programs	Code	nvarchar(20)	NOT NULL	UQ	
+Programs	NameAr	nvarchar(150)	NOT NULL		
+Programs	NameEn	nvarchar(150)	NULL		
+Programs	ProgramType	nvarchar(10)	NOT NULL		'Single'
+Programs	IsActive	bit	NOT NULL		1
+Programs	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Programs	UpdatedAt	datetime2	NULL		
+ProgramDivisions	DivisionId	int	NOT NULL	PK, FK→Divisions	
+ProgramDivisions	ProgramId	int	NOT NULL	PK, FK→Programs	
+Semesters	SemesterId	int	NOT NULL	PK	
+Semesters	AcademicYear	nvarchar(9)	NOT NULL		
+Semesters	Term	nvarchar(10)	NOT NULL		
+Semesters	StartDate	date	NOT NULL		
+Semesters	EndDate	date	NOT NULL		
+Semesters	Status	nvarchar(20)	NOT NULL		'Planned'
+Semesters	ResultsLocked	bit	NOT NULL		0
+Semesters	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Semesters	UpdatedAt	datetime2	NULL		
+RegistrationPeriods	PeriodId	int	NOT NULL	PK	
+RegistrationPeriods	SemesterId	int	NOT NULL	FK→Semesters	
+RegistrationPeriods	PeriodType	nvarchar(10)	NOT NULL		
+RegistrationPeriods	ScheduledOpenAt	datetime2	NOT NULL		
+RegistrationPeriods	ScheduledCloseAt	datetime2	NOT NULL		
+RegistrationPeriods	State	nvarchar(10)	NOT NULL		'Scheduled'
+RegistrationPeriods	MinCredits	tinyint	NULL		
+RegistrationPeriods	MaxCredits	tinyint	NULL		
+RegistrationPeriods	MaxCourses	tinyint	NULL		
+RegistrationPeriods	OpenedByUserId	int	NULL	FK→Users	
+RegistrationPeriods	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+CourseOfferings	OfferingId	int	NOT NULL	PK	
+CourseOfferings	CourseId	int	NOT NULL	FK→Courses	
+CourseOfferings	SemesterId	int	NOT NULL	FK→Semesters	
+CourseOfferings	IsActive	bit	NOT NULL		1
+CourseOfferings	Capacity	int	NULL		
+CourseOfferings	PlannedSessions	smallint	NULL		
+CourseOfferings	SummerOnlyForRetake	bit	NOT NULL		0
+CourseOfferings	InstructorName	nvarchar(150)	NULL		
+GradePublications	PublicationId	int	NOT NULL	PK	
+GradePublications	SemesterId	int	NOT NULL	FK→Semesters	
+GradePublications	ProgramId	int	NULL	FK→Programs	
+GradePublications	ResultType	nvarchar(15)	NOT NULL		
+GradePublications	IsPublished	bit	NOT NULL		0
+GradePublications	PublishedAt	datetime2	NULL		
+GradePublications	PublishedByUserId	int	NULL	FK→Users	
+Courses	CourseId	int	NOT NULL	PK	
+Courses	CourseCode	nvarchar(20)	NOT NULL		
+Courses	CodeVariant	nvarchar(20)	NULL		
+Courses	TitleAr	nvarchar(200)	NOT NULL		
+Courses	TitleEn	nvarchar(200)	NULL		
+Courses	CreditHours	tinyint	NOT NULL		
+Courses	CourseScope	nvarchar(12)	NOT NULL		'Department'
+Courses	LectureHours	tinyint	NOT NULL		0
+Courses	PracticalHours	tinyint	NOT NULL		0
+Courses	CourseLevel	tinyint	NOT NULL		
+Courses	DefaultTermParity	tinyint	NULL		
+Courses	DepartmentId	int	NULL	FK→Departments	
+Courses	IsActive	bit	NOT NULL		1
+Courses	DescriptionAr	nvarchar(max)	NULL		
+Courses	LearningOutcomes	nvarchar(max)	NULL		
+Courses	CoordinatorAdvisorId	int	NULL	FK→Advisors	
+Courses	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Courses	UpdatedAt	datetime2	NULL		
+CoursePrerequisites	PrerequisiteId	int	NOT NULL	PK	
+CoursePrerequisites	CourseId	int	NOT NULL	FK→Courses	
+CoursePrerequisites	PrerequisiteCourseId	int	NOT NULL	FK→Courses	
+CoursePrerequisites	EffectiveFromSemesterId	int	NOT NULL	FK→Semesters	
+CoursePrerequisites	EffectiveToSemesterId	int	NULL	FK→Semesters	
+CoursePrerequisites	IsActive	bit	NOT NULL		1
+StudyPlans	StudyPlanId	int	NOT NULL	PK	
+StudyPlans	ProgramId	int	NULL	FK→Programs	
+StudyPlans	PlanName	nvarchar(150)	NOT NULL		
+StudyPlans	DivisionId	int	NULL	FK→Divisions	
+StudyPlans	VersionNo	smallint	NOT NULL		1
+StudyPlans	RegulationRef	nvarchar(100)	NULL		
+StudyPlans	EffectiveFromSemesterId	int	NOT NULL	FK→Semesters	
+StudyPlans	EffectiveToSemesterId	int	NULL	FK→Semesters	
+StudyPlans	Status	nvarchar(10)	NOT NULL		'Draft'
+StudyPlans	TotalRequiredCredits	smallint	NOT NULL		146
+StudyPlans	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+StudyPlans	UpdatedAt	datetime2	NULL		
+StudyPlanCourses	StudyPlanId	int	NOT NULL	PK, FK→StudyPlans	
+StudyPlanCourses	CourseId	int	NOT NULL	PK, FK→Courses	
+StudyPlanCourses	CategoryId	int	NOT NULL	FK→RequirementCategories	
+StudyPlanCourses	CreditHours	tinyint	NOT NULL		
+StudyPlanCourses	IsRequired	bit	NOT NULL		1
+StudyPlanCourses	ElectiveGroupId	int	NULL	FK→PlanElectiveGroups	
+StudyPlanCourses	RecommendedLevel	tinyint	NULL		
+StudyPlanCourses	RecommendedTerm	tinyint	NULL		
+StudyPlanCourses	UnknownPrerequisites	nvarchar(100)	NULL		
+StudyPlanCoursePrerequisites	StudyPlanId	int	NOT NULL	PK, FK→StudyPlanCourses	
+StudyPlanCoursePrerequisites	CourseId	int	NOT NULL	PK, FK→StudyPlanCourses	
+StudyPlanCoursePrerequisites	GroupNo	tinyint	NOT NULL	PK	
+StudyPlanCoursePrerequisites	PrerequisiteCourseId	int	NOT NULL	PK, FK→Courses	
+PlanElectiveGroups	ElectiveGroupId	int	NOT NULL	PK	
+PlanElectiveGroups	StudyPlanId	int	NOT NULL	FK→StudyPlans	
+PlanElectiveGroups	NameAr	nvarchar(150)	NOT NULL		
+PlanElectiveGroups	RequiredCredits	tinyint	NOT NULL		
+PlanElectiveGroups	RequiredCourses	tinyint	NULL		
+RequirementCategories	CategoryId	int	NOT NULL	PK	
+RequirementCategories	Code	nvarchar(20)	NOT NULL	UQ	
+RequirementCategories	NameAr	nvarchar(100)	NOT NULL		
+RequirementCategories	NameEn	nvarchar(100)	NOT NULL		
+RequirementCategories	DisplayOrder	tinyint	NOT NULL		0
+GraduationRequirements	StudyPlanId	int	NOT NULL	PK, FK→StudyPlans	
+GraduationRequirements	CategoryId	int	NOT NULL	PK, FK→RequirementCategories	
+GraduationRequirements	MinCredits	smallint	NOT NULL		
+Students	StudentId	int	NOT NULL	PK	
+Students	UserId	int	NOT NULL	FK→Users, UQ	
+Students	NationalId	nvarchar(14)	NOT NULL	UQ	
+Students	StudentNumber	nvarchar(20)	NOT NULL	UQ	
+Students	DivisionId	int	NOT NULL	FK→Divisions	
+Students	AcademicLevel	tinyint	NOT NULL		1
+Students	ProgramId	int	NULL	FK→Programs	
+Students	AdmissionSemesterId	int	NOT NULL	FK→Semesters	
+Students	Status	nvarchar(15)	NOT NULL		'Active'
+Students	GraduationDate	date	NULL		
+Students	Gender	nvarchar(10)	NULL		
+Students	Nationality	nvarchar(50)	NULL		
+Students	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Students	UpdatedAt	datetime2	NULL		
+StudentProgramChoices	ChoiceId	int	NOT NULL	PK	
+StudentProgramChoices	StudentId	int	NOT NULL	FK→Students	
+StudentProgramChoices	ProgramId	int	NOT NULL	FK→Programs	
+StudentProgramChoices	PreferenceOrder	tinyint	NOT NULL		
+StudentProgramChoices	RoundSemesterId	int	NOT NULL	FK→Semesters	
+StudentProgramChoices	Outcome	nvarchar(12)	NOT NULL		'Pending'
+StudentProgramChoices	DecidedAt	datetime2	NULL		
+StudentStudyPlans	StudentStudyPlanId	int	NOT NULL	PK	
+StudentStudyPlans	StudentId	int	NOT NULL	FK→Students	
+StudentStudyPlans	StudyPlanId	int	NOT NULL	FK→StudyPlans	
+StudentStudyPlans	EffectiveFrom	date	NOT NULL		
+StudentStudyPlans	EffectiveTo	date	NULL		
+Advisors	AdvisorId	int	NOT NULL	PK	
+Advisors	UserId	int	NOT NULL	FK→Users, UQ	
+Advisors	DepartmentId	int	NOT NULL	FK→Departments	
+Advisors	AcademicTitle	nvarchar(50)	NULL		
+Advisors	IsActive	bit	NOT NULL		1
+Advisors	OfficeHours	nvarchar(200)	NULL		
+Advisors	OfficeLocation	nvarchar(100)	NULL		
+Advisors	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Advisors	UpdatedAt	datetime2	NULL		
+AdvisorAssignments	AssignmentId	int	NOT NULL	PK	
+AdvisorAssignments	StudentId	int	NOT NULL	FK→Students	
+AdvisorAssignments	AdvisorId	int	NOT NULL	FK→Advisors	
+AdvisorAssignments	EffectiveFrom	date	NOT NULL		
+AdvisorAssignments	EffectiveTo	date	NULL		
+AdvisorAssignments	AssignedByUserId	int	NOT NULL	FK→Users	
+AdvisorAssignments	Reason	nvarchar(300)	NULL		
+GradeScales	GradeLetter	nvarchar(3)	NOT NULL	PK	
+GradeScales	NameAr	nvarchar(20)	NOT NULL		
+GradeScales	MinPct	decimal(5,2)	NULL		
+GradeScales	MaxPct	decimal(5,2)	NULL		
+GradeScales	MinPoints	decimal(3,2)	NOT NULL		
+GradeScales	MaxPoints	decimal(3,2)	NOT NULL		
+GradeScales	IsPassing	bit	NOT NULL		
+GradeScales	CountsInGpa	bit	NOT NULL		1
+AcademicStandings	StandingCode	nvarchar(20)	NOT NULL	PK	
+AcademicStandings	NameAr	nvarchar(60)	NOT NULL		
+AcademicStandings	NameEn	nvarchar(60)	NOT NULL		
+AcademicStandings	MinCgpa	decimal(3,2)	NOT NULL		
+AcademicStandings	MaxCreditLoad	tinyint	NOT NULL		
+AcademicStandings	MinCreditLoad	tinyint	NOT NULL		14
+AcademicStandings	IsActive	bit	NOT NULL		1
+AcademicRules	RuleId	int	NOT NULL	PK	
+AcademicRules	RuleCode	nvarchar(50)	NOT NULL		
+AcademicRules	ProgramId	int	NULL	FK→Programs	
+AcademicRules	EffectiveFromSemesterId	int	NULL	FK→Semesters	
+AcademicRules	ValueType	nvarchar(10)	NOT NULL		
+AcademicRules	RuleValue	nvarchar(100)	NOT NULL		
+AcademicRules	Description	nvarchar(300)	NULL		
+AcademicRules	SourceRef	nvarchar(50)	NULL		
+AcademicRules	IsOfficial	bit	NOT NULL		0
+AcademicRules	IsActive	bit	NOT NULL		1
+AcademicRules	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+AcademicRules	UpdatedAt	datetime2	NULL		
+RegistrationRequests	RequestId	int	NOT NULL	PK	
+RegistrationRequests	StudentId	int	NOT NULL	FK→Students	
+RegistrationRequests	SemesterId	int	NOT NULL	FK→Semesters	
+RegistrationRequests	PeriodId	int	NOT NULL	FK→RegistrationPeriods	
+RegistrationRequests	Mode	nvarchar(10)	NOT NULL		'Self'
+RegistrationRequests	ActingUserId	int	NOT NULL	FK→Users	
+RegistrationRequests	ConfirmedAt	datetime2	NULL		
+RegistrationRequests	AssistReason	nvarchar(300)	NULL		
+RegistrationRequests	Status	nvarchar(15)	NOT NULL		'Draft'
+RegistrationRequests	TotalCreditsAtSubmission	tinyint	NULL		
+RegistrationRequests	CgpaAtSubmission	decimal(3,2)	NULL		
+RegistrationRequests	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+RegistrationRequests	UpdatedAt	datetime2	NULL		
+RegistrationRequestItems	ItemId	int	NOT NULL	PK	
+RegistrationRequestItems	RequestId	int	NOT NULL	FK→RegistrationRequests	
+RegistrationRequestItems	CourseId	int	NOT NULL	FK→Courses	
+RegistrationRequestItems	SourceRecItemId	int	NULL	FK→CourseRecommendationItems	
+RegistrationValidationResults	ValidationId	bigint	NOT NULL	PK	
+RegistrationValidationResults	RequestId	int	NOT NULL	FK→RegistrationRequests	
+RegistrationValidationResults	ItemId	int	NULL	FK→RegistrationRequestItems	
+RegistrationValidationResults	RuleCode	nvarchar(50)	NOT NULL		
+RegistrationValidationResults	Severity	nvarchar(10)	NOT NULL		
+RegistrationValidationResults	Message	nvarchar(500)	NOT NULL		
+RegistrationValidationResults	ValidatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Enrollments	EnrollmentId	int	NOT NULL	PK	
+Enrollments	StudentId	int	NOT NULL	FK→Students	
+Enrollments	CourseId	int	NOT NULL	FK→Courses	
+Enrollments	SemesterId	int	NOT NULL	FK→Semesters	
+Enrollments	OfferingId	int	NULL	FK→CourseOfferings	
+Enrollments	RegistrationRequestItemId	int	NULL	FK→RegistrationRequestItems, UQ	
+Enrollments	Status	nvarchar(15)	NOT NULL		'Registered'
+Enrollments	GradeLetter	nvarchar(3)	NULL	FK→GradeScales	
+Enrollments	CreditHoursAtEnrollment	tinyint	NOT NULL		
+Enrollments	RegistrationMode	nvarchar(10)	NOT NULL		'Self'
+Enrollments	RegisteredByUserId	int	NOT NULL	FK→Users	
+Enrollments	OverrideId	int	NULL	FK→RuleOverrides	
+Enrollments	PracticalScore	decimal(5,2)	NULL		
+Enrollments	FinalWrittenScore	decimal(5,2)	NULL		
+Enrollments	TotalScorePct	decimal(5,2)	NULL		
+Enrollments	GradePoints	decimal(3,2)	NULL		
+Enrollments	AttemptNo	tinyint	NOT NULL		
+Enrollments	GradeEnteredAt	datetime2	NULL		
+Enrollments	SectionCode	nvarchar(10)	NULL		
+Enrollments	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Enrollments	UpdatedAt	datetime2	NULL		
+RuleOverrides	OverrideId	int	NOT NULL	PK	
+RuleOverrides	StudentId	int	NOT NULL	FK→Students	
+RuleOverrides	SemesterId	int	NOT NULL	FK→Semesters	
+RuleOverrides	RuleCode	nvarchar(50)	NOT NULL		
+RuleOverrides	Reason	nvarchar(500)	NOT NULL		
+RuleOverrides	DecisionRef	nvarchar(100)	NOT NULL		
+RuleOverrides	GrantedByUserId	int	NOT NULL	FK→Users	
+RuleOverrides	GrantedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+RuleOverrides	ExpiresAt	datetime2	NULL		
+RuleOverrides	Status	nvarchar(10)	NOT NULL		'Active'
+StudentSemesterSummaries	SummaryId	int	NOT NULL	PK	
+StudentSemesterSummaries	StudentId	int	NOT NULL	FK→Students	
+StudentSemesterSummaries	SemesterId	int	NOT NULL	FK→Semesters	
+StudentSemesterSummaries	SemesterGpa	decimal(3,2)	NULL		
+StudentSemesterSummaries	CumulativeGpa	decimal(3,2)	NULL		
+StudentSemesterSummaries	TermAttemptedCredits	smallint	NOT NULL		
+StudentSemesterSummaries	TermEarnedCredits	smallint	NOT NULL		
+StudentSemesterSummaries	CumulativeEarnedCredits	smallint	NOT NULL		
+StudentSemesterSummaries	AcademicLevel	tinyint	NOT NULL		
+StudentSemesterSummaries	CumulativeAttemptedCredits	smallint	NOT NULL		
+StudentSemesterSummaries	StandingCode	nvarchar(20)	NOT NULL	FK→AcademicStandings	
+StudentSemesterSummaries	CalculatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+AcademicWarnings	WarningId	int	NOT NULL	PK	
+AcademicWarnings	StudentId	int	NOT NULL	FK→Students	
+AcademicWarnings	SemesterId	int	NOT NULL	FK→Semesters	
+AcademicWarnings	WarningNumber	tinyint	NOT NULL		
+AcademicWarnings	RiskId	bigint	NULL	FK→AcademicRisks	
+AcademicWarnings	ReasonCode	nvarchar(30)	NOT NULL		
+AcademicWarnings	CgpaAtIssue	decimal(3,2)	NULL		
+AcademicWarnings	Status	nvarchar(15)	NOT NULL		'Active'
+AcademicWarnings	IssuedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+AcademicWarnings	IssuedByUserId	int	NULL	FK→Users	
+AcademicWarnings	ResolvedSemesterId	int	NULL	FK→Semesters	
+AcademicWarnings	ResolvedAt	datetime2	NULL		
+AcademicWarnings	ResolutionNote	nvarchar(500)	NULL		
+AcademicWarnings	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+AcademicWarnings	UpdatedAt	datetime2	NULL		
+RiskDetectionRuns	RunId	bigint	NOT NULL	PK	
+RiskDetectionRuns	TriggerType	nvarchar(15)	NOT NULL		
+RiskDetectionRuns	SemesterId	int	NOT NULL	FK→Semesters	
+RiskDetectionRuns	StartedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+RiskDetectionRuns	FinishedAt	datetime2	NULL		
+RiskDetectionRuns	StudentsEvaluated	int	NOT NULL		0
+RiskDetectionRuns	RisksCreated	int	NOT NULL		0
+RiskDetectionRuns	RisksResolved	int	NOT NULL		0
+AcademicRisks	RiskId	bigint	NOT NULL	PK	
+AcademicRisks	StudentId	int	NOT NULL	FK→Students	
+AcademicRisks	SemesterId	int	NOT NULL	FK→Semesters	
+AcademicRisks	RiskType	nvarchar(30)	NOT NULL		
+AcademicRisks	ScopeKey	nvarchar(50)	NOT NULL		''
+AcademicRisks	Severity	nvarchar(8)	NOT NULL		
+AcademicRisks	Status	nvarchar(10)	NOT NULL		'New'
+AcademicRisks	MetricName	nvarchar(30)	NULL		
+AcademicRisks	MetricValue	decimal(6,2)	NULL		
+AcademicRisks	ReasonText	nvarchar(500)	NOT NULL		
+AcademicRisks	RecommendedNextStep	nvarchar(300)	NULL		
+AcademicRisks	FirstDetectedRunId	bigint	NOT NULL	FK→RiskDetectionRuns	
+AcademicRisks	LastEvaluatedRunId	bigint	NOT NULL	FK→RiskDetectionRuns	
+AcademicRisks	OccurrenceCount	tinyint	NOT NULL		1
+AcademicRisks	DetectedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+AcademicRisks	ResolvedAt	datetime2	NULL		
+ImprovementPlans	ImprovementPlanId	int	NOT NULL	PK	
+ImprovementPlans	StudentId	int	NOT NULL	FK→Students	
+ImprovementPlans	WarningId	int	NULL	FK→AcademicWarnings	
+ImprovementPlans	RiskId	bigint	NULL	FK→AcademicRisks	
+ImprovementPlans	Rationale	nvarchar(1000)	NULL		
+ImprovementPlans	AdvisorId	int	NOT NULL	FK→Advisors	
+ImprovementPlans	Goals	nvarchar(max)	NOT NULL		
+ImprovementPlans	Status	nvarchar(15)	NOT NULL		'Active'
+ImprovementPlans	StartDate	date	NOT NULL		
+ImprovementPlans	TargetDate	date	NULL		
+ImprovementPlans	ClosedAt	datetime2	NULL		
+ImprovementPlans	OutcomeNote	nvarchar(1000)	NULL		
+ImprovementPlans	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+ImprovementPlans	UpdatedAt	datetime2	NULL		
+ImprovementPlanItems	PlanItemId	int	NOT NULL	PK	
+ImprovementPlanItems	ImprovementPlanId	int	NOT NULL	FK→ImprovementPlans	
+ImprovementPlanItems	ActionType	nvarchar(20)	NOT NULL		
+ImprovementPlanItems	CourseId	int	NULL	FK→Courses	
+ImprovementPlanItems	TargetSemesterId	int	NULL	FK→Semesters	
+ImprovementPlanItems	ReasonText	nvarchar(300)	NOT NULL		
+ImprovementPlanItems	ChangeType	nvarchar(10)	NULL		
+AdvisingMeetings	MeetingId	int	NOT NULL	PK	
+AdvisingMeetings	StudentId	int	NOT NULL	FK→Students	
+AdvisingMeetings	AdvisorId	int	NOT NULL	FK→Advisors	
+AdvisingMeetings	SemesterId	int	NULL	FK→Semesters	
+AdvisingMeetings	RequestedByUserId	int	NOT NULL	FK→Users	
+AdvisingMeetings	Topic	nvarchar(200)	NOT NULL		
+AdvisingMeetings	RiskId	bigint	NULL	FK→AcademicRisks	
+AdvisingMeetings	CancelReason	nvarchar(300)	NULL		
+AdvisingMeetings	Status	nvarchar(15)	NOT NULL		'Requested'
+AdvisingMeetings	ScheduledAt	datetime2	NULL		
+AdvisingMeetings	Location	nvarchar(200)	NULL		
+AdvisingMeetings	CompletedAt	datetime2	NULL		
+AdvisingMeetings	MeetingMode	nvarchar(10)	NULL		
+AdvisingMeetings	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+AdvisingMeetings	UpdatedAt	datetime2	NULL		
+AdvisingNotes	NoteId	int	NOT NULL	PK	
+AdvisingNotes	StudentId	int	NOT NULL	FK→Students	
+AdvisingNotes	AdvisorId	int	NOT NULL	FK→Advisors	
+AdvisingNotes	MeetingId	int	NULL	FK→AdvisingMeetings	
+AdvisingNotes	NoteText	nvarchar(max)	NOT NULL		
+AdvisingNotes	IsVisibleToStudent	bit	NOT NULL		0
+AdvisingNotes	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+CourseRecommendationSets	SetId	int	NOT NULL	PK	
+CourseRecommendationSets	StudentId	int	NOT NULL	FK→Students	
+CourseRecommendationSets	SemesterId	int	NOT NULL	FK→Semesters	
+CourseRecommendationSets	CreatedByUserId	int	NULL	FK→Users	
+CourseRecommendationSets	Status	nvarchar(10)	NOT NULL		'Active'
+CourseRecommendationSets	GeneratedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+CourseRecommendationItems	RecItemId	int	NOT NULL	PK	
+CourseRecommendationItems	SetId	int	NOT NULL	FK→CourseRecommendationSets	
+CourseRecommendationItems	CourseId	int	NOT NULL	FK→Courses	
+CourseRecommendationItems	Kind	nvarchar(12)	NOT NULL		
+CourseRecommendationItems	Priority	tinyint	NOT NULL		
+CourseRecommendationItems	ReasonCode	nvarchar(30)	NOT NULL		
+CourseRecommendationItems	ReasonText	nvarchar(300)	NULL		
+Notifications	NotificationId	bigint	NOT NULL	PK	
+Notifications	UserId	int	NOT NULL	FK→Users	
+Notifications	Type	nvarchar(40)	NOT NULL		
+Notifications	Channel	nvarchar(8)	NOT NULL		
+Notifications	Category	nvarchar(25)	NOT NULL		
+Notifications	DeliveryStatus	nvarchar(10)	NOT NULL		'Pending'
+Notifications	ToEmail	nvarchar(256)	NULL		
+Notifications	AttemptCount	tinyint	NOT NULL		0
+Notifications	LastAttemptAt	datetime2	NULL		
+Notifications	SentAt	datetime2	NULL		
+Notifications	FailureReason	nvarchar(300)	NULL		
+Notifications	DedupKey	nvarchar(120)	NULL		
+Notifications	RiskId	bigint	NULL	FK→AcademicRisks	
+Notifications	AbsenceEventId	bigint	NULL		
+Notifications	Title	nvarchar(200)	NOT NULL		
+Notifications	Body	nvarchar(1000)	NOT NULL		
+Notifications	RelatedEntity	nvarchar(50)	NULL		
+Notifications	RelatedEntityId	int	NULL		
+Notifications	IsRead	bit	NOT NULL		0
+Notifications	CreatedAt	datetime2	NOT NULL		SYSUTCDATETIME()
+Notifications	ReadAt	datetime2	NULL		
+AuditLogs	AuditLogId	bigint	NOT NULL	PK	
+AuditLogs	UserId	int	NULL	FK→Users	
+AuditLogs	Action	nvarchar(50)	NOT NULL		
+AuditLogs	EntityName	nvarchar(100)	NOT NULL		
+AuditLogs	EntityId	nvarchar(50)	NOT NULL		
+AuditLogs	AffectedUserId	int	NULL	FK→Users	
+AuditLogs	ActionCategory	nvarchar(20)	NOT NULL		'Admin'
+AuditLogs	Reason	nvarchar(300)	NULL		
+AuditLogs	CorrelationId	uniqueidentifier	NULL		
+AuditLogs	OldValues	nvarchar(max)	NULL		
+AuditLogs	NewValues	nvarchar(max)	NULL		
+AuditLogs	IpAddress	nvarchar(45)	NULL		
+AuditLogs	OccurredAt	datetime2	NOT NULL		SYSUTCDATETIME()
