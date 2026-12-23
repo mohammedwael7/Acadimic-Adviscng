@@ -50,7 +50,7 @@ internal sealed class AlreadyPassedRule() : RegistrationRule(RegistrationRuleCod
 {
     public override IEnumerable<RuleFinding> Check(RegistrationChange change) =>
         change.Added.Where(change.Facts.PassedCourseIds.Contains)
-            .Select(id => Fail($"اجتزت المقرر {change.Facts.CodeOf(id)} من قبل", id));
+            .Select(id => FailBecauseOf([id], change.Facts, $"اجتزت المقرر {change.Facts.CodeOf(id)} من قبل", id));
 }
 
 /// <summary>
@@ -68,7 +68,7 @@ internal sealed class PrerequisiteRule() : RegistrationRule(RegistrationRuleCode
                 .ToList();
             if (missing.Count > 0)
             {
-                yield return Fail(
+                yield return FailBecauseOf(missing.SelectMany(oneOf => oneOf), facts,
                     $"المقرر {facts.CodeOf(id)} يتطلب اجتياز: {facts.CodesOf(missing)}{Unreachable(facts, missing)}", id);
             }
         }
@@ -104,7 +104,7 @@ internal sealed class PrerequisiteSameTermRule() : RegistrationRule(Registration
         change.Facts.OverrideOf(Code) is not null
             ? []
             : change.Requested.Select(id => (Id: id, Missing: Beside(change, id))).Where(c => c.Missing.Count > 0)
-                .Select(c => Fail(
+                .Select(c => FailBecauseOf(c.Missing, change.Facts,
                     $"لا يُسجل المقرر {change.Facts.CodeOf(c.Id)} مع متطلبه في نفس الفصل: "
                     + string.Join("، ", c.Missing.Select(change.Facts.CodeOf)),
                     c.Id));
@@ -132,7 +132,8 @@ internal sealed class ElectiveGroupRule() : RegistrationRule(RegistrationRuleCod
             var group = facts.Curriculum.Groups.Single(g => g.ElectiveGroupId == course.ElectiveGroupId);
             if (CurriculumMap.IsFilled(group, others))
             {
-                yield return Fail(
+                yield return FailBecauseOf(
+                    others.Select(c => c.CourseId).Where(facts.PassedCourseIds.Contains), facts,
                     $"المقرر {facts.CodeOf(course.CourseId)} زيادة عن المطلوب من مجموعته الاختيارية", course.CourseId);
             }
         }
@@ -156,7 +157,8 @@ internal sealed class SummerEligibleRule() : RegistrationRule(RegistrationRuleCo
         {
             if (onlyRetakes || facts.Courses.GetValueOrDefault(id)?.Offer is { OnlyForRetake: true })
             {
-                yield return Fail($"المقرر {facts.CodeOf(id)} متاح في الصيفي لإعادة الراسب فقط", id);
+                yield return FailBecauseOf(
+                    [id], facts, $"المقرر {facts.CodeOf(id)} متاح في الصيفي لإعادة الراسب فقط", id);
             }
         }
 

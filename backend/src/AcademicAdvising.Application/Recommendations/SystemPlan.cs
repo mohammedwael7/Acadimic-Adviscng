@@ -12,8 +12,8 @@ namespace AcademicAdvising.Application.Recommendations;
 /// closed semester replace it, and the old set stays as history (BR-REC-05).
 /// </summary>
 internal sealed class SystemPlan(
-    RegistrationContext registration, IRecommendationRepository recommendations, IRegistrationStore store,
-    IUnitOfWork unitOfWork, TimeProvider clock)
+    RegistrationContext registration, IRegistrationReader reader, IRecommendationRepository recommendations,
+    IRegistrationStore store, IUnitOfWork unitOfWork, TimeProvider clock)
 {
     /// <returns>The active set, or null when there is nothing to suggest, and the facts behind it.</returns>
     public async Task<(CourseRecommendationSet? Set, RegistrationFacts Facts)> RefreshAsync(
@@ -30,7 +30,7 @@ internal sealed class SystemPlan(
             return (active, facts);
         }
 
-        var results = await recommendations.GetKnownResultsAsync(id, student.ProgramId, semester, cancellationToken);
+        var results = await reader.GetKnownResultsAsync(id, student.ProgramId, semester, cancellationToken);
         var plan = RecommendationPlanner.Plan(
             facts with { PassedCourseIds = results.Passed, FailedCourseIds = results.Failed },
             await recommendations.GetCourseTermsAsync(id, cancellationToken), results.Awaited);

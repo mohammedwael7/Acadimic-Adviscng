@@ -73,6 +73,8 @@ internal sealed class RegistrationContext(
                 cancellationToken),
             PassedCourseIds = await enrollments.GetPassedCourseIdsAsync(id, cancellationToken),
             FailedCourseIds = await reader.GetFailedCourseIdsAsync(id, cancellationToken),
+            AwaitedCourseIds = (await reader.GetKnownResultsAsync(
+                id, student.ProgramId, semester, cancellationToken)).Awaited,
             RegisteredCredits = await reader.GetRegisteredCreditsAsync(id, semesterId, cancellationToken),
             Overrides = await reader.GetOverridesAsync(id, semesterId, Now, cancellationToken),
             SuggestedCourseIds = await reader.GetSuggestedCourseIdsAsync(id, semesterId, cancellationToken),

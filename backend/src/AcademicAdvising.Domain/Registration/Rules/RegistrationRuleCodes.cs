@@ -22,4 +22,10 @@ public static class RegistrationRuleCodes
     public const string ElectiveGroup = "ELECTIVE_GROUP";
     public const string SummerEligible = "SUMMER_ELIGIBLE";
     public const string NotRecommended = "NOT_RECOMMENDED";
+
+    /// <summary>
+    /// Stands in for a reason that would reveal a result before the faculty publishes it (BR-PUB-02). It is not in
+    /// the Business Rules document yet.
+    /// </summary>
+    public const string NotAvailableNow = "NOT_AVAILABLE_NOW";
 }

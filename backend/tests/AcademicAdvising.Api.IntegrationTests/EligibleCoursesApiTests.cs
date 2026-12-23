@@ -2,6 +2,7 @@ using System.Text.Json;
 using AcademicAdvising.Api.IntegrationTests.Support;
 using AcademicAdvising.Domain.AcademicCalendar;
 using AcademicAdvising.Domain.Identity;
+using AcademicAdvising.Domain.People;
 using AcademicAdvising.Infrastructure.Tests.Support;
 
 namespace AcademicAdvising.Api.IntegrationTests;
@@ -25,7 +26,7 @@ public sealed class EligibleCoursesApiTests(SqlServerFixture sql) : Registration
             (Scenario.Courses[0], Scenario.Courses[1], Scenario.Courses[2], Scenario.Courses[3]);
         await ArrangeAsync(async s =>
         {
-            await s.AddPastResultAsync(student, passed, passed: true, cgpa: 3m);
+            await PublishAsync(await s.AddPastResultAsync(student, passed, passed: true, cgpa: 3m), student);
             await s.RequireAsync(needsMore, open);
             await s.OfferAsync(full, capacity: 1);
             await s.RegisterAsync(await StudentAsync(), full);
@@ -42,6 +43,44 @@ public sealed class EligibleCoursesApiTests(SqlServerFixture sql) : Registration
         Assert.Empty(answer.GetProperty("blockers").EnumerateArray());
         Assert.Equal((14, 19), (answer.GetProperty("minCredits").GetInt32(), answer.GetProperty("maxCredits").GetInt32()));
     }
+
+    [Fact]
+    public async Task A_reason_does_not_reveal_a_result_before_it_is_published()
+    {
+        await PrepareAsync();
+        var (student, session) = await JoinedStudentAsync();
+        var (passed, failed, next) = (Scenario.Courses[0], Scenario.Courses[1], Scenario.Courses[2]);
+        Semester[] past = [];
+        await ArrangeAsync(async s =>
+        {
+            past = [await s.AddPastResultAsync(student, passed, passed: true),
+                await s.AddPastResultAsync(student, failed, passed: false)];
+            await s.RequireAsync(next, failed);
+        });
+
+        var before = await OkAsync(HttpMethod.Get, Path("me"), session);
+
+        Assert.Equal(["NOT_AVAILABLE_NOW"], Reasons(before, passed.CourseId));
+        Assert.Equal(["NOT_AVAILABLE_NOW"], Reasons(before, next.CourseId));
+
+        foreach (var semester in past)
+        {
+            await PublishAsync(semester, student);
+        }
+
+        var after = await OkAsync(HttpMethod.Get, Path("me"), session);
+
+        Assert.Equal(["ALREADY_PASSED"], Reasons(after, passed.CourseId));
+        Assert.Equal(["PREREQ"], Reasons(after, next.CourseId));
+    }
+
+    private Task PublishAsync(Semester semester, Student student) => DbAsync(async db =>
+    {
+        var publication = new GradePublication(semester.SemesterId, ResultType.Final);
+        publication.Publish(student.UserId, UtcNow);
+        db.Add(publication);
+        return await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    });
 
     [Fact]
     public async Task An_undefined_prerequisite_warns_and_the_course_stays_eligible()

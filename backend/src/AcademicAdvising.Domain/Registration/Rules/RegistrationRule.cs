@@ -15,4 +15,15 @@ internal abstract class RegistrationRule(string code)
 
     protected RuleFinding Fail(string message, int? courseId = null) =>
         new(Code, ValidationSeverity.Fail, message, courseId);
+
+    /// <summary>
+    /// A refusal that follows from the results of some courses. While one of them is not published, the student
+    /// only learns that the course is not available.
+    /// </summary>
+    protected RuleFinding FailBecauseOf(
+        IEnumerable<int> resultsOf, RegistrationFacts facts, string message, int courseId) =>
+        resultsOf.Any(facts.AwaitedCourseIds.Contains)
+            ? new(RegistrationRuleCodes.NotAvailableNow, ValidationSeverity.Fail,
+                $"المقرر {facts.CodeOf(courseId)} غير متاح للتسجيل حاليًا", courseId)
+            : Fail(message, courseId);
 }

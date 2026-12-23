@@ -59,6 +59,12 @@ public sealed record RegistrationFacts
     /// <summary>Courses with a failing result. Some may have been passed later.</summary>
     public required IReadOnlySet<int> FailedCourseIds { get; init; }
 
+    /// <summary>
+    /// Courses taken before this semester without a published result. The rules use such a result, but no message
+    /// may reveal it.
+    /// </summary>
+    public IReadOnlySet<int> AwaitedCourseIds { get; init; } = new HashSet<int>();
+
     /// <summary>What the student already holds in this semester, with its hours.</summary>
     public required IReadOnlyDictionary<int, byte> RegisteredCredits { get; init; }
 

@@ -154,6 +154,8 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
 - Hours and prerequisites come from the student's own plan. One course of each prerequisite group is enough. A code that
   the regulations never define gives a `PREREQ` warning, which does not block. A prerequisite outside the plan blocks, and
   the message names it.
+- The rules use every recorded result, but a reason never reveals one that is not published. The course then has the
+  code `NOT_AVAILABLE_NOW` and a general message, and the answer leaves out the passed rules that are about results.
 - To change a draft from another feature, use `RequestEditor.ChangeAsync`. It checks the scope, the owner and the version.
 
 ## Recommended courses
