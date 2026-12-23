@@ -1,8 +1,10 @@
 using System.Net;
 using AcademicAdvising.Api.IntegrationTests.Support;
+using AcademicAdvising.Application.Catalog;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
 using AcademicAdvising.Application.Registration;
+using AcademicAdvising.Application.Students;
 using AcademicAdvising.Infrastructure;
 using AcademicAdvising.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -58,6 +60,8 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IAuditTrail))]
     [InlineData(typeof(IRequestContext))]
     [InlineData(typeof(IStudentScope))]
+    [InlineData(typeof(ICatalogRepository))]
+    [InlineData(typeof(IStudentFileRepository))]
     public void Every_port_has_an_implementation(Type port)
     {
         using var scope = Host("Development", "Server=unused").Services.CreateScope();
