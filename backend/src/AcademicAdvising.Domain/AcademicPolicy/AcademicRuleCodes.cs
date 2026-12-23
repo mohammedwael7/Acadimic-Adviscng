@@ -24,6 +24,9 @@ public static class AcademicRuleCodes
     public const string Level4MinCredits = "LEVEL4_MIN_CREDITS";
     public const string MinPassTotalPct = "MIN_PASS_TOTAL_PCT";
     public const string MinPassFinalTheoryPct = "MIN_PASS_FINAL_THEORY_PCT";
+    public const string FinalTheoryMax = "FINAL_THEORY_MAX";
+    public const string FinalTheoryMaxWithPractical = "FINAL_THEORY_MAX_WITH_PRACTICAL";
+    public const string FinalPracticalMax = "FINAL_PRACTICAL_MAX";
     public const string AddDropLastWeek = "ADD_DROP_LAST_WEEK";
     public const string MidtermWeek = "MIDTERM_WEEK";
     public const string MaxSuspensionSemesters = "MAX_SUSPENSION_SEMESTERS";

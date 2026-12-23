@@ -1,3 +1,5 @@
+using AcademicAdvising.Application.AcademicRecords;
+using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Common.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -30,12 +32,9 @@ public class ArchitectureTests
         Assert.Equal([typeof(IUnitOfWork)], saving);
     }
 
+    // Whether every dependency can be built is checked in the Infrastructure tests, where the ports have classes.
     [Fact]
-    public void The_layer_registers_without_errors()
-    {
-        using var provider = new ServiceCollection().AddApplication()
-            .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
-
-        Assert.NotNull(provider);
-    }
+    public void The_layer_registers_its_use_cases() => Assert.Contains(
+        new ServiceCollection().AddApplication(),
+        s => s.ServiceType == typeof(ICommandHandler<RecalculateStudentSummaries, RecalculatedSummaries>));
 }

@@ -121,10 +121,12 @@ public sealed class RepositoryTests(SqlServerFixture fixture) : DatabaseTest(fix
         inactive.Deactivate();
         await SaveAsync(inactive);
 
-        var values = (await Get<IAcademicRuleRepository>().GetActiveAsync(2, Token))
+        var semester = await SemesterAsync();
+
+        var values = (await Get<IAcademicRuleRepository>().GetActiveAsync(2, semester.SemesterId, Token))
             .Where(r => r.RuleCode == AcademicRuleCodes.StreamingCapacity).Select(r => r.AsInt());
 
-        Assert.Equal([40, 60], values.Order());
+        Assert.Equal([60, 40], values);
         Assert.NotEqual(own.RuleId, other.RuleId);
 
         static AcademicRule NewCapacity(int programId, string value) =>

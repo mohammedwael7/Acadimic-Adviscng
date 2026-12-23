@@ -64,7 +64,7 @@ public sealed class HandlerPipelineTests : IDisposable
         .AddApplication()
         .AddHandlersFrom(Assembly.GetExecutingAssembly())
         .AddSingleton<CallCounter>()
-        .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
     private readonly IServiceScope _scope;
 

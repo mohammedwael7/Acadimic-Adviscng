@@ -648,6 +648,39 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
                             RuleValue = "2",
                             SourceRef = "ASSUMPTION",
                             ValueType = "int"
+                        },
+                        new
+                        {
+                            RuleId = 33,
+                            CreatedAt = new DateTime(2026, 12, 22, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsOfficial = true,
+                            RuleCode = "FINAL_THEORY_MAX",
+                            RuleValue = "70",
+                            SourceRef = "Art.19",
+                            ValueType = "int"
+                        },
+                        new
+                        {
+                            RuleId = 34,
+                            CreatedAt = new DateTime(2026, 12, 22, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsOfficial = true,
+                            RuleCode = "FINAL_THEORY_MAX_WITH_PRACTICAL",
+                            RuleValue = "60",
+                            SourceRef = "Art.19",
+                            ValueType = "int"
+                        },
+                        new
+                        {
+                            RuleId = 35,
+                            CreatedAt = new DateTime(2026, 12, 22, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsOfficial = true,
+                            RuleCode = "FINAL_PRACTICAL_MAX",
+                            RuleValue = "20",
+                            SourceRef = "Art.19",
+                            ValueType = "int"
                         });
                 });
 

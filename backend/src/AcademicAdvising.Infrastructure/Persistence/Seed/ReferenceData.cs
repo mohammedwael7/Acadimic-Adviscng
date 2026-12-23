@@ -211,6 +211,9 @@ internal static class ReferenceData
             (CgpaFailCountMode, RuleValueType.String, "FailOnce_PlusPass", "Art.20-2"),
             (RiskCgpaDropMargin, RuleValueType.Decimal, "0.30", assumption),
             (RiskRepeatFailCount, RuleValueType.Int, "2", assumption),
+            (FinalTheoryMax, RuleValueType.Int, "70", "Art.19"),
+            (FinalTheoryMaxWithPractical, RuleValueType.Int, "60", "Art.19"),
+            (FinalPracticalMax, RuleValueType.Int, "20", "Art.19"),
         ];
 
         modelBuilder.Entity<AcademicRule>().HasData(rules.Select((r, index) => new

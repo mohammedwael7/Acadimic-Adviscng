@@ -20,15 +20,19 @@ internal static class Support
         User.CreateStaff("staff@test.edu", "hash", "مرشد", role, Now);
 
     /// <summary>The grade scale is reference data that only the seed creates, so it has no public constructor.</summary>
-    public static GradeScale Grade(string letter, decimal minPoints = 0, decimal maxPoints = 0)
+    public static GradeScale Grade(string letter, decimal minPoints = 0, decimal maxPoints = 0,
+        int? minPct = null, int? maxPct = null)
     {
         var grade = (GradeScale)Activator.CreateInstance(typeof(GradeScale), nonPublic: true)!;
         Set(nameof(GradeScale.GradeLetter), letter);
         Set(nameof(GradeScale.MinPoints), minPoints);
         Set(nameof(GradeScale.MaxPoints), maxPoints);
+        Set(nameof(GradeScale.MinPct), (decimal?)minPct);
+        Set(nameof(GradeScale.MaxPct), (decimal?)maxPct);
+        Set(nameof(GradeScale.IsPassing), minPct is not null);
         return grade;
 
-        void Set(string property, object value) => typeof(GradeScale)
+        void Set(string property, object? value) => typeof(GradeScale)
             .GetProperty(property, BindingFlags.Instance | BindingFlags.Public)!.SetValue(grade, value);
     }
 }
