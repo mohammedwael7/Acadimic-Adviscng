@@ -1,0 +1,74 @@
+# تشغيل المشروع كامل (SQL Server + Backend + Frontend) على الجهاز
+#   cd deploy
+#   cp .env.example .env      # أول مرة بس، وغيّري الباسورد
+#   docker compose up -d --build
+#
+# Frontend: http://localhost:3000
+# Backend:  http://localhost:5084   (health: /health/live و /health/ready)
+# SQL Server: localhost,1433  (user: sa)
+
+name: academic-advising
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?اعملي ملف deploy/.env من .env.example وحطي MSSQL_SA_PASSWORD}
+    ports:
+      - "${DB_PORT:-1433}:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q 'SELECT 1' > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # بيطبّق الـ EF Core migrations وبيقفل، والـ API مش بيبدأ غير لما يخلص بنجاح
+  migrate:
+    build:
+      context: ../backend
+      dockerfile: ../deploy/backend.Dockerfile
+      target: migrator
+    environment:
+      ConnectionStrings__AcademicAdvising: &connection "Server=db,1433;Database=${DB_NAME:-AcademicAdvising};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../deploy/backend.Dockerfile
+      target: runtime
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      # نفس الأسماء اللي في backend/README.md (ConnectionStrings:AcademicAdvising و Jwt:SigningKey)
+      ConnectionStrings__AcademicAdvising: *connection
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?حطي JWT_SIGNING_KEY في deploy/.env (32 حرف على الأقل)}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${BACKEND_PORT:-5084}:8080"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: ../deploy/frontend.Dockerfile
+      additional_contexts:
+        deploy: .
+      args:
+        VITE_API_URL: ""
+        VITE_USE_MOCK: ${VITE_USE_MOCK:-true}
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+volumes:
+  sqldata:
