@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { db } from "../api/mock/db";
+import { db } from "../mock/db";
 import { DEMO, address, card, heading, openAs } from "../test/app";
 
 const press = (user, name, where = screen) => user.click(where.getByRole("button", { name }));

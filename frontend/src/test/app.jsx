@@ -1,11 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router-dom";
-import App from "../App";
-import { api } from "../api/client";
-import { DEMO, reset } from "../api/mock/db";
-import * as session from "../api/session";
-import { AuthProvider } from "../context/AuthContext";
+import App from "../app/App";
+import { api } from "../shared/api/client";
+import { DEMO, reset } from "../mock/db";
+import * as session from "../shared/api/session";
+import { AuthProvider } from "../features/auth/AuthContext";
 
 export { DEMO };
 

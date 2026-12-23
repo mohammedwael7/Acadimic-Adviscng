@@ -29,7 +29,7 @@ VITE_API_URL=http://localhost:5084
 With the real API only sign-in works today: login, get the code, change password, token renewal and logout. The other
 pages show an error with a retry button until their endpoints are connected (see the last section).
 
-The mock lives in `src/api/mock`. It keeps its changes in memory, so a page reload starts the demo again. Its rules are
+The mock lives in `src/mock`. It keeps its changes in memory, so a page reload starts the demo again. Its rules are
 only good enough for the screens to react. **The real academic rules belong to the backend**, and no page calculates one:
 limits, eligibility and messages all come from the answers.
 
@@ -49,15 +49,26 @@ The code of the "forgot password" page is `73104`.
 
 ## Where things are
 
+The code is grouped by feature. A feature folder holds its pages, its styles, and the services and hooks only it uses.
+What both portals use lives in `shared`.
+
 | Folder | Holds |
 | --- | --- |
-| `src/api` | `client.js` (address, token, renewal), `session.js`, `errors.js` (one `ApiError` for every failure), `mock/` |
-| `src/services` | One function for each endpoint. Pages never call the client directly. |
-| `src/hooks` | `useApi` loads, `useAction` changes, `useRegistration` holds the registration draft |
-| `src/components/ui` | Card, Table, Button, Modal and the other shared pieces |
-| `src/components/academic`, `advisor` | Pieces that know the subject, shared by both portals |
-| `src/utils/labels.js` | The only place that turns the enum names of the API into Arabic |
+| `src/app` | `App.jsx` (every route), `routes/` (the guard and each role's first screen) |
+| `src/features/auth` | Sign-in of both roles, the code, password reset and change, `AuthContext`, `authService.js` |
+| `src/features/student` | The student portal: its layout and menu, then one folder per feature (`dashboard`, `profile`, `study-plan`, `streaming`, `courses`, `registration`, `transcript`, `advising`, `risks`, `settings`) |
+| `src/features/advisor` | The advisor portal: its layout, menu and `advisorService.js`, then `dashboard`, `students` (the student's file and the improvement plan), `meetings`, `notifications`, `settings` |
+| `src/shared/api` | `client.js` (address, token, renewal), `session.js`, `errors.js` (one `ApiError` for every failure) |
+| `src/shared/services` | The endpoints both portals call: `students.js`, `followUp.js`, `notifications.js`. Pages never call the client directly. |
+| `src/shared/hooks` | `useApi` loads, `useAction` changes |
+| `src/shared/ui` | Card, Table, Button, Modal and the other shared pieces |
+| `src/shared/academic` | Pieces that know the subject, shared by both portals (transcript, study plan, follow-up) |
+| `src/shared/components`, `layout` | Shared dialogs and forms; the portal frame, header and sidebar |
+| `src/shared/utils/labels.js` | The only place that turns the enum names of the API into Arabic |
+| `src/mock` | The mock backend (`server.js` answers the API paths, `db.js` holds the demo data) |
 | `src/tests` | Tests of whole screens |
+
+A feature may use `shared` and its own portal's folders. When a second portal needs a piece, it moves to `shared`.
 
 ## Rules to keep
 
@@ -69,7 +80,7 @@ The code of the "forgot password" page is `73104`.
 
 The mock answers the paths of the API document (`/api/v1`). The backend branches that are being built use some other field
 names, for example `courseCode`, `titleAr` and `creditHours` where the pages read `code`, `name` and `credits`. Translate
-them in `src/services`, one feature at a time, so that the pages do not change.
+them in the services (`src/shared/services` or the feature's own service), one feature at a time, so that the pages do not change.
 
 These are used here and are **not in the API document yet**. The backend has to confirm them:
 

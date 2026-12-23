@@ -1,12 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import "./styles/variables.css";
-import "./index.css";
-import "./styles/common.css";
-import "./components/ui/ui.css";
-import App from "./App.jsx";
-import { AuthProvider } from "./context/AuthContext.jsx";
+import "./shared/styles/variables.css";
+import "./shared/styles/index.css";
+import "./shared/styles/common.css";
+import "./shared/ui/ui.css";
+import App from "./app/App.jsx";
+import { AuthProvider } from "./features/auth/AuthContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

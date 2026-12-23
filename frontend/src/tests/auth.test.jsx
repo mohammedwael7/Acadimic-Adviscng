@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test } from "vitest";
-import { reset } from "../api/mock/db";
-import * as session from "../api/session";
+import { reset } from "../mock/db";
+import * as session from "../shared/api/session";
 import { DEMO, address, heading, open, openAs } from "../test/app";
 
 beforeEach(reset);
