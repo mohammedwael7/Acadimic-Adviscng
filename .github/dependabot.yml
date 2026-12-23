@@ -1,5 +1,7 @@
 # Dependabot opens a pull request when a package has an update or a security fix. CI checks each one like any other PR.
 # Minor and patch updates are grouped into one PR per ecosystem, so the list stays short.
+# The project targets .NET 10, so no major version of a .NET package or image is proposed. Moving to the next .NET is a
+# decision for the team, done in one PR for the target framework, the packages and the images together.
 version: 2
 
 updates:
@@ -9,6 +11,13 @@ updates:
       interval: weekly
       day: sunday
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet-ef"
+        update-types: ["version-update:semver-major"]
     groups:
       nuget-minor-and-patch:
         update-types: [minor, patch]
@@ -37,6 +46,10 @@ updates:
     schedule:
       interval: weekly
       day: sunday
+    # .NET 10 for the API, Node 22 LTS for the frontend build: only minor and patch images.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       docker-images:
         patterns: ["*"]
