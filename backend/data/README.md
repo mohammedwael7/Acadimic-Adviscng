@@ -7,10 +7,10 @@ CSV files for `src/AcademicAdvising.DataLoader`. How to run it is in [../README.
 | `level1/` | **Real.** The Level 1 courses and the plans of both divisions, read from the page images of the 2015 regulations. |
 | `demo/` | **Invented.** Semesters with their dates, staff, seven students and their results. The national ids cannot belong to anyone (month 00). |
 | `curriculum/` | **Real.** All 30 plans as the regulations print them. The loader does not read this folder: see [its README](curriculum/README.md). |
-| `programs/` | **Real.** The 28 program plans of `curriculum/`, in the format of the loader. The loader needs the per-plan hours and prerequisites first. |
+| `programs/` | **Real.** The 28 program plans of `curriculum/`, in the format of the loader. Load it together with `level1/`, or after it. |
 | anything else | Ignored by Git. Put real student files here, never in the folders above. |
 
-The plans of Levels 2 to 4 (28 programs) are ready in `programs/` but not loaded, so a student cannot get a program yet.
+The 28 program plans need the semester `2025/2026 First`, which `demo/` has.
 
 ## Files
 
@@ -43,6 +43,12 @@ those are the ones that count for the student.
 
 The regulations also print some codes for two different courses. The second one is written `ج 221@ب`, with the code of
 its program, in every file. The part after `@` is ours: students see only `ج 221`.
+
+## Known gaps in the program data
+
+- 24 courses have 0 lecture and practical hours, because the regulations print none. The system reads 0 practical hours
+  as "no practical", which decides the marks of Art. 19, so do not teach from these rows until the faculty gives the hours.
+- `curriculum/known-issues.csv` lists every contradiction in the regulations.
 
 ## Known gaps in the Level 1 data
 

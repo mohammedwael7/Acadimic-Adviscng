@@ -182,9 +182,10 @@ public sealed class PlanTests
                 var category = Array.IndexOf(categories, c.Category) + 1;
                 Assert.NotEqual(0, category);
                 if (c.Group == "")
-                    plan.AddRequiredCourse(ids[c.Course], category, (byte?)c.Level, (byte?)c.Term);
+                    plan.AddRequiredCourse(ids[c.Course], category, (byte)c.Credits, (byte?)c.Level, (byte?)c.Term);
                 else
-                    plan.AddElectiveCourse(ids[c.Course], category, groups[c.Group], (byte?)c.Level, (byte?)c.Term);
+                    plan.AddElectiveCourse(
+                        ids[c.Course], category, groups[c.Group], (byte)c.Credits, (byte?)c.Level, (byte?)c.Term);
             }
 
             plan.Activate();
@@ -197,9 +198,10 @@ public sealed class PlanTests
     {
         string[] departments = ["ر", "ف", "ك", "ن", "ح", "ج"];
         Assert.All(Curriculum.Courses, c => _ = new Course(
-            c.Key, c.Title, (byte)c.Credits, Enum.Parse<CourseScope>(c.Scope), (byte)c.Level,
+            c.Code, c.Title, (byte)c.Credits, Enum.Parse<CourseScope>(c.Scope), (byte)c.Level,
             c.Department == "" ? null : Array.IndexOf(departments, c.Department) + 1,
-            (byte)(c.Lecture ?? 0), (byte)(c.Practical ?? 0), (byte?)c.TermParity));
+            (byte)(c.Lecture ?? 0), (byte)(c.Practical ?? 0), (byte?)c.TermParity,
+            codeVariant: c.Key == c.Code ? null : c.Key[(c.Code.Length + 1)..]));
     }
 
     /// <summary>The same check that the data loader runs before it activates a plan (T04).</summary>
@@ -214,11 +216,10 @@ public sealed class PlanTests
                 [.. Curriculum.Groups.Where(g => g.Plan == plan.Code)
                     .Select(g => new PlannedGroup(g.Key, (byte)g.Credits, (byte?)g.Courses))],
                 Curriculum.Requirements.Where(r => r.Plan == plan.Code).ToDictionary(r => r.Category, r => r.Credits),
-                plan.OwnCredits);
-            var prerequisites = courses.SelectMany(c => Curriculum.Parse(c.Prerequisites)
-                .SelectMany(any => any).Select(code => (c.Course, code))).ToList();
+                plan.OwnCredits,
+                [.. courses.SelectMany(c => Curriculum.Parse(c.Prerequisites).Select(any => new PlannedPrerequisite(c.Course, any)))]);
 
-            Assert.Empty(PlanCheck.Problems(content, plan.Program == "" ? 38 : 108, 19, prerequisites));
+            Assert.Empty(PlanCheck.Problems(content, plan.Program == "" ? 38 : 108, 19));
         });
 
     /// <summary>The two folders were typed from the regulations separately, so a difference is a mistake in one.</summary>

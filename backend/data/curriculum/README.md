@@ -1,7 +1,7 @@
 # Curriculum seed data (T28)
 
 The 30 study plans of the 2015 regulations (`docs/`): Level 1 for the two divisions, and Levels 2 to 4 for the 28 programs.
-**Nothing loads them into the database yet.** `../programs` holds the 28 program plans in the format of the data loader,
+The data loader does not read this folder. `../programs` holds the 28 program plans in the format of the data loader,
 and `../level1` holds Level 1. The tests compare both folders with this one.
 
 | File | One row is |

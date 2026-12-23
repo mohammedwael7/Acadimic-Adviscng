@@ -55,8 +55,8 @@ The loader reads the folders in [data](data/README.md) and uses the same connect
 then save:
 
 ```bash
-dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/demo --as admin@demo.example.edu --check
-dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/demo --as admin@demo.example.edu \
+dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/programs data/demo --as admin@demo.example.edu --check
+dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/programs data/demo --as admin@demo.example.edu \
   --passwords temporary-passwords.csv
 ```
 
