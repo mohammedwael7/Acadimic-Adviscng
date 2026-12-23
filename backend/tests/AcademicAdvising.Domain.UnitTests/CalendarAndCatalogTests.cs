@@ -107,6 +107,17 @@ public class CatalogTests
         Assert.Equal(0, new Course("TR", "تدريب", 0, CourseScope.Department, 3, 1).CreditHours);
 
     [Fact]
+    [Trait("Task", "T04.7")]
+    public void Two_courses_can_share_an_official_code()
+    {
+        var second = new Course("ج 221", "أساسيات علم جيولوجيا البيئة", 3, CourseScope.Department, 2, 1, codeVariant: "ب");
+
+        Assert.Equal(("ج 221", "ب", "ج 221@ب"), (second.CourseCode, second.CodeVariant, second.CourseKey));
+        Assert.Equal("ج 221", new Course("ج 221", "مقرر", 3, CourseScope.Department, 2, 1).CourseKey);
+        AssertRefused("INVALID_VALUE", () => new Course("ج 221@ب", "مقرر", 3, CourseScope.Department, 2, 1));
+    }
+
+    [Fact]
     public void A_course_cannot_require_itself() =>
         AssertRefused("SELF_PREREQUISITE", () => new CoursePrerequisite(7, 7, 1));
 
@@ -139,9 +150,9 @@ public class StudyPlanTests
     public void A_course_is_in_the_plan_once()
     {
         var plan = NewPlan();
-        plan.AddRequiredCourse(10, 1);
+        plan.AddRequiredCourse(10, 1, 3, 2, 1);
 
-        AssertRefused("DUPLICATE_COURSE", () => plan.AddRequiredCourse(10, 2));
+        AssertRefused("DUPLICATE_COURSE", () => plan.AddRequiredCourse(10, 2, 3, 2, 1));
     }
 
     [Fact]
@@ -149,10 +160,66 @@ public class StudyPlanTests
     {
         var plan = NewPlan();
         var group = plan.AddElectiveGroup("اختياري", 6);
-        plan.AddElectiveCourse(10, 1, group);
+        plan.AddElectiveCourse(10, 1, group, 3, 2, 1);
 
         Assert.False(Assert.Single(plan.Courses).IsRequired);
-        AssertRefused("INVALID_VALUE", () => NewPlan().AddElectiveCourse(10, 1, group));
+        AssertRefused("INVALID_VALUE", () => NewPlan().AddElectiveCourse(10, 1, group, 3, 2, 1));
+    }
+
+    [Fact]
+    [Trait("Task", "T04.7")]
+    public void A_plan_course_has_its_own_hours_and_prerequisites()
+    {
+        var plan = NewPlan();
+        plan.AddRequiredCourse(10, 1, 2, 2, 1);
+        plan.AddPrerequisite(10, [7]);
+        plan.AddPrerequisite(10, [8, 9]);
+        plan.NoteUnknownPrerequisites(10, "ج 223");
+
+        var course = Assert.Single(plan.Courses);
+        Assert.Equal((2, "ج 223"), (course.CreditHours, course.UnknownPrerequisites));
+        Assert.Equal([(1, 7), (2, 8), (2, 9)],
+            course.Prerequisites.Select(p => ((int)p.GroupNo, p.PrerequisiteCourseId)));
+    }
+
+    [Theory]
+    [Trait("Task", "T04.7")]
+    [InlineData(true, 7, 8)]
+    [InlineData(true, 7, 9)]
+    [InlineData(false, 7)]
+    [InlineData(false, 8, 9)]
+    public void Every_prerequisite_is_needed_but_one_alternative_is_enough(bool expected, params int[] passed)
+    {
+        var plan = NewPlan();
+        plan.AddRequiredCourse(10, 1, 3, 2, 1);
+        plan.AddPrerequisite(10, [7]);
+        plan.AddPrerequisite(10, [8, 9]);
+
+        Assert.Equal(expected, plan.Courses.Single().HasPrerequisitesIn(passed.ToHashSet()));
+    }
+
+    [Fact]
+    [Trait("Task", "T04.7")]
+    public void A_course_without_prerequisites_is_open()
+    {
+        var plan = NewPlan();
+        plan.AddRequiredCourse(10, 1, 3, 2, 1);
+
+        Assert.True(plan.Courses.Single().HasPrerequisitesIn(new HashSet<int>()));
+    }
+
+    [Fact]
+    [Trait("Task", "T04.7")]
+    public void Wrong_prerequisites_are_refused()
+    {
+        var plan = NewPlan();
+        plan.AddRequiredCourse(10, 1, 3, 2, 1);
+
+        AssertRefused("SELF_PREREQUISITE", () => plan.AddPrerequisite(10, [7, 10]));
+        AssertRefused("INVALID_VALUE", () => plan.AddPrerequisite(10, []));
+        AssertRefused("INVALID_VALUE", () => plan.AddPrerequisite(10, [7, 7]));
+        AssertRefused("INVALID_VALUE", () => plan.AddPrerequisite(11, [7]));
+        AssertRefused("INVALID_VALUE", () => plan.NoteUnknownPrerequisites(11, "ج 223"));
     }
 
     [Fact]
@@ -170,7 +237,9 @@ public class StudyPlanTests
         var plan = NewPlan();
         plan.Activate();
 
-        AssertRefused("INVALID_STATE", () => plan.AddRequiredCourse(10, 1));
+        AssertRefused("INVALID_STATE", () => plan.AddRequiredCourse(10, 1, 3, 2, 1));
+        AssertRefused("INVALID_STATE", () => plan.AddPrerequisite(10, [7]));
+        AssertRefused("INVALID_STATE", () => plan.NoteUnknownPrerequisites(10, "ج 223"));
         AssertRefused("INVALID_STATE", () => plan.AddElectiveGroup("اختياري", 6));
         AssertRefused("INVALID_STATE", () => plan.SetRequirement(1, 8));
     }

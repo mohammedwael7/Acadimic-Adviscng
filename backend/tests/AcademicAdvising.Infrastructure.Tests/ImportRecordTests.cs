@@ -37,6 +37,26 @@ public sealed class ImportRecordTests(SqlServerFixture fixture) : ImportTest(fix
     }
 
     [Fact]
+    [Trait("Task", "T04.7")]
+    public async Task A_registration_takes_the_hours_of_the_students_plan()
+    {
+        await LoadLevel1AndDemoAsync();
+        var changed = await ReadAsync(db => db.StudyPlanCourses
+            .Where(c => c.Course.CourseCode == "ف 103")
+            .ExecuteUpdateAsync(set => set.SetProperty(c => c.CreditHours, (byte)2), Token));
+        Assert.Equal(1, changed);
+        await ReadAsync(db => db.Enrollments
+            .Where(e => e.Student.StudentNumber == "DEMO-005" && e.Course.CourseCode == "ف 103")
+            .ExecuteDeleteAsync(Token));
+
+        AssertSaved(await LoadRecordsAsync("DEMO-005,ف 103,2026/2027 First,Registered,,,\n"));
+
+        Assert.Equal(2, await ReadAsync(db => db.Enrollments
+            .Where(e => e.Student.StudentNumber == "DEMO-005" && e.Course.CourseCode == "ف 103")
+            .Select(e => (int)e.CreditHoursAtEnrollment).SingleAsync(Token)));
+    }
+
+    [Fact]
     public async Task Scores_must_fit_the_outcome_and_the_course()
     {
         await LoadLevel1AndDemoAsync();

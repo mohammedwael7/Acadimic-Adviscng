@@ -2,7 +2,7 @@ namespace AcademicAdvising.Domain.Curriculum;
 
 /// <param name="CourseId">The course.</param>
 /// <param name="Level">Null for a course without a fixed level, such as a university requirement.</param>
-/// <param name="CreditHours">The course's hours.</param>
+/// <param name="CreditHours">The course's hours in the plan.</param>
 /// <param name="Category">The code of its requirement category.</param>
 /// <param name="ElectiveGroupId">Null for a required course.</param>
 public sealed record CurriculumCourse(

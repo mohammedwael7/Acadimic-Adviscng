@@ -17,8 +17,8 @@ Every column must be present, and a value can be empty where the table says so. 
 | File | Key | Notes |
 | --- | --- | --- |
 | `semesters.csv` | `AcademicYear`, `Term` | `Status` only moves forward. Closing needs a result for every registration. |
-| `courses.csv` | `CourseCode` | `DepartmentCode` is empty only for university courses. Hours are frozen once a plan counts them. |
-| `prerequisites.csv` | `CourseCode`, `RequiresCode` | A circle is refused. |
+| `courses.csv` | `CourseCode` | `DepartmentCode` is empty only for university courses. The hours are those of the department's table. |
+| `prerequisites.csv` | `CourseCode`, `RequiresCode` | The department's table, for the catalog only. A circle is refused. |
 | `plans.csv`, `plan-requirements.csv`, `plan-elective-groups.csv`, `plan-courses.csv` | `Owner`, `Version` | `Owner` is a division (`MATH`, `SCI`) or a program code (`س`). Checked as a whole against the regulations. A loaded plan never changes: use a new version (Art. 29). |
 | `staff.csv` | `Email` | `DepartmentCode` is required for an advisor. |
 | `students.csv` | `NationalId` | `StudentCode` never changes. `ProgramCode` and `ProgramFrom` are empty before streaming. |
@@ -28,6 +28,19 @@ Every column must be present, and a value can be empty where the table says so. 
 | `academic-records.csv` | `StudentCode`, `CourseCode`, `Semester` | `Outcome` is `Registered`, `Graded`, `Absent` or `Deprived`. `Total` is out of 100, `FinalTheory` is the exam's own mark (out of 70, or 60 with a practical). The system works out the grade. |
 
 A semester in another file is written as `2026/2027 First`.
+
+### A course differs between plans
+
+The regulations give one course other hours or other prerequisites in some plans, so `plan-courses.csv` has both, and
+those are the ones that count for the student.
+
+- `CreditHours`: the hours in this plan.
+- `Prerequisites`: `a;b` needs both courses, and `a|b` needs one of them.
+- `UnknownPrerequisites`: codes that the plan prints and the regulations never define. They are stored to be shown, and
+  they cannot be checked until the faculty says what they mean.
+
+The regulations also print some codes for two different courses. The second one is written `ج 221@ب`, with the code of
+its program, in every file. The part after `@` is ours: students see only `ج 221`.
 
 ## Known gaps in the Level 1 data
 
