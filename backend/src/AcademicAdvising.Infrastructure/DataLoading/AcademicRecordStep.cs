@@ -4,6 +4,8 @@ using AcademicAdvising.Domain.AcademicRecords;
 using AcademicAdvising.Domain.Catalog;
 using AcademicAdvising.Domain.Identity;
 using AcademicAdvising.Domain.People;
+using AcademicAdvising.Infrastructure.Persistence;
+using AcademicAdvising.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using static AcademicAdvising.Infrastructure.DataLoading.ImportSession;
 
@@ -34,7 +36,7 @@ internal sealed class AcademicRecordStep : IImportStep
         Dictionary<string, Student> Students, Dictionary<string, Course> Courses,
         Dictionary<SemesterKey, Semester> Semesters, Dictionary<(int Course, int Semester), CourseOffering> Offerings,
         ILookup<(int Student, int Course), Enrollment> Enrollments, IReadOnlyList<GradeScale> Scale,
-        IReadOnlyList<AcademicRule> Rules, User Admin);
+        IReadOnlyList<AcademicRule> Rules, User Admin, Dictionary<(int Student, int Course), byte> PlanHours);
 
     public IReadOnlyList<CsvFile> Files => [File];
 
@@ -68,16 +70,21 @@ internal sealed class AcademicRecordStep : IImportStep
             return;
         }
 
+        var students = await session.Db.Students.ToDictionaryAsync(s => s.StudentNumber, cancellationToken);
         var lookups = new Lookups(
-            await session.Db.Students.ToDictionaryAsync(s => s.StudentNumber, cancellationToken),
-            await session.Db.Courses.ToDictionaryAsync(c => c.CourseCode, cancellationToken),
+            students,
+            await session.Db.Courses.ToDictionaryAsync(c => c.CourseKey, cancellationToken),
             await session.SemestersAsync(cancellationToken),
             await session.Db.CourseOfferings.ToDictionaryAsync(o => (o.CourseId, o.SemesterId), cancellationToken),
             (await session.Db.Enrollments.Include(e => e.Semester).ToListAsync(cancellationToken))
                 .ToLookup(e => (e.StudentId, e.CourseId)),
             await session.Db.GradeScales.ToListAsync(cancellationToken),
             await session.Db.AcademicRules.AsNoTracking().Where(r => r.IsActive).ToListAsync(cancellationToken),
-            admin);
+            admin,
+            await PlanHoursAsync(
+                session.Db,
+                [.. rows.Select(r => r.Student).Distinct().Where(students.ContainsKey).Select(s => students[s].StudentId)],
+                cancellationToken));
         var known = Unique(rows, r => (r.Student, r.Course, r.Semester), r => r.Csv)
             .Select(row => (
                 Row: row,
@@ -98,6 +105,23 @@ internal sealed class AcademicRecordStep : IImportStep
         }
 
         await session.Db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static async Task<Dictionary<(int Student, int Course), byte>> PlanHoursAsync(
+        AppDbContext db, List<int> studentIds, CancellationToken cancellationToken)
+    {
+        var plans = await CurrentPlans.OfAsync(db, studentIds, cancellationToken);
+        var planIds = plans.SelectMany(p => p).Distinct().ToList();
+        var courses = (await db.StudyPlanCourses.AsNoTracking().Where(c => planIds.Contains(c.StudyPlanId))
+            .Select(c => new { c.StudyPlanId, c.CourseId, c.CreditHours }).ToListAsync(cancellationToken))
+            .ToLookup(c => c.StudyPlanId);
+        var hours = new Dictionary<(int, int), byte>();
+        foreach (var (studentId, course) in plans.SelectMany(p => p.SelectMany(id => courses[id]), (p, c) => (p.Key, c)))
+        {
+            hours[(studentId, course.CourseId)] = course.CreditHours;
+        }
+
+        return hours;
     }
 
     private static void ApplyRow(
@@ -148,8 +172,10 @@ internal sealed class AcademicRecordStep : IImportStep
             return;
         }
 
+        // A course outside the student's plans, such as one taken before changing the program, has its catalog hours.
+        var hours = lookups.PlanHours.GetValueOrDefault((student.StudentId, course.CourseId), course.CreditHours);
         var enrollment = Enrollment.Register(
-            student.StudentId, offering, course.CreditHours, (byte)(counted.Count + 1), lookups.Admin.UserId,
+            student.StudentId, offering, hours, (byte)(counted.Count + 1), lookups.Admin.UserId,
             EnrollmentMode.Assisted);
         SetResult(session, lookups, row, course, semester, enrollment);
         session.Db.Add(enrollment);

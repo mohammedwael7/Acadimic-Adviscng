@@ -1320,6 +1320,10 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CourseId"));
 
+                    b.Property<string>("CodeVariant")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<int?>("CoordinatorAdvisorId")
                         .HasColumnType("int");
 
@@ -1385,11 +1389,11 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CoordinatorAdvisorId");
 
-                    b.HasIndex("CourseCode")
-                        .IsUnique()
-                        .HasDatabaseName("UQ_Courses_CourseCode");
-
                     b.HasIndex("DepartmentId");
+
+                    b.HasIndex("CourseCode", "CodeVariant")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_Courses_CourseCode_CodeVariant");
 
                     b.ToTable("Courses", t =>
                         {
@@ -1660,6 +1664,9 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
+                    b.Property<byte>("CreditHours")
+                        .HasColumnType("tinyint");
+
                     b.Property<int?>("ElectiveGroupId")
                         .HasColumnType("int");
 
@@ -1672,6 +1679,10 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
 
                     b.Property<byte?>("RecommendedTerm")
                         .HasColumnType("tinyint");
+
+                    b.Property<string>("UnknownPrerequisites")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("StudyPlanId", "CourseId");
 
@@ -1686,6 +1697,30 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_StudyPlanCourses_RecommendedLevel", "[RecommendedLevel] BETWEEN 1 AND 4");
 
                             t.HasCheckConstraint("CK_StudyPlanCourses_RecommendedTerm", "[RecommendedTerm] IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("AcademicAdvising.Domain.Curriculum.StudyPlanCoursePrerequisite", b =>
+                {
+                    b.Property<int>("StudyPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("GroupNo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("PrerequisiteCourseId")
+                        .HasColumnType("int");
+
+                    b.HasKey("StudyPlanId", "CourseId", "GroupNo", "PrerequisiteCourseId");
+
+                    b.HasIndex("PrerequisiteCourseId");
+
+                    b.ToTable("StudyPlanCoursePrerequisites", t =>
+                        {
+                            t.HasCheckConstraint("CK_StudyPlanCoursePrerequisites_NotSelf", "[CourseId] <> [PrerequisiteCourseId]");
                         });
                 });
 
@@ -3834,6 +3869,21 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
                     b.Navigation("ElectiveGroup");
                 });
 
+            modelBuilder.Entity("AcademicAdvising.Domain.Curriculum.StudyPlanCoursePrerequisite", b =>
+                {
+                    b.HasOne("AcademicAdvising.Domain.Catalog.Course", "PrerequisiteCourse")
+                        .WithMany()
+                        .HasForeignKey("PrerequisiteCourseId")
+                        .IsRequired();
+
+                    b.HasOne("AcademicAdvising.Domain.Curriculum.StudyPlanCourse", null)
+                        .WithMany("Prerequisites")
+                        .HasForeignKey("StudyPlanId", "CourseId")
+                        .IsRequired();
+
+                    b.Navigation("PrerequisiteCourse");
+                });
+
             modelBuilder.Entity("AcademicAdvising.Domain.Identity.RefreshToken", b =>
                 {
                     b.HasOne("AcademicAdvising.Domain.Identity.User", "User")
@@ -4224,6 +4274,11 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
                     b.Navigation("ElectiveGroups");
 
                     b.Navigation("Requirements");
+                });
+
+            modelBuilder.Entity("AcademicAdvising.Domain.Curriculum.StudyPlanCourse", b =>
+                {
+                    b.Navigation("Prerequisites");
                 });
 
             modelBuilder.Entity("AcademicAdvising.Domain.Identity.User", b =>

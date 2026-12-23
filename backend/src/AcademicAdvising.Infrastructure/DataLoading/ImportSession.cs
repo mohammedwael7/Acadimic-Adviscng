@@ -30,6 +30,15 @@ internal sealed class ImportSession(AppDbContext db, ImportOptions options, Date
     /// <summary>The new staff accounts with their temporary passwords.</summary>
     public List<(string Email, string Password)> TemporaryPasswords { get; } = [];
 
+    /// <summary>The college itself gives the addresses, so nobody has to confirm them. An earlier date stays.</summary>
+    public void TrustEmail(User user)
+    {
+        if (user.EmailVerifiedAt is null)
+        {
+            user.VerifyEmail(now);
+        }
+    }
+
     public FileReport Report(string file) =>
         _files.TryGetValue(file, out var report) ? report : _files[file] = new(file);
 

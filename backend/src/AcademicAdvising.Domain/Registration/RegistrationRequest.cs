@@ -72,6 +72,18 @@ public sealed class RegistrationRequest : IAuditable
             AssistReason = Guard.Required(assistReason, 300, nameof(AssistReason)),
         };
 
+    /// <summary>
+    /// Another person continues the draft, and from now on answers for it. The student's own account needs no
+    /// reason, anybody else does.
+    /// </summary>
+    public void HandOver(int actingUserId, string? assistReason)
+    {
+        EnsureDraft("hand over the request");
+        AssistReason = assistReason is null ? null : Guard.Required(assistReason, 300, nameof(AssistReason));
+        Mode = assistReason is null ? RequestMode.Self : RequestMode.Assisted;
+        ActingUserId = actingUserId;
+    }
+
     /// <param name="courseId">The course to add.</param>
     /// <param name="sourceRecItemId">Set when the course comes from the recommended plan button.</param>
     public RegistrationRequestItem AddCourse(int courseId, int? sourceRecItemId = null)
