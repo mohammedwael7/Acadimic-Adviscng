@@ -145,7 +145,7 @@
 //         <p className="tr-formula">
 //           {s ? `${val(s.qualityPoints)} نقطة ÷ ${val(s.gpaHours)} ساعة محتسبة في المعدل = ${val(s.gpa)} / 4.00` : ""}
 //         </p>
-//         <p className="note">سلم الدرجات: A = 4.0 · B+ = 3.5 · B = 3.0 · C = 2.0 · F = 0.0 · W = منسحب</p>
+//         <p className="note">{data?.gradeScale ?? ""}</p>
 //       </section>
 
 //       {/* الفصول: بتظهر بس لو فيها بيانات */}
@@ -324,13 +324,13 @@ export function TranscriptContent({ data }) {
           {s ? (
             <>
               {val(s.qualityPoints)} نقطة ÷ {val(s.gpaHours)} ساعة محتسبة في المعدل ={" "}
-              <bdi className="tr-ltr">{val(s.gpa)} / 4.00</bdi>
+              <bdi className="tr-ltr">{val(s.gpa)} / {s.gpaScale ?? "5.00"}</bdi>
           </>
         ) : (
           ""
         )}
       </p>
-      <p className="note">سلم الدرجات: A = 4.0 · B+ = 3.5 · B = 3.0 · C = 2.0 · F = 0.0 · W = منسحب</p>
+      <p className="note">{data?.gradeScale ?? ""}</p>
     </section>
 
     {/* الفصول: بتظهر بس لو فيها بيانات، والفصل الجديد بيظهر لوحده بعد اعتماده */}

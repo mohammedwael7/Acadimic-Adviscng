@@ -1,2129 +1,6362 @@
 {
-  "meta": {
-    "system": "Academic Advising Management System",
-    "mode": "mock",
-    "version": "1.1.0",
-    "university": "جامعة الزقازيق",
-    "note": "بيانات تجريبية للواجهة فقط، ولا تمثل سجلات طلاب حقيقية. تتضمن قواعد مختارة من لائحة كلية العلوم وبرنامج علوم الحاسب."
+ "meta": {
+  "system": "Academic Advising Management System",
+  "mode": "mock-database",
+  "version": "2.0.0",
+  "generatedBy": "frontend/scripts/build_mock_db.py",
+  "note": "بيانات تجريبية على شكل جداول الداتا بيز. الحسابات (المعدل، المستوى، المخاطر) بيعملها الـ Mock زي الباك. لا تمثل طلابًا حقيقيين.",
+  "currentSemesterId": 9,
+  "today": "2026-12-23"
+ },
+ "regulations": {
+  "source": "لائحة كلية العلوم - جامعة الزقازيق (2015)",
+  "graduationCredits": {
+   "value": 146,
+   "article": 9
   },
-  "endpointCatalog": [
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/student/login",
-      "purpose": "تسجيل دخول الطالب بالرقم القومي وكود الطالب"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/student-code/request",
-      "purpose": "طلب كود الطالب باستخدام الرقم القومي"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/advisor/login",
-      "purpose": "تسجيل دخول المرشد الأكاديمي"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/password-reset/request-code",
-      "purpose": "طلب رمز استعادة كلمة المرور"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/password-reset/verify-code",
-      "purpose": "التحقق من رمز الاستعادة"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/password-reset/reset",
-      "purpose": "تغيير كلمة المرور بعد التحقق"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/auth/logout",
-      "purpose": "تسجيل الخروج التجريبي"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/bootstrap",
-      "purpose": "تحميل بيانات البوابة دفعة واحدة"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/dashboard",
-      "purpose": "الصفحة الرئيسية ومؤشرات الطالب"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/profile",
-      "purpose": "بيانات الطالب"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/semesters",
-      "purpose": "الفصول الدراسية المتاحة للاختيار"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/academic-summary",
-      "purpose": "ملخص الأداء والمعدل"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/study-plan",
-      "purpose": "الخطة الدراسية ومتطلبات التخرج"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/registration",
-      "purpose": "فترة التسجيل والمقررات المتاحة"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/portal/registration/requests",
-      "purpose": "إرسال طلب تسجيل تجريبي"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/enrollments",
-      "purpose": "المقررات المسجلة"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/schedule",
-      "purpose": "الجدول الأسبوعي"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/grades",
-      "purpose": "النتائج والمقررات السابقة"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/recommendations",
-      "purpose": "توصيات المقررات"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/advising/meetings",
-      "purpose": "مواعيد الإرشاد الأكاديمي"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/portal/advising/meetings",
-      "purpose": "طلب موعد إرشاد تجريبي"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/advising/notes",
-      "purpose": "ملاحظات المرشد الظاهرة للطالب"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/warnings",
-      "purpose": "الإنذارات والخطط التحسينية"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/portal/notifications",
-      "purpose": "إشعارات الطالب"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/portal/notifications/{notificationId}/read",
-      "purpose": "تعليم الإشعار كمقروء"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/mock/endpoints",
-      "purpose": "قائمة المسارات المتاحة"
-    }
-  ],
-  "demoCredentials": {
-    "student": {
-      "nationalNumber": "29901011234567",
-      "studentCode": "ZAG-2025-00421"
-    },
-    "advisor": {
-      "email": "advisor.demo@zagazig-university.test",
-      "password": "AdvisorDemo123!"
-    },
-    "studentCodeRequestCode": "48216",
-    "passwordResetCode": "73104"
+  "universityCredits": {
+   "value": 8,
+   "article": 9
   },
-  "auth": {
-    "studentLoginResponse": {
-      "accessToken": "mock-student-token-1f3a9c",
-      "tokenType": "Bearer",
-      "expiresIn": 3600,
-      "user": {
-        "userId": 1001,
-        "role": "Student",
-        "displayName": "مريم أحمد علي",
-        "studentId": 5001,
-        "studentNumber": "ZAG-2025-00421"
-      }
-    },
-    "studentCodeResponse": {
-      "succeeded": true,
-      "message": "تم إرسال كود الطالب إلى رقم الهاتف المسجل.",
-      "maskedPhoneNumber": "010****2841",
-      "demoCode": "48216"
-    },
-    "advisorLoginResponse": {
-      "accessToken": "mock-advisor-token-81d205",
-      "tokenType": "Bearer",
-      "expiresIn": 3600,
-      "user": {
-        "userId": 1002,
-        "role": "Advisor",
-        "displayName": "د. أحمد حسن",
-        "advisorId": 7001
-      }
-    },
-    "passwordResetCodeResponse": {
-      "succeeded": true,
-      "message": "تم إرسال رمز التحقق إلى بريدك الجامعي.",
-      "maskedEmail": "a*****@zagazig-university.test",
-      "demoCode": "73104"
-    }
+  "collegeCredits": {
+   "value": 30,
+   "article": 9,
+   "note": "شعبة الرياضيات: 12 رياضيات + 12 فيزياء + 6 كيمياء"
   },
-  "portal": {
-    "profile": {
-      "studentId": 5001,
-      "userId": 1001,
-      "studentNumber": "ZAG-2025-00421",
-      "nationalNumber": "29901011234567",
-      "fullNameAr": "مريم أحمد علي",
-      "fullNameEn": "Maryam Ahmed Ali",
-      "email": "maryam.demo@student.zagazig-university.test",
-      "phoneNumber": "01000002841",
-      "gender": "أنثى",
-      "nationality": "مصرية",
-      "department": {
-        "code": "SCI-CS",
-        "nameAr": "كلية العلوم - قسم علوم الحاسب",
-        "departmentId": 10
-      },
-      "division": {
-        "code": "CS",
-        "nameAr": "علوم الحاسب",
-        "divisionId": 3
-      },
-      "program": {
-        "code": "SCI-CS-BSC",
-        "nameAr": "بكالوريوس علوم الحاسب - كلية العلوم",
-        "programId": 20
-      },
-      "academicLevel": 3,
-      "status": "Active",
-      "admissionSemester": "2024/2025 - الفصل الأول",
-      "advisor": {
-        "advisorId": 7001,
-        "nameAr": "د. أحمد حسن",
-        "academicTitle": "مدرس"
-      }
+  "majorCredits": {
+   "value": 108,
+   "article": 9
+  },
+  "courseLoad": {
+   "min": 14,
+   "max": 19,
+   "article": 14
+  },
+  "lowGpaLoad": {
+   "gpaBelow": 1.0,
+   "max": 14,
+   "article": 14
+  },
+  "finalSemesterExtra": {
+   "credits": 3,
+   "requiresCollegeApproval": true,
+   "article": 14
+  },
+  "addDrop": {
+   "untilTeachingWeek": 1,
+   "requiresAdvisor": true,
+   "article": 15
+  },
+  "withdrawal": {
+   "untilTeachingWeek": 6,
+   "requiresAdvisorOpinion": true,
+   "recordedAs": "منسحب",
+   "article": 15
+  },
+  "warning": {
+   "gpaBelow": 1.0,
+   "article": 22,
+   "steps": [
+    "إنذار أول",
+    "إنذار ثاني ويصبح مراقبًا أكاديميًا (الحد الأدنى 14 ساعة فقط)",
+    "فصل من الكلية"
+   ]
+  },
+  "progression": {
+   "article": 10,
+   "levels": {
+    "2": {
+     "passedCourses": 8,
+     "orCredits": 24,
+     "from": "مقررات المستوى الأول"
     },
-    "semesters": [
-      {
-        "semesterId": 31,
-        "academicYear": "2026/2027",
-        "term": "الفصل الأول",
-        "label": "2026/2027 - الفصل الأول",
-        "status": "InProgress",
-        "isCurrent": true
-      },
-      {
-        "semesterId": 30,
-        "academicYear": "2025/2026",
-        "term": "الفصل الثاني",
-        "label": "2025/2026 - الفصل الثاني",
-        "status": "Completed",
-        "isCurrent": false
-      },
-      {
-        "semesterId": 29,
-        "academicYear": "2025/2026",
-        "term": "الفصل الأول",
-        "label": "2025/2026 - الفصل الأول",
-        "status": "Completed",
-        "isCurrent": false
-      },
-      {
-        "semesterId": 28,
-        "academicYear": "2024/2025",
-        "term": "الفصل الثاني",
-        "label": "2024/2025 - الفصل الثاني",
-        "status": "Completed",
-        "isCurrent": false
-      },
-      {
-        "semesterId": 27,
-        "academicYear": "2024/2025",
-        "term": "الفصل الأول",
-        "label": "2024/2025 - الفصل الأول",
-        "status": "Completed",
-        "isCurrent": false
-      }
-    ],
-    "dashboard": {
-      "greeting": "مرحبًا يا مريم",
-      "subtitle": "إليك ملخص تقدمك الأكاديمي لهذا الفصل.",
-      "currentSemester": {
-        "semesterId": 31,
-        "academicYear": "2026/2027",
-        "term": "الفصل الأول",
-        "status": "InProgress",
-        "startDate": "2026-09-20",
-        "endDate": "2027-01-15"
-      },
-      "academicStanding": {
-        "code": "GOOD",
-        "nameAr": "منتظم",
-        "tone": "success"
-      },
-      "stats": [
-        {
-          "key": "cumulativeGpa",
-          "label": "المعدل التراكمي",
-          "value": 3.2,
-          "outOf": 4,
-          "format": "gpa"
-        },
-        {
-          "key": "earnedCredits",
-          "label": "الساعات المكتسبة",
-          "value": 72,
-          "format": "credits"
-        },
-        {
-          "key": "planProgress",
-          "label": "إنجاز الخطة الدراسية",
-          "value": 50,
-          "format": "percent"
-        },
-        {
-          "key": "registeredCourses",
-          "label": "مقررات هذا الفصل",
-          "value": 5,
-          "format": "count"
-        }
-      ],
-      "creditProgress": {
-        "earned": 72,
-        "required": 144,
-        "remaining": 72,
-        "percent": 50
-      },
-      "registrationStatus": {
-        "state": "Open",
-        "label": "التسجيل متاح",
-        "registeredCredits": 15,
-        "minimumCredits": 12,
-        "maximumCredits": 18
-      },
-      "upcomingEvents": [
-        {
-          "id": 6101,
-          "type": "Class",
-          "title": "قواعد البيانات",
-          "startsAt": "2026-12-08T09:00:00+02:00",
-          "location": "مبنى الحاسبات - قاعة 204"
-        },
-        {
-          "id": 6102,
-          "type": "Meeting",
-          "title": "لقاء المرشد الأكاديمي",
-          "startsAt": "2026-12-10T12:30:00+02:00",
-          "location": "مكتب الإرشاد الأكاديمي"
-        }
-      ],
-      "alerts": [
-        {
-          "id": 8101,
-          "type": "info",
-          "title": "موعد التسجيل",
-          "message": "فترة التسجيل للفصل الحالي مفتوحة حتى 2026-12-20."
-        }
-      ]
+    "3": {
+     "passedCourses": 10,
+     "orCredits": 30,
+     "from": "مقررات المستوى الثاني",
+     "andAllOf": [
+      1
+     ]
     },
-    "academicSummary": {
-      "studentId": 5001,
-      "semesterId": 31,
-      "semesterGpa": 3.35,
-      "cumulativeGpa": 3.2,
-      "academicLevel": 3,
-      "standing": {
-        "code": "GOOD",
-        "nameAr": "منتظم",
-        "minGpa": 2.0
-      },
-      "termAttemptedCredits": 15,
-      "termEarnedCredits": 12,
-      "cumulativeAttemptedCredits": 78,
-      "cumulativeEarnedCredits": 72,
-      "requiredCredits": 144,
-      "calculatedAt": "2026-12-01T10:00:00+02:00",
-      "semesterHistory": [
-        {
-          "semesterId": 27,
-          "label": "2024/2025 - الفصل الأول",
-          "gpa": 3.1,
-          "credits": 18
-        },
-        {
-          "semesterId": 28,
-          "label": "2024/2025 - الفصل الثاني",
-          "gpa": 3.25,
-          "credits": 18
-        },
-        {
-          "semesterId": 29,
-          "label": "2025/2026 - الفصل الأول",
-          "gpa": 3.05,
-          "credits": 18
-        },
-        {
-          "semesterId": 30,
-          "label": "2025/2026 - الفصل الثاني",
-          "gpa": 3.2,
-          "credits": 12
-        },
-        {
-          "semesterId": 31,
-          "label": "2026/2027 - الفصل الأول",
-          "gpa": 3.35,
-          "credits": 12
-        }
-      ]
-    },
-    "studyPlan": {
-      "studyPlanId": 2001,
-      "planName": "خطة علوم الحاسب 2024",
-      "programId": 20,
-      "versionNo": 1,
-      "totalRequiredCredits": 144,
-      "earnedCredits": 72,
-      "remainingCredits": 72,
-      "progressPercent": 50,
-      "categories": [
-        {
-          "categoryId": 1,
-          "code": "UNI",
-          "nameAr": "متطلبات الجامعة",
-          "requiredCredits": 18,
-          "earnedCredits": 18
-        },
-        {
-          "categoryId": 2,
-          "code": "COLLEGE",
-          "nameAr": "متطلبات الكلية",
-          "requiredCredits": 30,
-          "earnedCredits": 24
-        },
-        {
-          "categoryId": 3,
-          "code": "CORE",
-          "nameAr": "متطلبات التخصص",
-          "requiredCredits": 84,
-          "earnedCredits": 30
-        },
-        {
-          "categoryId": 4,
-          "code": "ELECTIVE",
-          "nameAr": "مقررات اختيارية",
-          "requiredCredits": 12,
-          "earnedCredits": 0
-        }
-      ],
-      "courses": [
-        {
-          "courseId": 301,
-          "courseCode": "CS201",
-          "titleAr": "هياكل البيانات",
-          "creditHours": 3,
-          "category": "متطلبات التخصص",
-          "isRequired": true,
-          "status": "Passed",
-          "gradeLetter": "B+",
-          "recommendedLevel": 2
-        },
-        {
-          "courseId": 302,
-          "courseCode": "CS302",
-          "titleAr": "قواعد البيانات",
-          "creditHours": 3,
-          "category": "متطلبات التخصص",
-          "isRequired": true,
-          "status": "InProgress",
-          "gradeLetter": null,
-          "recommendedLevel": 3
-        },
-        {
-          "courseId": 303,
-          "courseCode": "CS303",
-          "titleAr": "هندسة البرمجيات",
-          "creditHours": 3,
-          "category": "متطلبات التخصص",
-          "isRequired": true,
-          "status": "Planned",
-          "gradeLetter": null,
-          "recommendedLevel": 3
-        },
-        {
-          "courseId": 304,
-          "courseCode": "MATH204",
-          "titleAr": "الاحتمالات والإحصاء",
-          "creditHours": 3,
-          "category": "متطلبات الكلية",
-          "isRequired": true,
-          "status": "Passed",
-          "gradeLetter": "A-",
-          "recommendedLevel": 2
-        },
-        {
-          "courseId": 305,
-          "courseCode": "CS410",
-          "titleAr": "الذكاء الاصطناعي",
-          "creditHours": 3,
-          "category": "اختياري تخصص",
-          "isRequired": false,
-          "status": "Available",
-          "gradeLetter": null,
-          "recommendedLevel": 4
-        }
-      ]
-    },
-    "registration": {
-      "semesterId": 31,
-      "semesterLabel": "2026/2027 - الفصل الأول",
-      "period": {
-        "periodId": 901,
-        "periodType": "Regular",
-        "state": "Open",
-        "opensAt": "2026-11-25T09:00:00+02:00",
-        "closesAt": "2026-12-20T23:59:00+02:00",
-        "minCredits": 12,
-        "maxCredits": 18,
-        "maxCourses": 6
-      },
-      "studentLimits": {
-        "registeredCredits": 15,
-        "remainingCapacity": 3,
-        "academicStanding": "GOOD"
-      },
-      "currentRequest": {
-        "requestId": 8300,
-        "status": "Draft",
-        "courseIds": [
-          302,
-          303,
-          306,
-          307,
-          308
-        ]
-      },
-      "availableOfferings": [
-        {
-          "offeringId": 401,
-          "courseId": 306,
-          "courseCode": "CS304",
-          "titleAr": "شبكات الحاسب",
-          "creditHours": 3,
-          "capacity": 30,
-          "availableSeats": 12,
-          "prerequisites": [
-            301
-          ]
-        },
-        {
-          "offeringId": 402,
-          "courseId": 307,
-          "courseCode": "CS305",
-          "titleAr": "تحليل وتصميم الخوارزميات",
-          "creditHours": 3,
-          "capacity": 25,
-          "availableSeats": 7,
-          "prerequisites": [
-            301
-          ]
-        },
-        {
-          "offeringId": 403,
-          "courseId": 308,
-          "courseCode": "IS210",
-          "titleAr": "مهارات التواصل المهني",
-          "creditHours": 2,
-          "capacity": 40,
-          "availableSeats": 18,
-          "prerequisites": []
-        },
-        {
-          "offeringId": 404,
-          "courseId": 305,
-          "courseCode": "CS410",
-          "titleAr": "الذكاء الاصطناعي",
-          "creditHours": 3,
-          "capacity": 20,
-          "availableSeats": 5,
-          "prerequisites": [
-            302
-          ]
-        }
-      ],
-      "registrationHistory": [
-        {
-          "requestId": 8292,
-          "semesterLabel": "2025/2026 - الفصل الثاني",
-          "status": "Approved",
-          "submittedAt": "2025-12-15T12:00:00+02:00",
-          "coursesCount": 4
-        }
-      ]
-    },
-    "enrollments": {
-      "semesterId": 31,
-      "items": [
-        {
-          "enrollmentId": 7101,
-          "courseId": 302,
-          "courseCode": "CS302",
-          "titleAr": "قواعد البيانات",
-          "creditHours": 3,
-          "status": "Registered",
-          "section": "1",
-          "instructorName": "د. سارة محمود"
-        },
-        {
-          "enrollmentId": 7102,
-          "courseId": 303,
-          "courseCode": "CS303",
-          "titleAr": "هندسة البرمجيات",
-          "creditHours": 3,
-          "status": "Registered",
-          "section": "2",
-          "instructorName": "د. أحمد حسن"
-        },
-        {
-          "enrollmentId": 7103,
-          "courseId": 306,
-          "courseCode": "CS304",
-          "titleAr": "شبكات الحاسب",
-          "creditHours": 3,
-          "status": "Registered",
-          "section": "1",
-          "instructorName": "م. خالد إبراهيم"
-        },
-        {
-          "enrollmentId": 7104,
-          "courseId": 307,
-          "courseCode": "CS305",
-          "titleAr": "تحليل وتصميم الخوارزميات",
-          "creditHours": 3,
-          "status": "Registered",
-          "section": "1",
-          "instructorName": "د. منى السيد"
-        },
-        {
-          "enrollmentId": 7105,
-          "courseId": 308,
-          "courseCode": "IS210",
-          "titleAr": "مهارات التواصل المهني",
-          "creditHours": 3,
-          "status": "Registered",
-          "section": "3",
-          "instructorName": "د. هالة علي"
-        }
-      ],
-      "totalCourses": 5,
-      "totalCredits": 15
-    },
-    "schedule": {
-      "semesterId": 31,
-      "weekStartsOn": "Saturday",
-      "days": [
-        {
-          "key": "Saturday",
-          "labelAr": "السبت"
-        },
-        {
-          "key": "Sunday",
-          "labelAr": "الأحد"
-        },
-        {
-          "key": "Monday",
-          "labelAr": "الإثنين"
-        },
-        {
-          "key": "Tuesday",
-          "labelAr": "الثلاثاء"
-        },
-        {
-          "key": "Wednesday",
-          "labelAr": "الأربعاء"
-        },
-        {
-          "key": "Thursday",
-          "labelAr": "الخميس"
-        }
-      ],
-      "items": [
-        {
-          "scheduleId": 6101,
-          "courseId": 302,
-          "courseCode": "CS302",
-          "titleAr": "قواعد البيانات",
-          "day": "Saturday",
-          "startsAt": "09:00",
-          "endsAt": "11:00",
-          "room": "قاعة 204",
-          "building": "مبنى الحاسبات",
-          "kind": "Lecture"
-        },
-        {
-          "scheduleId": 6102,
-          "courseId": 306,
-          "courseCode": "CS304",
-          "titleAr": "شبكات الحاسب",
-          "day": "Sunday",
-          "startsAt": "11:00",
-          "endsAt": "13:00",
-          "room": "معمل 3",
-          "building": "مبنى الحاسبات",
-          "kind": "Lab"
-        },
-        {
-          "scheduleId": 6103,
-          "courseId": 303,
-          "courseCode": "CS303",
-          "titleAr": "هندسة البرمجيات",
-          "day": "Monday",
-          "startsAt": "09:00",
-          "endsAt": "11:00",
-          "room": "قاعة 105",
-          "building": "مبنى الحاسبات",
-          "kind": "Lecture"
-        },
-        {
-          "scheduleId": 6104,
-          "courseId": 307,
-          "courseCode": "CS305",
-          "titleAr": "تحليل وتصميم الخوارزميات",
-          "day": "Tuesday",
-          "startsAt": "12:00",
-          "endsAt": "14:00",
-          "room": "قاعة 208",
-          "building": "مبنى الحاسبات",
-          "kind": "Lecture"
-        },
-        {
-          "scheduleId": 6105,
-          "courseId": 308,
-          "courseCode": "IS210",
-          "titleAr": "مهارات التواصل المهني",
-          "day": "Wednesday",
-          "startsAt": "10:00",
-          "endsAt": "12:00",
-          "room": "قاعة 12",
-          "building": "كلية الآداب",
-          "kind": "Lecture"
-        }
-      ]
-    },
-    "grades": {
-      "semesterId": 31,
-      "publicationStatus": "NotPublished",
-      "items": [
-        {
-          "courseId": 301,
-          "courseCode": "CS201",
-          "titleAr": "هياكل البيانات",
-          "creditHours": 3,
-          "gradeLetter": "B+",
-          "totalScorePct": 84,
-          "gradePoints": 3.3,
-          "status": "Passed",
-          "semesterLabel": "2025/2026 - الفصل الثاني"
-        },
-        {
-          "courseId": 304,
-          "courseCode": "MATH204",
-          "titleAr": "الاحتمالات والإحصاء",
-          "creditHours": 3,
-          "gradeLetter": "A-",
-          "totalScorePct": 91,
-          "gradePoints": 3.7,
-          "status": "Passed",
-          "semesterLabel": "2025/2026 - الفصل الثاني"
-        },
-        {
-          "courseId": 302,
-          "courseCode": "CS302",
-          "titleAr": "قواعد البيانات",
-          "creditHours": 3,
-          "gradeLetter": null,
-          "totalScorePct": null,
-          "gradePoints": null,
-          "status": "InProgress",
-          "semesterLabel": "2026/2027 - الفصل الأول"
-        }
-      ]
-    },
-    "recommendations": {
-      "setId": 8701,
-      "status": "Published",
-      "semesterId": 31,
-      "advisorName": "د. أحمد حسن",
-      "rationale": "هذه المقررات مناسبة لمستواك الحالي ومتطلبات خطتك الدراسية.",
-      "items": [
-        {
-          "itemId": 87011,
-          "courseId": 305,
-          "courseCode": "CS410",
-          "titleAr": "الذكاء الاصطناعي",
-          "creditHours": 3,
-          "priority": 1,
-          "reasonCode": "PLAN_PROGRESS",
-          "reasonText": "مقرر مطلوب ضمن مسار التخصص.",
-          "kind": "Elective"
-        },
-        {
-          "itemId": 87012,
-          "courseId": 309,
-          "courseCode": "CS306",
-          "titleAr": "نظم التشغيل",
-          "creditHours": 3,
-          "priority": 2,
-          "reasonCode": "PREREQUISITE_CHAIN",
-          "reasonText": "يساعد على استكمال مقررات المستوى التالي.",
-          "kind": "Required"
-        }
-      ]
-    },
-    "advising": {
-      "meetings": [
-        {
-          "meetingId": 9501,
-          "advisorId": 7001,
-          "advisorName": "د. أحمد حسن",
-          "semesterId": 31,
-          "meetingType": "Academic",
-          "status": "Scheduled",
-          "purpose": "مراجعة خطة الفصل الدراسي",
-          "scheduledAt": "2026-12-10T12:30:00+02:00",
-          "location": "مكتب الإرشاد الأكاديمي"
-        },
-        {
-          "meetingId": 9500,
-          "advisorId": 7001,
-          "advisorName": "د. أحمد حسن",
-          "semesterId": 30,
-          "meetingType": "FollowUp",
-          "status": "Completed",
-          "purpose": "متابعة التقدم الدراسي",
-          "scheduledAt": "2026-05-20T11:00:00+03:00",
-          "completedAt": "2026-05-20T11:25:00+03:00",
-          "location": "مكتب الإرشاد الأكاديمي"
-        }
-      ],
-      "notes": [
-        {
-          "noteId": 9601,
-          "meetingId": 9500,
-          "advisorName": "د. أحمد حسن",
-          "noteText": "حافظي على متابعة متطلبات المقررات السابقة قبل التسجيل.",
-          "isVisibleToStudent": true,
-          "createdAt": "2026-05-20T11:30:00+03:00"
-        }
-      ]
-    },
-    "warnings": {
-      "items": [],
-      "activeCount": 0,
-      "improvementPlans": []
-    },
-    "notifications": {
-      "unreadCount": 2,
-      "items": [
-        {
-          "notificationId": 9801,
-          "type": "Registration",
-          "category": "Academic",
-          "title": "فترة التسجيل مفتوحة",
-          "body": "يمكنك مراجعة مقررات الفصل الحالي وإرسال طلب التسجيل قبل 20 ديسمبر.",
-          "relatedEntity": "RegistrationPeriod",
-          "relatedEntityId": 901,
-          "isRead": false,
-          "createdAt": "2026-11-25T09:00:00+02:00"
-        },
-        {
-          "notificationId": 9802,
-          "type": "Advising",
-          "category": "Meeting",
-          "title": "موعد مع المرشد الأكاديمي",
-          "body": "لديك موعد يوم 10 ديسمبر الساعة 12:30 ظهرًا.",
-          "relatedEntity": "AdvisingMeeting",
-          "relatedEntityId": 9501,
-          "isRead": false,
-          "createdAt": "2026-12-02T13:00:00+02:00"
-        },
-        {
-          "notificationId": 9803,
-          "type": "Grades",
-          "category": "Academic",
-          "title": "تم نشر نتائج الفصل السابق",
-          "body": "نتائج الفصل الثاني 2025/2026 متاحة الآن.",
-          "relatedEntity": "GradePublication",
-          "relatedEntityId": 501,
-          "isRead": true,
-          "createdAt": "2026-07-01T10:00:00+03:00",
-          "readAt": "2026-07-01T12:10:00+03:00"
-        }
-      ]
-    },
-    "studentScenarios": [
-      {
-        "scenarioId": "regular-student",
-        "labelAr": "طالب منتظم",
-        "descriptionAr": "معدل جيد، مسجل في مقررات الفصل، ولديه مقررات مقترحة متاحة.",
-        "profile": {
-          "status": "Active",
-          "studentNumber": "ZAG-DEMO-002",
-          "studentId": 5002,
-          "fullNameAr": "عمر محمد حسن",
-          "academicLevel": 2
-        },
-        "academicSummary": {
-          "cumulativeGpa": 2.75,
-          "earnedCredits": 39,
-          "warningCount": 0,
-          "academicStanding": "GOOD",
-          "attemptedCredits": 45,
-          "semesterGpa": 2.9
-        },
-        "registration": {
-          "availableCourses": [
-            {
-              "availability": "Available",
-              "creditHours": 3,
-              "titleAr": "نظم قواعد البيانات",
-              "courseCode": "CS262"
-            },
-            {
-              "availability": "Available",
-              "creditHours": 3,
-              "titleAr": "شبكات حاسب (1)",
-              "courseCode": "CS264"
-            }
-          ],
-          "minimumCredits": 14,
-          "registeredCredits": 15,
-          "maximumCredits": 19,
-          "periodState": "Open"
-        },
-        "enrollments": [
-          {
-            "status": "Registered",
-            "creditHours": 3,
-            "titleAr": "النظرية الإحصائية",
-            "courseCode": "CS243"
-          },
-          {
-            "status": "Registered",
-            "creditHours": 3,
-            "titleAr": "أساسيات برمجة هيكلية",
-            "courseCode": "CS261"
-          }
-        ],
-        "warnings": [],
-        "uiState": "Populated",
-        "planCourses": [
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "تفاضل وتكامل (2)",
-            "required": true,
-            "courseCode": "CS211"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "معادلات تفاضلية عادية",
-            "required": true,
-            "courseCode": "CS213"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "النظرية الإحصائية",
-            "required": true,
-            "courseCode": "CS243"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "أساسيات برمجة هيكلية",
-            "required": true,
-            "courseCode": "CS261"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "نظم قواعد البيانات",
-            "required": true,
-            "courseCode": "CS263"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "بناء الحاسب",
-            "required": true,
-            "courseCode": "CS265"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "تحليل عددي (1)",
-            "required": true,
-            "courseCode": "CS216"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "نظرية الاحتمالات (1)",
-            "required": true,
-            "courseCode": "CS242"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "برمجة هيكلية",
-            "required": true,
-            "courseCode": "CS262"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "شبكات حاسب (1)",
-            "required": true,
-            "courseCode": "CS264"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "مقدمة نظم معلومات",
-            "required": true,
-            "courseCode": "CS266"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "نظم قواعد بيانات متقدمة",
-            "required": false,
-            "courseCode": "CS268"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "جبر خطي (1)",
-            "required": false,
-            "courseCode": "CS212"
-          }
-        ]
-      },
-      {
-        "scenarioId": "academic-warning",
-        "labelAr": "إنذار أكاديمي",
-        "descriptionAr": "معدل تراكمي أقل من 1.3 مع تقييد التسجيل بحد أقصى 14 ساعة.",
-        "profile": {
-          "status": "Active",
-          "studentNumber": "ZAG-DEMO-003",
-          "studentId": 5003,
-          "fullNameAr": "سلمى علي إبراهيم",
-          "academicLevel": 3
-        },
-        "academicSummary": {
-          "cumulativeGpa": 1.18,
-          "earnedCredits": 54,
-          "warningCount": 2,
-          "academicStanding": "WARNING",
-          "attemptedCredits": 66,
-          "semesterGpa": 1.05
-        },
-        "registration": {
-          "isCreditLimitRestricted": true,
-          "minimumCredits": 14,
-          "periodState": "Open",
-          "availableCourses": [
-            {
-              "availability": "Available",
-              "creditHours": 3,
-              "titleAr": "نظم تشغيل متقدم",
-              "courseCode": "CS362"
-            },
-            {
-              "availability": "Blocked",
-              "creditHours": 3,
-              "titleAr": "مشروع برمجة ويب",
-              "courseCode": "CS363",
-              "unavailableReason": "PrerequisiteNotPassed"
-            }
-          ],
-          "registeredCredits": 12,
-          "maximumCredits": 14
-        },
-        "warnings": [
-          {
-            "status": "Active",
-            "warningId": 8301,
-            "threshold": 1.3,
-            "level": 1,
-            "reason": "CUMULATIVE_GPA_BELOW_MINIMUM"
-          },
-          {
-            "status": "Active",
-            "warningId": 8302,
-            "level": 2,
-            "reason": "REPEATED_LOW_GPA"
-          }
-        ],
-        "uiState": "Warning",
-        "planCourses": [
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "جبر مجرد (1)",
-            "required": true,
-            "courseCode": "CS311"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "تصميم وتحليل خوارزميات",
-            "required": true,
-            "courseCode": "CS361"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "برمجة ويب",
-            "required": true,
-            "courseCode": "CS363"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "نظم تشغيل",
-            "required": true,
-            "courseCode": "CS365"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "شبكات حاسب (2)",
-            "required": true,
-            "courseCode": "CS367"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "نظرية المعادلات التفاضلية العادية",
-            "required": false,
-            "courseCode": "CS315"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "تحليل عددي (2)",
-            "required": false,
-            "courseCode": "CS319"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "نظم تشغيل متقدم",
-            "required": true,
-            "courseCode": "CS362"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "رسومات حاسب",
-            "required": true,
-            "courseCode": "CS364"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "مشروع برمجة ويب",
-            "required": true,
-            "courseCode": "CS366"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "نظرية الرسومات",
-            "required": true,
-            "courseCode": "CS368"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "البرمجة المنطقية",
-            "required": true,
-            "courseCode": "CS372"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "جبر مجرد (2)",
-            "required": false,
-            "courseCode": "CS312"
-          }
-        ]
-      },
-      {
-        "scenarioId": "graduation-candidate",
-        "labelAr": "مرشح للتخرج",
-        "descriptionAr": "طالب في المستوى الرابع يحتاج استكمال ساعات قليلة، مع إمكانية زيادة الحد الأقصى في الفصل الأخير بموافقة الكلية.",
-        "profile": {
-          "status": "Active",
-          "studentNumber": "ZAG-DEMO-004",
-          "studentId": 5004,
-          "fullNameAr": "يوسف أحمد محمود",
-          "academicLevel": 4
-        },
-        "academicSummary": {
-          "semesterGpa": 2.7,
-          "earnedCredits": 140,
-          "cumulativeGpa": 2.45,
-          "attemptedCredits": 149,
-          "remainingCredits": 6,
-          "warningCount": 0,
-          "graduationRequiredCredits": 146,
-          "graduationMinimumGpa": 1.3,
-          "academicStanding": "GOOD"
-        },
-        "registration": {
-          "availableCourses": [
-            {
-              "availability": "Available",
-              "creditHours": 1,
-              "titleAr": "بحث ومقال",
-              "courseCode": "CS402"
-            },
-            {
-              "availability": "Available",
-              "creditHours": 3,
-              "titleAr": "ذكاء اصطناعي متقدم",
-              "courseCode": "CS474"
-            }
-          ],
-          "requiresCollegeApproval": true,
-          "periodState": "Open",
-          "maximumCreditsWithApproval": 22,
-          "finalSemesterExtraMaximumCredits": 3,
-          "registeredCredits": 16,
-          "standardMaximumCredits": 19
-        },
-        "warnings": [],
-        "uiState": "GraduationProgress",
-        "planCourses": [
-          {
-            "status": "Planned",
-            "creditHours": 1,
-            "term": 1,
-            "titleAr": "بحث ومقال",
-            "required": true,
-            "courseCode": "CS401"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "اللغات الصورية",
-            "required": true,
-            "courseCode": "CS461"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "ذكاء اصطناعي",
-            "required": true,
-            "courseCode": "CS463"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "المعالجات المتوازية",
-            "required": true,
-            "courseCode": "CS467"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "معالجة الإشارات",
-            "required": true,
-            "courseCode": "CS469"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "رسومات حاسب متقدم",
-            "required": true,
-            "courseCode": "CS471"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 1,
-            "term": 2,
-            "titleAr": "بحث ومقال",
-            "required": true,
-            "courseCode": "CS402"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "الشبكات العصبية",
-            "required": true,
-            "courseCode": "CS462"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 2,
-            "term": 2,
-            "titleAr": "المترجمات",
-            "required": true,
-            "courseCode": "CS464"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "الشبكات اللاسلكية",
-            "required": true,
-            "courseCode": "CS466"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "إدارة الشبكات",
-            "required": true,
-            "courseCode": "CS468"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "قواعد بيانات متقدمة",
-            "required": true,
-            "courseCode": "CS472"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "ذكاء اصطناعي متقدم",
-            "required": false,
-            "courseCode": "CS474"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "تحليل وتنظيم النظم",
-            "required": false,
-            "courseCode": "CS476"
-          }
-        ]
-      },
-      {
-        "scenarioId": "course-withdrawal",
-        "labelAr": "انسحاب بعذر",
-        "descriptionAr": "انسحاب من مقرر بعذر مقبول بعد تجاوز حد الغياب، ويظهر المقرر بحالة منسحب.",
-        "profile": {
-          "status": "Active",
-          "studentNumber": "ZAG-DEMO-005",
-          "studentId": 5005,
-          "fullNameAr": "ندى خالد عبد الله",
-          "academicLevel": 2
-        },
-        "academicSummary": {
-          "earnedCredits": 30,
-          "academicStanding": "GOOD",
-          "cumulativeGpa": 2.1,
-          "warningCount": 0
-        },
-        "enrollments": [
-          {
-            "withdrawalReason": "ApprovedExcuse",
-            "titleAr": "شبكات حاسب (1)",
-            "status": "Withdrawn",
-            "displayedGrade": "W",
-            "courseCode": "CS264",
-            "creditHours": 3,
-            "attendancePercent": 28
-          },
-          {
-            "status": "Registered",
-            "creditHours": 3,
-            "titleAr": "نظم قواعد البيانات",
-            "courseCode": "CS262"
-          }
-        ],
-        "withdrawalPolicy": {
-          "advisorApprovalRequired": true,
-          "absenceLimitPercent": 25,
-          "withdrawalUntilWeek": 6,
-          "currentWeek": 5
-        },
-        "warnings": [],
-        "uiState": "WithdrawnCourse",
-        "planCourses": [
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "تفاضل وتكامل (2)",
-            "required": true,
-            "courseCode": "CS211"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "معادلات تفاضلية عادية",
-            "required": true,
-            "courseCode": "CS213"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "النظرية الإحصائية",
-            "required": true,
-            "courseCode": "CS243"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "أساسيات برمجة هيكلية",
-            "required": true,
-            "courseCode": "CS261"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "نظم قواعد البيانات",
-            "required": true,
-            "courseCode": "CS263"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "بناء الحاسب",
-            "required": true,
-            "courseCode": "CS265"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "تحليل عددي (1)",
-            "required": true,
-            "courseCode": "CS216"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "نظرية الاحتمالات (1)",
-            "required": true,
-            "courseCode": "CS242"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "برمجة هيكلية",
-            "required": true,
-            "courseCode": "CS262"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "شبكات حاسب (1)",
-            "required": true,
-            "courseCode": "CS264"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "مقدمة نظم معلومات",
-            "required": true,
-            "courseCode": "CS266"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "نظم قواعد بيانات متقدمة",
-            "required": false,
-            "courseCode": "CS268"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "جبر خطي (1)",
-            "required": false,
-            "courseCode": "CS212"
-          }
-        ]
-      },
-      {
-        "scenarioId": "registration-not-verified",
-        "labelAr": "بانتظار التحقق من التسجيل",
-        "descriptionAr": "بيانات التسجيل لم يتم التحقق منها، وقائمة المقررات المقترحة ما زالت فارغة كما في الواجهة.",
-        "profile": {
-          "status": "Active",
-          "studentNumber": "ZAG-DEMO-006",
-          "studentId": 5006,
-          "fullNameAr": "محمود سامح فؤاد",
-          "academicLevel": 1
-        },
-        "registration": {
-          "plannedSemesters": [
-            {
-              "term": "الفصل الأول",
-              "courses": [],
-              "plannedCredits": 18,
-              "academicLevel": 1
-            },
-            {
-              "term": "الفصل الثاني",
-              "courses": [],
-              "plannedCredits": 18,
-              "academicLevel": 1
-            }
-          ],
-          "suggestedCourses": [],
-          "isVerified": false,
-          "currentCourses": [],
-          "periodState": "Open"
-        },
-        "academicSummary": {
-          "earnedCredits": 0,
-          "academicStanding": "NEW",
-          "cumulativeGpa": null,
-          "warningCount": 0
-        },
-        "uiState": "EmptyRegistration",
-        "planCourses": [
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "تفاضل وتكامل (1)",
-            "required": true,
-            "courseCode": "CS101"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "استاتيكا (1)",
-            "required": true,
-            "courseCode": "CS103"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "خواص مادة",
-            "required": true,
-            "courseCode": "CSF101"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "ضوء هندسي",
-            "required": true,
-            "courseCode": "CSF103"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 1,
-            "titleAr": "كيمياء عامة (1)",
-            "required": true,
-            "courseCode": "CSK101"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "جبر وهندسة تحليلية",
-            "required": true,
-            "courseCode": "CS102"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "ديناميكا (1)",
-            "required": true,
-            "courseCode": "CS104"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "صوت وحرارة",
-            "required": true,
-            "courseCode": "CSF104"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "كهرباء ومغناطيسية",
-            "required": true,
-            "courseCode": "CSF106"
-          },
-          {
-            "status": "Planned",
-            "creditHours": 3,
-            "term": 2,
-            "titleAr": "كيمياء عامة (2)",
-            "required": true,
-            "courseCode": "CSK102"
-          }
-        ]
-      }
-    ],
-    "academicRegulations": {
-      "source": "الجزء اللى يخصنا فاللايحة(1).pdf",
-      "program": "قسم علوم الحاسب",
-      "graduationMinimumCredits": 146,
-      "graduationMinimumGpa": 1.3,
-      "semester": {
-        "teachingWeeks": 13,
-        "examWeeks": 2,
-        "durationWeeks": 15
-      },
-      "summerTerm": {
-        "maximumCredits": 6,
-        "durationWeeks": 8
-      },
-      "normalCourseLoad": {
-        "maximumCredits": 19,
-        "minimumCredits": 14
-      },
-      "lowGpaCourseLoad": {
-        "maximumCredits": 14,
-        "gpaBelow": 1.3
-      },
-      "finalSemester": {
-        "requiresCollegeApproval": true,
-        "additionalMaximumCredits": 3
-      },
-      "addDrop": {
-        "untilTeachingWeek": 1
-      },
-      "courseWithdrawal": {
-        "requiresAdvisorReview": true,
-        "absenceOverLimitWithAcceptedExcuse": "Withdrawn",
-        "absenceOverLimitWithoutAcceptedExcuse": "Deprived",
-        "absenceLimitPercent": 25,
-        "untilTeachingWeek": 6
-      },
-      "progression": {
-        "levels": 4,
-        "programDurationYears": 4
-      },
-      "universityRequirements": {
-        "compulsory": [
-          {
-            "creditHours": 2,
-            "titleAr": "لغة إنجليزية",
-            "code": "ع1"
-          },
-          {
-            "creditHours": 2,
-            "titleAr": "حقوق الإنسان",
-            "code": "ع2"
-          }
-        ],
-        "electives": [
-          {
-            "titleAr": "ثقافة بيئية",
-            "code": "ع3"
-          },
-          {
-            "titleAr": "تاريخ وفلسفة العلوم",
-            "code": "ع4"
-          },
-          {
-            "titleAr": "مبادئ القانون وقانون المهنة",
-            "code": "ع5"
-          },
-          {
-            "titleAr": "التفكير العلمي",
-            "code": "ع6"
-          },
-          {
-            "titleAr": "إدارة المشروعات",
-            "code": "ع7"
-          },
-          {
-            "titleAr": "أخلاقيات وآداب المهنة",
-            "code": "ع8"
-          }
-        ],
-        "electiveRequirementCredits": 4,
-        "requiredCredits": 8
-      },
-      "courseCatalog": [
-        {
-          "code": "CS101",
-          "creditHours": 3,
-          "level": 1,
-          "term": 1,
-          "required": true,
-          "titleAr": "تفاضل وتكامل (1)"
-        },
-        {
-          "code": "CS103",
-          "creditHours": 3,
-          "level": 1,
-          "term": 1,
-          "required": true,
-          "titleAr": "استاتيكا (1)"
-        },
-        {
-          "code": "CSF101",
-          "creditHours": 3,
-          "level": 1,
-          "term": 1,
-          "required": true,
-          "titleAr": "خواص مادة"
-        },
-        {
-          "code": "CSF103",
-          "creditHours": 3,
-          "level": 1,
-          "term": 1,
-          "required": true,
-          "titleAr": "ضوء هندسي"
-        },
-        {
-          "code": "CSK101",
-          "creditHours": 3,
-          "level": 1,
-          "term": 1,
-          "required": true,
-          "titleAr": "كيمياء عامة (1)"
-        },
-        {
-          "code": "CS102",
-          "creditHours": 3,
-          "level": 1,
-          "term": 2,
-          "required": true,
-          "titleAr": "جبر وهندسة تحليلية"
-        },
-        {
-          "code": "CS104",
-          "creditHours": 3,
-          "level": 1,
-          "term": 2,
-          "required": true,
-          "titleAr": "ديناميكا (1)"
-        },
-        {
-          "code": "CSF104",
-          "creditHours": 3,
-          "level": 1,
-          "term": 2,
-          "required": true,
-          "titleAr": "صوت وحرارة"
-        },
-        {
-          "code": "CSF106",
-          "creditHours": 3,
-          "level": 1,
-          "term": 2,
-          "required": true,
-          "titleAr": "كهرباء ومغناطيسية"
-        },
-        {
-          "code": "CSK102",
-          "creditHours": 3,
-          "level": 1,
-          "term": 2,
-          "required": true,
-          "titleAr": "كيمياء عامة (2)"
-        },
-        {
-          "titleAr": "تفاضل وتكامل (2)",
-          "creditHours": 3,
-          "level": 2,
-          "term": 1,
-          "code": "CS211",
-          "required": true
-        },
-        {
-          "titleAr": "معادلات تفاضلية عادية",
-          "creditHours": 3,
-          "level": 2,
-          "term": 1,
-          "code": "CS213",
-          "required": true
-        },
-        {
-          "titleAr": "النظرية الإحصائية",
-          "creditHours": 3,
-          "level": 2,
-          "term": 1,
-          "code": "CS243",
-          "required": true
-        },
-        {
-          "titleAr": "أساسيات برمجة هيكلية",
-          "creditHours": 3,
-          "level": 2,
-          "term": 1,
-          "code": "CS261",
-          "required": true
-        },
-        {
-          "titleAr": "نظم قواعد البيانات",
-          "creditHours": 3,
-          "level": 2,
-          "term": 1,
-          "code": "CS263",
-          "required": true
-        },
-        {
-          "titleAr": "بناء الحاسب",
-          "creditHours": 3,
-          "level": 2,
-          "term": 1,
-          "code": "CS265",
-          "required": true
-        },
-        {
-          "titleAr": "تحليل عددي (1)",
-          "creditHours": 3,
-          "level": 2,
-          "term": 2,
-          "code": "CS216",
-          "required": true
-        },
-        {
-          "titleAr": "نظرية الاحتمالات (1)",
-          "creditHours": 3,
-          "level": 2,
-          "term": 2,
-          "code": "CS242",
-          "required": true
-        },
-        {
-          "titleAr": "برمجة هيكلية",
-          "creditHours": 3,
-          "level": 2,
-          "term": 2,
-          "code": "CS262",
-          "required": true
-        },
-        {
-          "titleAr": "شبكات حاسب (1)",
-          "creditHours": 3,
-          "level": 2,
-          "term": 2,
-          "code": "CS264",
-          "required": true
-        },
-        {
-          "titleAr": "مقدمة نظم معلومات",
-          "creditHours": 3,
-          "level": 2,
-          "term": 2,
-          "code": "CS266",
-          "required": true
-        },
-        {
-          "titleAr": "نظم قواعد بيانات متقدمة",
-          "creditHours": 3,
-          "level": 2,
-          "term": 2,
-          "code": "CS268",
-          "required": false
-        },
-        {
-          "titleAr": "جبر خطي (1)",
-          "creditHours": 3,
-          "level": 2,
-          "term": 2,
-          "code": "CS212",
-          "required": false
-        },
-        {
-          "titleAr": "جبر مجرد (1)",
-          "creditHours": 3,
-          "level": 3,
-          "term": 1,
-          "code": "CS311",
-          "required": true
-        },
-        {
-          "titleAr": "تصميم وتحليل خوارزميات",
-          "creditHours": 3,
-          "level": 3,
-          "term": 1,
-          "code": "CS361",
-          "required": true
-        },
-        {
-          "titleAr": "برمجة ويب",
-          "creditHours": 3,
-          "level": 3,
-          "term": 1,
-          "code": "CS363",
-          "required": true
-        },
-        {
-          "titleAr": "نظم تشغيل",
-          "creditHours": 3,
-          "level": 3,
-          "term": 1,
-          "code": "CS365",
-          "required": true
-        },
-        {
-          "titleAr": "شبكات حاسب (2)",
-          "creditHours": 3,
-          "level": 3,
-          "term": 1,
-          "code": "CS367",
-          "required": true
-        },
-        {
-          "titleAr": "نظرية المعادلات التفاضلية العادية",
-          "creditHours": 3,
-          "level": 3,
-          "term": 1,
-          "code": "CS315",
-          "required": false
-        },
-        {
-          "titleAr": "تحليل عددي (2)",
-          "creditHours": 3,
-          "level": 3,
-          "term": 1,
-          "code": "CS319",
-          "required": false
-        },
-        {
-          "titleAr": "نظم تشغيل متقدم",
-          "creditHours": 3,
-          "level": 3,
-          "term": 2,
-          "code": "CS362",
-          "required": true
-        },
-        {
-          "titleAr": "رسومات حاسب",
-          "creditHours": 3,
-          "level": 3,
-          "term": 2,
-          "code": "CS364",
-          "required": true
-        },
-        {
-          "titleAr": "مشروع برمجة ويب",
-          "creditHours": 3,
-          "level": 3,
-          "term": 2,
-          "code": "CS366",
-          "required": true
-        },
-        {
-          "titleAr": "نظرية الرسومات",
-          "creditHours": 3,
-          "level": 3,
-          "term": 2,
-          "code": "CS368",
-          "required": true
-        },
-        {
-          "titleAr": "البرمجة المنطقية",
-          "creditHours": 3,
-          "level": 3,
-          "term": 2,
-          "code": "CS372",
-          "required": true
-        },
-        {
-          "titleAr": "جبر مجرد (2)",
-          "creditHours": 3,
-          "level": 3,
-          "term": 2,
-          "code": "CS312",
-          "required": false
-        },
-        {
-          "titleAr": "بحث ومقال",
-          "creditHours": 1,
-          "level": 4,
-          "term": 1,
-          "code": "CS401",
-          "required": true
-        },
-        {
-          "titleAr": "اللغات الصورية",
-          "creditHours": 3,
-          "level": 4,
-          "term": 1,
-          "code": "CS461",
-          "required": true
-        },
-        {
-          "titleAr": "ذكاء اصطناعي",
-          "creditHours": 3,
-          "level": 4,
-          "term": 1,
-          "code": "CS463",
-          "required": true
-        },
-        {
-          "titleAr": "المعالجات المتوازية",
-          "creditHours": 3,
-          "level": 4,
-          "term": 1,
-          "code": "CS467",
-          "required": true
-        },
-        {
-          "titleAr": "معالجة الإشارات",
-          "creditHours": 3,
-          "level": 4,
-          "term": 1,
-          "code": "CS469",
-          "required": true
-        },
-        {
-          "titleAr": "رسومات حاسب متقدم",
-          "creditHours": 3,
-          "level": 4,
-          "term": 1,
-          "code": "CS471",
-          "required": true
-        },
-        {
-          "titleAr": "بحث ومقال",
-          "creditHours": 1,
-          "level": 4,
-          "term": 2,
-          "code": "CS402",
-          "required": true
-        },
-        {
-          "titleAr": "الشبكات العصبية",
-          "creditHours": 3,
-          "level": 4,
-          "term": 2,
-          "code": "CS462",
-          "required": true
-        },
-        {
-          "titleAr": "المترجمات",
-          "creditHours": 2,
-          "level": 4,
-          "term": 2,
-          "code": "CS464",
-          "required": true
-        },
-        {
-          "titleAr": "الشبكات اللاسلكية",
-          "creditHours": 3,
-          "level": 4,
-          "term": 2,
-          "code": "CS466",
-          "required": true
-        },
-        {
-          "titleAr": "إدارة الشبكات",
-          "creditHours": 3,
-          "level": 4,
-          "term": 2,
-          "code": "CS468",
-          "required": true
-        },
-        {
-          "titleAr": "قواعد بيانات متقدمة",
-          "creditHours": 3,
-          "level": 4,
-          "term": 2,
-          "code": "CS472",
-          "required": true
-        },
-        {
-          "titleAr": "ذكاء اصطناعي متقدم",
-          "creditHours": 3,
-          "level": 4,
-          "term": 2,
-          "code": "CS474",
-          "required": false
-        },
-        {
-          "titleAr": "تحليل وتنظيم النظم",
-          "creditHours": 3,
-          "level": 4,
-          "term": 2,
-          "code": "CS476",
-          "required": false
-        }
-      ],
-      "faculty": "كلية العلوم"
+    "4": {
+     "passedCourses": 10,
+     "orCredits": 30,
+     "from": "مقررات المستوى الثالث",
+     "andAllOf": [
+      1,
+      2
+     ]
     }
+   },
+   "excludesUniversityRequirements": true
+  },
+  "passMark": {
+   "value": 60,
+   "max": 100,
+   "article": 20
   }
+ },
+ "gradeScale": [
+  {
+   "key": "excellent",
+   "nameAr": "ممتاز",
+   "minScore": 85,
+   "maxScore": 100,
+   "minPoints": 3.5,
+   "maxPoints": 5.0
+  },
+  {
+   "key": "veryGood",
+   "nameAr": "جيد جدًا",
+   "minScore": 75,
+   "maxScore": 84,
+   "minPoints": 2.5,
+   "maxPoints": 3.4
+  },
+  {
+   "key": "good",
+   "nameAr": "جيد",
+   "minScore": 65,
+   "maxScore": 74,
+   "minPoints": 1.5,
+   "maxPoints": 2.4
+  },
+  {
+   "key": "pass",
+   "nameAr": "مقبول",
+   "minScore": 60,
+   "maxScore": 64,
+   "minPoints": 1.0,
+   "maxPoints": 1.4
+  },
+  {
+   "key": "fail",
+   "nameAr": "راسب",
+   "minScore": 0,
+   "maxScore": 59,
+   "minPoints": 0,
+   "maxPoints": 0
+  }
+ ],
+ "faculties": [
+  {
+   "facultyId": 1,
+   "nameAr": "كلية العلوم",
+   "university": "جامعة الزقازيق"
+  }
+ ],
+ "departments": [
+  {
+   "departmentId": 1,
+   "facultyId": 1,
+   "code": "ر",
+   "nameAr": "قسم الرياضيات"
+  }
+ ],
+ "divisions": [
+  {
+   "divisionId": 1,
+   "facultyId": 1,
+   "nameAr": "شعبة الرياضيات"
+  }
+ ],
+ "programs": [
+  {
+   "programId": 1,
+   "departmentId": 1,
+   "divisionId": 1,
+   "code": "ر",
+   "nameAr": "رياضيات",
+   "type": "Single",
+   "startsAtLevel": 2
+  }
+ ],
+ "semesters": [
+  {
+   "semesterId": 1,
+   "academicYear": "2022/2023",
+   "term": 1,
+   "nameAr": "الفصل الأول 2022/2023",
+   "startDate": "2022-09-19",
+   "endDate": "2023-01-14",
+   "status": "Completed"
+  },
+  {
+   "semesterId": 2,
+   "academicYear": "2022/2023",
+   "term": 2,
+   "nameAr": "الفصل الثاني 2022/2023",
+   "startDate": "2023-02-08",
+   "endDate": "2023-06-10",
+   "status": "Completed"
+  },
+  {
+   "semesterId": 3,
+   "academicYear": "2023/2024",
+   "term": 1,
+   "nameAr": "الفصل الأول 2023/2024",
+   "startDate": "2023-09-19",
+   "endDate": "2024-01-14",
+   "status": "Completed"
+  },
+  {
+   "semesterId": 4,
+   "academicYear": "2023/2024",
+   "term": 2,
+   "nameAr": "الفصل الثاني 2023/2024",
+   "startDate": "2024-02-08",
+   "endDate": "2024-06-10",
+   "status": "Completed"
+  },
+  {
+   "semesterId": 5,
+   "academicYear": "2024/2025",
+   "term": 1,
+   "nameAr": "الفصل الأول 2024/2025",
+   "startDate": "2024-09-19",
+   "endDate": "2025-01-14",
+   "status": "Completed"
+  },
+  {
+   "semesterId": 6,
+   "academicYear": "2024/2025",
+   "term": 2,
+   "nameAr": "الفصل الثاني 2024/2025",
+   "startDate": "2025-02-08",
+   "endDate": "2025-06-10",
+   "status": "Completed"
+  },
+  {
+   "semesterId": 7,
+   "academicYear": "2025/2026",
+   "term": 1,
+   "nameAr": "الفصل الأول 2025/2026",
+   "startDate": "2025-09-19",
+   "endDate": "2026-01-14",
+   "status": "Completed"
+  },
+  {
+   "semesterId": 8,
+   "academicYear": "2025/2026",
+   "term": 2,
+   "nameAr": "الفصل الثاني 2025/2026",
+   "startDate": "2026-02-08",
+   "endDate": "2026-06-10",
+   "status": "Completed"
+  },
+  {
+   "semesterId": 9,
+   "academicYear": "2026/2027",
+   "term": 1,
+   "nameAr": "الفصل الأول 2026/2027",
+   "startDate": "2026-09-19",
+   "endDate": "2027-01-14",
+   "status": "Current"
+  }
+ ],
+ "courses": [
+  {
+   "code": "ع1",
+   "nameAr": "لغة إنجليزية",
+   "credits": 2,
+   "level": 1,
+   "term": 1,
+   "category": "university",
+   "isElective": false
+  },
+  {
+   "code": "ع2",
+   "nameAr": "حقوق الإنسان",
+   "credits": 2,
+   "level": 1,
+   "term": 2,
+   "category": "university",
+   "isElective": false
+  },
+  {
+   "code": "ع3",
+   "nameAr": "ثقافة بيئية",
+   "credits": 2,
+   "level": 1,
+   "term": 1,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "code": "ع5",
+   "nameAr": "مبادئ القانون وقانون المهنة",
+   "credits": 2,
+   "level": 1,
+   "term": 1,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "code": "ع7",
+   "nameAr": "إدارة المشروعات",
+   "credits": 2,
+   "level": 1,
+   "term": 1,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "code": "ع4",
+   "nameAr": "تاريخ وفلسفة العلوم",
+   "credits": 2,
+   "level": 1,
+   "term": 2,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "code": "ع6",
+   "nameAr": "التفكير العلمي",
+   "credits": 2,
+   "level": 1,
+   "term": 2,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "code": "ع8",
+   "nameAr": "أخلاقيات وآداب المهنة",
+   "credits": 2,
+   "level": 1,
+   "term": 2,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "code": "ر101",
+   "nameAr": "تفاضل وتكامل (1)",
+   "credits": 3,
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ر103",
+   "nameAr": "استاتيكا (1)",
+   "credits": 3,
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ف101",
+   "nameAr": "خواص مادة",
+   "credits": 3,
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ف103",
+   "nameAr": "ضوء هندسي",
+   "credits": 3,
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ك101",
+   "nameAr": "كيمياء عامة (1)",
+   "credits": 3,
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ر102",
+   "nameAr": "جبر وهندسة تحليلية",
+   "credits": 3,
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ر104",
+   "nameAr": "ديناميكا (1)",
+   "credits": 3,
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ف104",
+   "nameAr": "صوت وحرارة",
+   "credits": 3,
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ف106",
+   "nameAr": "كهرباء ومغناطيسية",
+   "credits": 3,
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ك102",
+   "nameAr": "كيمياء عامة (2)",
+   "credits": 3,
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "code": "ر211",
+   "nameAr": "تفاضل وتكامل (2)",
+   "credits": 3,
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر213",
+   "nameAr": "معادلات تفاضلية عادية",
+   "credits": 3,
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر215",
+   "nameAr": "هندسة فراغية",
+   "credits": 3,
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر231",
+   "nameAr": "استاتيكا (2)",
+   "credits": 3,
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر233",
+   "nameAr": "ديناميكا (2)",
+   "credits": 3,
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر235",
+   "nameAr": "النظرية النسبية الخاصة",
+   "credits": 3,
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر212",
+   "nameAr": "جبر خطي (1)",
+   "credits": 3,
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر214",
+   "nameAr": "تحليل رياضي",
+   "credits": 3,
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر216",
+   "nameAr": "تحليل عددي (1)",
+   "credits": 3,
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر232",
+   "nameAr": "ميكانيكا الجسم الجاسئ",
+   "credits": 3,
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر234",
+   "nameAr": "تحليل المتجهات",
+   "credits": 3,
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر218",
+   "nameAr": "دوال خاصة",
+   "credits": 3,
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر222",
+   "nameAr": "حساب المتغيرات",
+   "credits": 3,
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر311",
+   "nameAr": "جبر مجرد (1)",
+   "credits": 3,
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر313",
+   "nameAr": "تحليل حقيقي",
+   "credits": 3,
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر331",
+   "nameAr": "الكتروستاتيكا",
+   "credits": 3,
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر333",
+   "nameAr": "ميكانيكا تحليلية",
+   "credits": 3,
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر335",
+   "nameAr": "تحليل الممتدات ونسبية عامة",
+   "credits": 3,
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر315",
+   "nameAr": "نظرية المعادلات التفاضلية العادية",
+   "credits": 3,
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر317",
+   "nameAr": "جبر خطي (2)",
+   "credits": 3,
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر319",
+   "nameAr": "تحليل عددي (2)",
+   "credits": 3,
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر312",
+   "nameAr": "جبر مجرد (2)",
+   "credits": 3,
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر314",
+   "nameAr": "توبولوجي (1)",
+   "credits": 3,
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر316",
+   "nameAr": "هندسة تفاضلية",
+   "credits": 3,
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر332",
+   "nameAr": "ميكانيكا الكم (1)",
+   "credits": 3,
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر334",
+   "nameAr": "نظرية المرونة (1)",
+   "credits": 3,
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر318",
+   "nameAr": "بحوث عمليات",
+   "credits": 3,
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر322",
+   "nameAr": "طرق رياضية",
+   "credits": 3,
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر401",
+   "nameAr": "بحث ومقال (ر. بحتة)",
+   "credits": 1,
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر411",
+   "nameAr": "معادلات تفاضلية جزئية (1)",
+   "credits": 3,
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر413",
+   "nameAr": "تحليل دالي",
+   "credits": 3,
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر415",
+   "nameAr": "تحليل مركب",
+   "credits": 3,
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر431",
+   "nameAr": "ميكانيكا احصائية",
+   "credits": 2,
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر433",
+   "nameAr": "نظرية الموائع (1)",
+   "credits": 3,
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر435",
+   "nameAr": "ميكانيكا الكم (2)",
+   "credits": 3,
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر437",
+   "nameAr": "نظرية المرونة (2)",
+   "credits": 3,
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر402",
+   "nameAr": "بحث ومقال (ر. تطبيقية)",
+   "credits": 1,
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر412",
+   "nameAr": "معادلات تكاملية",
+   "credits": 3,
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر414",
+   "nameAr": "نظرية المقياس",
+   "credits": 2,
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر432",
+   "nameAr": "نظرية الجوامد",
+   "credits": 3,
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر434",
+   "nameAr": "الكتروديناميكا",
+   "credits": 3,
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر436",
+   "nameAr": "نظرية الموائع (2)",
+   "credits": 3,
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "code": "ر416",
+   "nameAr": "معادلات تفاضلية جزئية (2)",
+   "credits": 3,
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "code": "ر418",
+   "nameAr": "توبولوجي (2)",
+   "credits": 3,
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  }
+ ],
+ "coursePrerequisites": [
+  {
+   "courseCode": "ر211",
+   "prerequisiteCode": "ر101"
+  },
+  {
+   "courseCode": "ر213",
+   "prerequisiteCode": "ر101"
+  },
+  {
+   "courseCode": "ر215",
+   "prerequisiteCode": "ر102"
+  },
+  {
+   "courseCode": "ر231",
+   "prerequisiteCode": "ر103"
+  },
+  {
+   "courseCode": "ر233",
+   "prerequisiteCode": "ر104"
+  },
+  {
+   "courseCode": "ر235",
+   "prerequisiteCode": "ر104"
+  },
+  {
+   "courseCode": "ر212",
+   "prerequisiteCode": "ر102"
+  },
+  {
+   "courseCode": "ر214",
+   "prerequisiteCode": "ر211"
+  },
+  {
+   "courseCode": "ر216",
+   "prerequisiteCode": "ر211"
+  },
+  {
+   "courseCode": "ر232",
+   "prerequisiteCode": "ر233"
+  },
+  {
+   "courseCode": "ر234",
+   "prerequisiteCode": "ر231"
+  },
+  {
+   "courseCode": "ر218",
+   "prerequisiteCode": "ر213"
+  },
+  {
+   "courseCode": "ر222",
+   "prerequisiteCode": "ر213"
+  },
+  {
+   "courseCode": "ر311",
+   "prerequisiteCode": "ر212"
+  },
+  {
+   "courseCode": "ر313",
+   "prerequisiteCode": "ر214"
+  },
+  {
+   "courseCode": "ر331",
+   "prerequisiteCode": "ر231"
+  },
+  {
+   "courseCode": "ر333",
+   "prerequisiteCode": "ر232"
+  },
+  {
+   "courseCode": "ر335",
+   "prerequisiteCode": "ر234"
+  },
+  {
+   "courseCode": "ر315",
+   "prerequisiteCode": "ر213"
+  },
+  {
+   "courseCode": "ر317",
+   "prerequisiteCode": "ر212"
+  },
+  {
+   "courseCode": "ر319",
+   "prerequisiteCode": "ر216"
+  },
+  {
+   "courseCode": "ر312",
+   "prerequisiteCode": "ر311"
+  },
+  {
+   "courseCode": "ر314",
+   "prerequisiteCode": "ر311"
+  },
+  {
+   "courseCode": "ر316",
+   "prerequisiteCode": "ر101"
+  },
+  {
+   "courseCode": "ر332",
+   "prerequisiteCode": "ر333"
+  },
+  {
+   "courseCode": "ر334",
+   "prerequisiteCode": "ر232"
+  },
+  {
+   "courseCode": "ر334",
+   "prerequisiteCode": "ر335"
+  },
+  {
+   "courseCode": "ر318",
+   "prerequisiteCode": "ر102"
+  },
+  {
+   "courseCode": "ر322",
+   "prerequisiteCode": "ر211"
+  },
+  {
+   "courseCode": "ر322",
+   "prerequisiteCode": "ر213"
+  },
+  {
+   "courseCode": "ر411",
+   "prerequisiteCode": "ر211"
+  },
+  {
+   "courseCode": "ر411",
+   "prerequisiteCode": "ر213"
+  },
+  {
+   "courseCode": "ر413",
+   "prerequisiteCode": "ر313"
+  },
+  {
+   "courseCode": "ر415",
+   "prerequisiteCode": "ر313"
+  },
+  {
+   "courseCode": "ر431",
+   "prerequisiteCode": "ر333"
+  },
+  {
+   "courseCode": "ر433",
+   "prerequisiteCode": "ر232"
+  },
+  {
+   "courseCode": "ر435",
+   "prerequisiteCode": "ر332"
+  },
+  {
+   "courseCode": "ر437",
+   "prerequisiteCode": "ر334"
+  },
+  {
+   "courseCode": "ر412",
+   "prerequisiteCode": "ر413"
+  },
+  {
+   "courseCode": "ر414",
+   "prerequisiteCode": "ر313"
+  },
+  {
+   "courseCode": "ر432",
+   "prerequisiteCode": "ر333"
+  },
+  {
+   "courseCode": "ر434",
+   "prerequisiteCode": "ر333"
+  },
+  {
+   "courseCode": "ر436",
+   "prerequisiteCode": "ر433"
+  },
+  {
+   "courseCode": "ر416",
+   "prerequisiteCode": "ر411"
+  },
+  {
+   "courseCode": "ر418",
+   "prerequisiteCode": "ر314"
+  }
+ ],
+ "studyPlans": [
+  {
+   "studyPlanId": 1,
+   "divisionId": 1,
+   "programId": 1,
+   "nameAr": "خطة شعبة الرياضيات - برنامج رياضيات",
+   "regulationYear": 2015,
+   "totalCredits": 146
+  }
+ ],
+ "studyPlanCourses": [
+  {
+   "studyPlanId": 1,
+   "courseCode": "ع1",
+   "level": 1,
+   "term": 1,
+   "category": "university",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ع2",
+   "level": 1,
+   "term": 2,
+   "category": "university",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ع3",
+   "level": 1,
+   "term": 1,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ع5",
+   "level": 1,
+   "term": 1,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ع7",
+   "level": 1,
+   "term": 1,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ع4",
+   "level": 1,
+   "term": 2,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ع6",
+   "level": 1,
+   "term": 2,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ع8",
+   "level": 1,
+   "term": 2,
+   "category": "university",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر101",
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر103",
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ف101",
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ف103",
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ك101",
+   "level": 1,
+   "term": 1,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر102",
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر104",
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ف104",
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ف106",
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ك102",
+   "level": 1,
+   "term": 2,
+   "category": "college",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر211",
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر213",
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر215",
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر231",
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر233",
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر235",
+   "level": 2,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر212",
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر214",
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر216",
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر232",
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر234",
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر218",
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر222",
+   "level": 2,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر311",
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر313",
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر331",
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر333",
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر335",
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر315",
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر317",
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر319",
+   "level": 3,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر312",
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر314",
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر316",
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر332",
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر334",
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر318",
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر322",
+   "level": 3,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر401",
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر411",
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر413",
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر415",
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر431",
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر433",
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر435",
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر437",
+   "level": 4,
+   "term": 1,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر402",
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر412",
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر414",
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر432",
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر434",
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر436",
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": false
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر416",
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  },
+  {
+   "studyPlanId": 1,
+   "courseCode": "ر418",
+   "level": 4,
+   "term": 2,
+   "category": "major",
+   "isElective": true
+  }
+ ],
+ "users": [
+  {
+   "userId": 1,
+   "role": "advisor",
+   "email": "osama@zu.com",
+   "password": "Advisor@123",
+   "displayName": "د. أسامة شتا"
+  },
+  {
+   "userId": 100,
+   "role": "student",
+   "nationalNumber": "30809011234561",
+   "studentNumber": "2026018301",
+   "displayName": "ليلى سامح عبدالحميد"
+  },
+  {
+   "userId": 101,
+   "role": "student",
+   "nationalNumber": "30710151234562",
+   "studentNumber": "2025018302",
+   "displayName": "يوسف عادل منصور"
+  },
+  {
+   "userId": 102,
+   "role": "student",
+   "nationalNumber": "30705211234563",
+   "studentNumber": "2025018303",
+   "displayName": "نور الهدى محمد فتحي"
+  },
+  {
+   "userId": 103,
+   "role": "student",
+   "nationalNumber": "30703031234564",
+   "studentNumber": "2025018304",
+   "displayName": "مريم حاتم العشري"
+  },
+  {
+   "userId": 104,
+   "role": "student",
+   "nationalNumber": "30608181234565",
+   "studentNumber": "2024018305",
+   "displayName": "أحمد محمود السيد"
+  },
+  {
+   "userId": 105,
+   "role": "student",
+   "nationalNumber": "30609091234566",
+   "studentNumber": "2024018306",
+   "displayName": "عمر طارق سالم"
+  },
+  {
+   "userId": 106,
+   "role": "student",
+   "nationalNumber": "30604141234567",
+   "studentNumber": "2024018307",
+   "displayName": "سلمى عماد فوزي"
+  },
+  {
+   "userId": 107,
+   "role": "student",
+   "nationalNumber": "30508051234568",
+   "studentNumber": "2023018308",
+   "displayName": "كريم وائل أحمد"
+  },
+  {
+   "userId": 108,
+   "role": "student",
+   "nationalNumber": "30410101234569",
+   "studentNumber": "2022018309",
+   "displayName": "هنا سامح كامل"
+  },
+  {
+   "userId": 109,
+   "role": "student",
+   "nationalNumber": "30506061234570",
+   "studentNumber": "2023018310",
+   "displayName": "محمود إبراهيم علي"
+  }
+ ],
+ "advisors": [
+  {
+   "advisorId": 1,
+   "userId": 1,
+   "nameAr": "أسامة شتا",
+   "academicTitle": "د.",
+   "email": "osama@zu.com",
+   "phone": "01001234567",
+   "departmentId": 1,
+   "office": "مبنى الرياضيات - مكتب 214",
+   "officeHours": "الأحد والثلاثاء 10:00–12:00"
+  }
+ ],
+ "students": [
+  {
+   "studentId": 1001,
+   "userId": 100,
+   "studentNumber": "2026018301",
+   "nationalNumber": "30809011234561",
+   "fullNameAr": "ليلى سامح عبدالحميد",
+   "gender": "F",
+   "nationality": "مصري",
+   "email": "2026018301@zu.edu.eg",
+   "phone": "01016018301",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": null,
+   "academicLevel": 1,
+   "admissionSemesterId": 9,
+   "status": "Active",
+   "studyPlanId": 1,
+   "demoCase": "مستجد بالمستوى الأول",
+   "demoNotes": []
+  },
+  {
+   "studentId": 1002,
+   "userId": 101,
+   "studentNumber": "2025018302",
+   "nationalNumber": "30710151234562",
+   "fullNameAr": "يوسف عادل منصور",
+   "gender": "M",
+   "nationality": "مصري",
+   "email": "2025018302@zu.edu.eg",
+   "phone": "01015018302",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": null,
+   "academicLevel": 1,
+   "admissionSemesterId": 7,
+   "status": "Active",
+   "studyPlanId": 1,
+   "demoCase": "باقٍ للإعادة بالمستوى الأول",
+   "demoNotes": []
+  },
+  {
+   "studentId": 1003,
+   "userId": 102,
+   "studentNumber": "2025018303",
+   "nationalNumber": "30705211234563",
+   "fullNameAr": "نور الهدى محمد فتحي",
+   "gender": "F",
+   "nationality": "مصري",
+   "email": "2025018303@zu.edu.eg",
+   "phone": "01015018303",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": 1,
+   "academicLevel": 2,
+   "admissionSemesterId": 7,
+   "status": "Active",
+   "studyPlanId": 1,
+   "demoCase": "منتظم بالمستوى الثاني",
+   "demoNotes": []
+  },
+  {
+   "studentId": 1004,
+   "userId": 103,
+   "studentNumber": "2025018304",
+   "nationalNumber": "30703031234564",
+   "fullNameAr": "مريم حاتم العشري",
+   "gender": "F",
+   "nationality": "مصري",
+   "email": "2025018304@zu.edu.eg",
+   "phone": "01015018304",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": 1,
+   "academicLevel": 2,
+   "admissionSemesterId": 7,
+   "status": "Active",
+   "studyPlanId": 1,
+   "demoCase": "إنذار أكاديمي أول",
+   "demoNotes": [
+    "الحد الأقصى 14 ساعة (مادة 14) والمقررات 3 ساعات، فاتسجلت 12 ساعة"
+   ]
+  },
+  {
+   "studentId": 1005,
+   "userId": 104,
+   "studentNumber": "2024018305",
+   "nationalNumber": "30608181234565",
+   "fullNameAr": "أحمد محمود السيد",
+   "gender": "M",
+   "nationality": "مصري",
+   "email": "2024018305@zu.edu.eg",
+   "phone": "01014018305",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": 1,
+   "academicLevel": 3,
+   "admissionSemesterId": 5,
+   "status": "Active",
+   "studyPlanId": 1,
+   "demoCase": "رسوب وإعادة + انسحاب بعذر",
+   "demoNotes": [
+    "رسب في ر213 فمقرر ر218/ر222 (اختياري) متوقف عليه",
+    "انسحب من ر232 بعذر، فمقرر ر333 متوقف"
+   ]
+  },
+  {
+   "studentId": 1006,
+   "userId": 105,
+   "studentNumber": "2024018306",
+   "nationalNumber": "30609091234566",
+   "fullNameAr": "عمر طارق سالم",
+   "gender": "M",
+   "nationality": "مصري",
+   "email": "2024018306@zu.edu.eg",
+   "phone": "01014018306",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": 1,
+   "academicLevel": 2,
+   "admissionSemesterId": 5,
+   "status": "Active",
+   "studyPlanId": 1,
+   "demoCase": "متعثر في النقل للمستوى الثالث",
+   "demoNotes": []
+  },
+  {
+   "studentId": 1007,
+   "userId": 106,
+   "studentNumber": "2024018307",
+   "nationalNumber": "30604141234567",
+   "fullNameAr": "سلمى عماد فوزي",
+   "gender": "F",
+   "nationality": "مصري",
+   "email": "2024018307@zu.edu.eg",
+   "phone": "01014018307",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": 1,
+   "academicLevel": 2,
+   "admissionSemesterId": 5,
+   "status": "Active",
+   "studyPlanId": 1,
+   "demoCase": "إنذار ثانٍ - مراقبة أكاديمية",
+   "demoNotes": [
+    "باقية بالمستوى الثاني (مادة 10-3) ومراقبة أكاديميًا (مادة 22-2)، المتاح لها 9 ساعات بس من مقررات الفصل الأول"
+   ]
+  },
+  {
+   "studentId": 1008,
+   "userId": 107,
+   "studentNumber": "2023018308",
+   "nationalNumber": "30508051234568",
+   "fullNameAr": "كريم وائل أحمد",
+   "gender": "M",
+   "nationality": "مصري",
+   "email": "2023018308@zu.edu.eg",
+   "phone": "01013018308",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": 1,
+   "academicLevel": 4,
+   "admissionSemesterId": 3,
+   "status": "Active",
+   "studyPlanId": 1,
+   "demoCase": "متفوق بالمستوى الرابع",
+   "demoNotes": []
+  },
+  {
+   "studentId": 1009,
+   "userId": 108,
+   "studentNumber": "2022018309",
+   "nationalNumber": "30410101234569",
+   "fullNameAr": "هنا سامح كامل",
+   "gender": "F",
+   "nationality": "مصري",
+   "email": "2022018309@zu.edu.eg",
+   "phone": "01012018309",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": 1,
+   "academicLevel": 4,
+   "admissionSemesterId": 1,
+   "status": "Active",
+   "studyPlanId": 1,
+   "demoCase": "مرشحة للتخرج - زيادة 3 ساعات",
+   "demoNotes": [
+    "فاضل لها 22 ساعة للتخرج في الفصل الأول 2026/2027، فاتسجلت بزيادة 3 ساعات بموافقة مجلس الكلية (مادة 14-2)"
+   ]
+  },
+  {
+   "studentId": 1010,
+   "userId": 109,
+   "studentNumber": "2023018310",
+   "nationalNumber": "30506061234570",
+   "fullNameAr": "محمود إبراهيم علي",
+   "gender": "M",
+   "nationality": "مصري",
+   "email": "2023018310@zu.edu.eg",
+   "phone": "01013018310",
+   "facultyId": 1,
+   "divisionId": 1,
+   "programId": 1,
+   "academicLevel": 2,
+   "admissionSemesterId": 3,
+   "status": "Dismissed",
+   "studyPlanId": 1,
+   "demoCase": "مفصول من الكلية",
+   "demoNotes": []
+  }
+ ],
+ "advisorAssignments": [
+  {
+   "assignmentId": 1,
+   "advisorId": 1,
+   "studentId": 1001,
+   "startDate": "2026-09-01",
+   "isActive": true
+  },
+  {
+   "assignmentId": 2,
+   "advisorId": 1,
+   "studentId": 1002,
+   "startDate": "2026-09-01",
+   "isActive": true
+  },
+  {
+   "assignmentId": 3,
+   "advisorId": 1,
+   "studentId": 1003,
+   "startDate": "2026-09-01",
+   "isActive": true
+  },
+  {
+   "assignmentId": 4,
+   "advisorId": 1,
+   "studentId": 1004,
+   "startDate": "2026-09-01",
+   "isActive": true
+  },
+  {
+   "assignmentId": 5,
+   "advisorId": 1,
+   "studentId": 1005,
+   "startDate": "2026-09-01",
+   "isActive": true
+  },
+  {
+   "assignmentId": 6,
+   "advisorId": 1,
+   "studentId": 1006,
+   "startDate": "2026-09-01",
+   "isActive": true
+  },
+  {
+   "assignmentId": 7,
+   "advisorId": 1,
+   "studentId": 1007,
+   "startDate": "2026-09-01",
+   "isActive": true
+  },
+  {
+   "assignmentId": 8,
+   "advisorId": 1,
+   "studentId": 1008,
+   "startDate": "2026-09-01",
+   "isActive": true
+  },
+  {
+   "assignmentId": 9,
+   "advisorId": 1,
+   "studentId": 1009,
+   "startDate": "2026-09-01",
+   "isActive": true
+  },
+  {
+   "assignmentId": 10,
+   "advisorId": 1,
+   "studentId": 1010,
+   "startDate": "2026-09-01",
+   "isActive": false
+  }
+ ],
+ "registrationPeriods": [
+  {
+   "periodId": 1,
+   "semesterId": 9,
+   "type": "Regular",
+   "opensAt": "2026-09-12",
+   "closesAt": "2026-09-26",
+   "addDropUntil": "2026-09-26",
+   "withdrawUntil": "2026-10-31",
+   "state": "Closed"
+  }
+ ],
+ "registrationRequests": [
+  {
+   "requestId": 1,
+   "studentId": 1001,
+   "semesterId": 9,
+   "status": "Confirmed",
+   "submittedAt": "2026-09-15T11:16:00",
+   "courseCodes": [
+    "ع1",
+    "ر101",
+    "ر103",
+    "ف101",
+    "ف103",
+    "ك101",
+    "ع3"
+   ],
+   "approvals": [],
+   "log": [
+    {
+     "at": "2026-09-14T14:10:00",
+     "textAr": "بدأ الطالب تسجيل المقررات"
+    },
+    {
+     "at": "2026-09-15T11:16:00",
+     "textAr": "أرسل الطالب طلب التسجيل"
+    },
+    {
+     "at": "2026-09-15T11:18:00",
+     "textAr": "اكتمل التحقق من المتطلبات السابقة وحدود العبء (14–19 ساعة)"
+    },
+    {
+     "at": "2026-09-15T11:20:00",
+     "textAr": "تم تأكيد التسجيل"
+    }
+   ]
+  },
+  {
+   "requestId": 2,
+   "studentId": 1002,
+   "semesterId": 9,
+   "status": "Confirmed",
+   "submittedAt": "2026-09-15T11:16:00",
+   "courseCodes": [
+    "ر101",
+    "ف101",
+    "ف103"
+   ],
+   "approvals": [],
+   "log": [
+    {
+     "at": "2026-09-14T14:10:00",
+     "textAr": "بدأ الطالب تسجيل المقررات"
+    },
+    {
+     "at": "2026-09-15T11:16:00",
+     "textAr": "أرسل الطالب طلب التسجيل"
+    },
+    {
+     "at": "2026-09-15T11:18:00",
+     "textAr": "اكتمل التحقق من المتطلبات السابقة وحدود العبء (14–19 ساعة)"
+    },
+    {
+     "at": "2026-09-15T11:20:00",
+     "textAr": "تم تأكيد التسجيل"
+    }
+   ]
+  },
+  {
+   "requestId": 3,
+   "studentId": 1003,
+   "semesterId": 9,
+   "status": "Confirmed",
+   "submittedAt": "2026-09-15T11:16:00",
+   "courseCodes": [
+    "ر211",
+    "ر213",
+    "ر215",
+    "ر231",
+    "ر233",
+    "ر235"
+   ],
+   "approvals": [],
+   "log": [
+    {
+     "at": "2026-09-14T14:10:00",
+     "textAr": "بدأ الطالب تسجيل المقررات"
+    },
+    {
+     "at": "2026-09-15T11:16:00",
+     "textAr": "أرسل الطالب طلب التسجيل"
+    },
+    {
+     "at": "2026-09-15T11:18:00",
+     "textAr": "اكتمل التحقق من المتطلبات السابقة وحدود العبء (14–19 ساعة)"
+    },
+    {
+     "at": "2026-09-15T11:20:00",
+     "textAr": "تم تأكيد التسجيل"
+    }
+   ]
+  },
+  {
+   "requestId": 4,
+   "studentId": 1004,
+   "semesterId": 9,
+   "status": "Confirmed",
+   "submittedAt": "2026-09-15T11:16:00",
+   "courseCodes": [
+    "ر211",
+    "ر213",
+    "ر215",
+    "ر231"
+   ],
+   "approvals": [],
+   "log": [
+    {
+     "at": "2026-09-14T14:10:00",
+     "textAr": "بدأ الطالب تسجيل المقررات"
+    },
+    {
+     "at": "2026-09-15T11:16:00",
+     "textAr": "أرسل الطالب طلب التسجيل"
+    },
+    {
+     "at": "2026-09-15T11:18:00",
+     "textAr": "اكتمل التحقق من المتطلبات السابقة وحدود العبء (14 ساعة)"
+    },
+    {
+     "at": "2026-09-15T11:20:00",
+     "textAr": "تم تأكيد التسجيل"
+    }
+   ]
+  },
+  {
+   "requestId": 5,
+   "studentId": 1005,
+   "semesterId": 9,
+   "status": "Confirmed",
+   "submittedAt": "2026-09-15T11:16:00",
+   "courseCodes": [
+    "ر311",
+    "ر313",
+    "ر331",
+    "ر335",
+    "ر317",
+    "ر213"
+   ],
+   "approvals": [],
+   "log": [
+    {
+     "at": "2026-09-14T14:10:00",
+     "textAr": "بدأ الطالب تسجيل المقررات"
+    },
+    {
+     "at": "2026-09-15T11:16:00",
+     "textAr": "أرسل الطالب طلب التسجيل"
+    },
+    {
+     "at": "2026-09-15T11:18:00",
+     "textAr": "اكتمل التحقق من المتطلبات السابقة وحدود العبء (14–19 ساعة)"
+    },
+    {
+     "at": "2026-09-15T11:20:00",
+     "textAr": "تم تأكيد التسجيل"
+    }
+   ]
+  },
+  {
+   "requestId": 6,
+   "studentId": 1006,
+   "semesterId": 9,
+   "status": "Confirmed",
+   "submittedAt": "2026-09-15T11:16:00",
+   "courseCodes": [
+    "ر211",
+    "ر213",
+    "ر231",
+    "ر212"
+   ],
+   "approvals": [],
+   "log": [
+    {
+     "at": "2026-09-14T14:10:00",
+     "textAr": "بدأ الطالب تسجيل المقررات"
+    },
+    {
+     "at": "2026-09-15T11:16:00",
+     "textAr": "أرسل الطالب طلب التسجيل"
+    },
+    {
+     "at": "2026-09-15T11:18:00",
+     "textAr": "اكتمل التحقق من المتطلبات السابقة وحدود العبء (14–19 ساعة)"
+    },
+    {
+     "at": "2026-09-15T11:20:00",
+     "textAr": "تم تأكيد التسجيل"
+    }
+   ]
+  },
+  {
+   "requestId": 7,
+   "studentId": 1007,
+   "semesterId": 9,
+   "status": "Confirmed",
+   "submittedAt": "2026-09-15T11:16:00",
+   "courseCodes": [
+    "ر231",
+    "ر233",
+    "ر235"
+   ],
+   "approvals": [],
+   "log": [
+    {
+     "at": "2026-09-14T14:10:00",
+     "textAr": "بدأ الطالب تسجيل المقررات"
+    },
+    {
+     "at": "2026-09-15T11:16:00",
+     "textAr": "أرسل الطالب طلب التسجيل"
+    },
+    {
+     "at": "2026-09-15T11:18:00",
+     "textAr": "اكتمل التحقق من المتطلبات السابقة وحدود العبء (14 ساعة)"
+    },
+    {
+     "at": "2026-09-15T11:20:00",
+     "textAr": "تم تأكيد التسجيل"
+    }
+   ]
+  },
+  {
+   "requestId": 8,
+   "studentId": 1008,
+   "semesterId": 9,
+   "status": "Confirmed",
+   "submittedAt": "2026-09-15T11:16:00",
+   "courseCodes": [
+    "ر401",
+    "ر411",
+    "ر413",
+    "ر415",
+    "ر431",
+    "ر433",
+    "ر435"
+   ],
+   "approvals": [],
+   "log": [
+    {
+     "at": "2026-09-14T14:10:00",
+     "textAr": "بدأ الطالب تسجيل المقررات"
+    },
+    {
+     "at": "2026-09-15T11:16:00",
+     "textAr": "أرسل الطالب طلب التسجيل"
+    },
+    {
+     "at": "2026-09-15T11:18:00",
+     "textAr": "اكتمل التحقق من المتطلبات السابقة وحدود العبء (14–19 ساعة)"
+    },
+    {
+     "at": "2026-09-15T11:20:00",
+     "textAr": "تم تأكيد التسجيل"
+    }
+   ]
+  },
+  {
+   "requestId": 9,
+   "studentId": 1009,
+   "semesterId": 9,
+   "status": "Confirmed",
+   "submittedAt": "2026-09-15T11:16:00",
+   "courseCodes": [
+    "ر411",
+    "ر415",
+    "ر431",
+    "ر435",
+    "ر401",
+    "ر331",
+    "ر317",
+    "ع1",
+    "ع3"
+   ],
+   "approvals": [
+    {
+     "type": "FinalSemesterExtraCredits",
+     "by": "مجلس الكلية",
+     "article": 14,
+     "credits": 3,
+     "approvedAt": "2026-09-14"
+    }
+   ],
+   "log": [
+    {
+     "at": "2026-09-14T14:10:00",
+     "textAr": "بدأ الطالب تسجيل المقررات"
+    },
+    {
+     "at": "2026-09-15T11:16:00",
+     "textAr": "أرسل الطالب طلب التسجيل"
+    },
+    {
+     "at": "2026-09-15T11:18:00",
+     "textAr": "اكتمل التحقق من المتطلبات السابقة وحدود العبء (14–19 ساعة)"
+    },
+    {
+     "at": "2026-09-15T11:20:00",
+     "textAr": "تم تأكيد التسجيل"
+    }
+   ]
+  }
+ ],
+ "enrollments": [
+  {
+   "enrollmentId": 1,
+   "studentId": 1001,
+   "semesterId": 9,
+   "courseCode": "ع1",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 2,
+   "studentId": 1001,
+   "semesterId": 9,
+   "courseCode": "ر101",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 3,
+   "studentId": 1001,
+   "semesterId": 9,
+   "courseCode": "ر103",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 4,
+   "studentId": 1001,
+   "semesterId": 9,
+   "courseCode": "ف101",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 5,
+   "studentId": 1001,
+   "semesterId": 9,
+   "courseCode": "ف103",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 6,
+   "studentId": 1001,
+   "semesterId": 9,
+   "courseCode": "ك101",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 7,
+   "studentId": 1001,
+   "semesterId": 9,
+   "courseCode": "ع3",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 8,
+   "studentId": 1002,
+   "semesterId": 7,
+   "courseCode": "ع1",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 9,
+   "studentId": 1002,
+   "semesterId": 7,
+   "courseCode": "ر101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 10,
+   "studentId": 1002,
+   "semesterId": 7,
+   "courseCode": "ر103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 11,
+   "studentId": 1002,
+   "semesterId": 7,
+   "courseCode": "ف101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 12,
+   "studentId": 1002,
+   "semesterId": 7,
+   "courseCode": "ف103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 13,
+   "studentId": 1002,
+   "semesterId": 7,
+   "courseCode": "ك101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 14,
+   "studentId": 1002,
+   "semesterId": 7,
+   "courseCode": "ع3",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 15,
+   "studentId": 1002,
+   "semesterId": 8,
+   "courseCode": "ع2",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 16,
+   "studentId": 1002,
+   "semesterId": 8,
+   "courseCode": "ر102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 17,
+   "studentId": 1002,
+   "semesterId": 8,
+   "courseCode": "ر104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 18,
+   "studentId": 1002,
+   "semesterId": 8,
+   "courseCode": "ف104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 19,
+   "studentId": 1002,
+   "semesterId": 8,
+   "courseCode": "ف106",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 20,
+   "studentId": 1002,
+   "semesterId": 8,
+   "courseCode": "ك102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 21,
+   "studentId": 1002,
+   "semesterId": 8,
+   "courseCode": "ع6",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 22,
+   "studentId": 1002,
+   "semesterId": 9,
+   "courseCode": "ر101",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 23,
+   "studentId": 1002,
+   "semesterId": 9,
+   "courseCode": "ف101",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 24,
+   "studentId": 1002,
+   "semesterId": 9,
+   "courseCode": "ف103",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 25,
+   "studentId": 1003,
+   "semesterId": 7,
+   "courseCode": "ع1",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 26,
+   "studentId": 1003,
+   "semesterId": 7,
+   "courseCode": "ر101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 27,
+   "studentId": 1003,
+   "semesterId": 7,
+   "courseCode": "ر103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 28,
+   "studentId": 1003,
+   "semesterId": 7,
+   "courseCode": "ف101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 29,
+   "studentId": 1003,
+   "semesterId": 7,
+   "courseCode": "ف103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 30,
+   "studentId": 1003,
+   "semesterId": 7,
+   "courseCode": "ك101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 31,
+   "studentId": 1003,
+   "semesterId": 7,
+   "courseCode": "ع3",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 32,
+   "studentId": 1003,
+   "semesterId": 8,
+   "courseCode": "ع2",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 33,
+   "studentId": 1003,
+   "semesterId": 8,
+   "courseCode": "ر102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 34,
+   "studentId": 1003,
+   "semesterId": 8,
+   "courseCode": "ر104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 35,
+   "studentId": 1003,
+   "semesterId": 8,
+   "courseCode": "ف104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 36,
+   "studentId": 1003,
+   "semesterId": 8,
+   "courseCode": "ف106",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 37,
+   "studentId": 1003,
+   "semesterId": 8,
+   "courseCode": "ك102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 38,
+   "studentId": 1003,
+   "semesterId": 8,
+   "courseCode": "ع4",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 39,
+   "studentId": 1003,
+   "semesterId": 9,
+   "courseCode": "ر211",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 40,
+   "studentId": 1003,
+   "semesterId": 9,
+   "courseCode": "ر213",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 41,
+   "studentId": 1003,
+   "semesterId": 9,
+   "courseCode": "ر215",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 42,
+   "studentId": 1003,
+   "semesterId": 9,
+   "courseCode": "ر231",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 43,
+   "studentId": 1003,
+   "semesterId": 9,
+   "courseCode": "ر233",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 44,
+   "studentId": 1003,
+   "semesterId": 9,
+   "courseCode": "ر235",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 45,
+   "studentId": 1004,
+   "semesterId": 7,
+   "courseCode": "ع1",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 46,
+   "studentId": 1004,
+   "semesterId": 7,
+   "courseCode": "ر101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 47,
+   "studentId": 1004,
+   "semesterId": 7,
+   "courseCode": "ر103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 48,
+   "studentId": 1004,
+   "semesterId": 7,
+   "courseCode": "ف101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 49,
+   "studentId": 1004,
+   "semesterId": 7,
+   "courseCode": "ف103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 50,
+   "studentId": 1004,
+   "semesterId": 7,
+   "courseCode": "ك101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 51,
+   "studentId": 1004,
+   "semesterId": 7,
+   "courseCode": "ع3",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 52,
+   "studentId": 1004,
+   "semesterId": 8,
+   "courseCode": "ع2",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 53,
+   "studentId": 1004,
+   "semesterId": 8,
+   "courseCode": "ر102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 54,
+   "studentId": 1004,
+   "semesterId": 8,
+   "courseCode": "ر104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 55,
+   "studentId": 1004,
+   "semesterId": 8,
+   "courseCode": "ف104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 56,
+   "studentId": 1004,
+   "semesterId": 8,
+   "courseCode": "ف106",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 57,
+   "studentId": 1004,
+   "semesterId": 8,
+   "courseCode": "ك102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 58,
+   "studentId": 1004,
+   "semesterId": 8,
+   "courseCode": "ع6",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 59,
+   "studentId": 1004,
+   "semesterId": 9,
+   "courseCode": "ر211",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 60,
+   "studentId": 1004,
+   "semesterId": 9,
+   "courseCode": "ر213",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 61,
+   "studentId": 1004,
+   "semesterId": 9,
+   "courseCode": "ر215",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 62,
+   "studentId": 1004,
+   "semesterId": 9,
+   "courseCode": "ر231",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 63,
+   "studentId": 1005,
+   "semesterId": 5,
+   "courseCode": "ع1",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 64,
+   "studentId": 1005,
+   "semesterId": 5,
+   "courseCode": "ر101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 65,
+   "studentId": 1005,
+   "semesterId": 5,
+   "courseCode": "ر103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 66,
+   "studentId": 1005,
+   "semesterId": 5,
+   "courseCode": "ف101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 67,
+   "studentId": 1005,
+   "semesterId": 5,
+   "courseCode": "ف103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 68,
+   "studentId": 1005,
+   "semesterId": 5,
+   "courseCode": "ك101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 69,
+   "studentId": 1005,
+   "semesterId": 5,
+   "courseCode": "ع3",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 70,
+   "studentId": 1005,
+   "semesterId": 6,
+   "courseCode": "ع2",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 71,
+   "studentId": 1005,
+   "semesterId": 6,
+   "courseCode": "ر102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 72,
+   "studentId": 1005,
+   "semesterId": 6,
+   "courseCode": "ر104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 73,
+   "studentId": 1005,
+   "semesterId": 6,
+   "courseCode": "ف104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 74,
+   "studentId": 1005,
+   "semesterId": 6,
+   "courseCode": "ف106",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 75,
+   "studentId": 1005,
+   "semesterId": 6,
+   "courseCode": "ك102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 76,
+   "studentId": 1005,
+   "semesterId": 6,
+   "courseCode": "ع6",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 77,
+   "studentId": 1005,
+   "semesterId": 7,
+   "courseCode": "ر211",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 78,
+   "studentId": 1005,
+   "semesterId": 7,
+   "courseCode": "ر213",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 79,
+   "studentId": 1005,
+   "semesterId": 7,
+   "courseCode": "ر215",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 80,
+   "studentId": 1005,
+   "semesterId": 7,
+   "courseCode": "ر231",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 81,
+   "studentId": 1005,
+   "semesterId": 7,
+   "courseCode": "ر233",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 82,
+   "studentId": 1005,
+   "semesterId": 7,
+   "courseCode": "ر235",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 83,
+   "studentId": 1005,
+   "semesterId": 8,
+   "courseCode": "ر212",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 84,
+   "studentId": 1005,
+   "semesterId": 8,
+   "courseCode": "ر214",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 85,
+   "studentId": 1005,
+   "semesterId": 8,
+   "courseCode": "ر216",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 86,
+   "studentId": 1005,
+   "semesterId": 8,
+   "courseCode": "ر232",
+   "status": "Withdrawn",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 87,
+   "studentId": 1005,
+   "semesterId": 8,
+   "courseCode": "ر234",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 88,
+   "studentId": 1005,
+   "semesterId": 8,
+   "courseCode": "ر218",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 89,
+   "studentId": 1005,
+   "semesterId": 9,
+   "courseCode": "ر311",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 90,
+   "studentId": 1005,
+   "semesterId": 9,
+   "courseCode": "ر313",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 91,
+   "studentId": 1005,
+   "semesterId": 9,
+   "courseCode": "ر331",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 92,
+   "studentId": 1005,
+   "semesterId": 9,
+   "courseCode": "ر335",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 93,
+   "studentId": 1005,
+   "semesterId": 9,
+   "courseCode": "ر317",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 94,
+   "studentId": 1005,
+   "semesterId": 9,
+   "courseCode": "ر213",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 95,
+   "studentId": 1006,
+   "semesterId": 5,
+   "courseCode": "ع1",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 96,
+   "studentId": 1006,
+   "semesterId": 5,
+   "courseCode": "ر101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 97,
+   "studentId": 1006,
+   "semesterId": 5,
+   "courseCode": "ر103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 98,
+   "studentId": 1006,
+   "semesterId": 5,
+   "courseCode": "ف101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 99,
+   "studentId": 1006,
+   "semesterId": 5,
+   "courseCode": "ف103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 100,
+   "studentId": 1006,
+   "semesterId": 5,
+   "courseCode": "ك101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 101,
+   "studentId": 1006,
+   "semesterId": 5,
+   "courseCode": "ع3",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 102,
+   "studentId": 1006,
+   "semesterId": 6,
+   "courseCode": "ع2",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 103,
+   "studentId": 1006,
+   "semesterId": 6,
+   "courseCode": "ر102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 104,
+   "studentId": 1006,
+   "semesterId": 6,
+   "courseCode": "ر104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 105,
+   "studentId": 1006,
+   "semesterId": 6,
+   "courseCode": "ف104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 106,
+   "studentId": 1006,
+   "semesterId": 6,
+   "courseCode": "ف106",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 107,
+   "studentId": 1006,
+   "semesterId": 6,
+   "courseCode": "ك102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 108,
+   "studentId": 1006,
+   "semesterId": 6,
+   "courseCode": "ع6",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 109,
+   "studentId": 1006,
+   "semesterId": 7,
+   "courseCode": "ر211",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 110,
+   "studentId": 1006,
+   "semesterId": 7,
+   "courseCode": "ر213",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 111,
+   "studentId": 1006,
+   "semesterId": 7,
+   "courseCode": "ر215",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 112,
+   "studentId": 1006,
+   "semesterId": 7,
+   "courseCode": "ر231",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 113,
+   "studentId": 1006,
+   "semesterId": 7,
+   "courseCode": "ر233",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 114,
+   "studentId": 1006,
+   "semesterId": 7,
+   "courseCode": "ر235",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 115,
+   "studentId": 1006,
+   "semesterId": 8,
+   "courseCode": "ر212",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 116,
+   "studentId": 1006,
+   "semesterId": 8,
+   "courseCode": "ر214",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 117,
+   "studentId": 1006,
+   "semesterId": 8,
+   "courseCode": "ر216",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 118,
+   "studentId": 1006,
+   "semesterId": 8,
+   "courseCode": "ر232",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 119,
+   "studentId": 1006,
+   "semesterId": 8,
+   "courseCode": "ر234",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 120,
+   "studentId": 1006,
+   "semesterId": 8,
+   "courseCode": "ر218",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 121,
+   "studentId": 1006,
+   "semesterId": 9,
+   "courseCode": "ر211",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 122,
+   "studentId": 1006,
+   "semesterId": 9,
+   "courseCode": "ر213",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 123,
+   "studentId": 1006,
+   "semesterId": 9,
+   "courseCode": "ر231",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 124,
+   "studentId": 1006,
+   "semesterId": 9,
+   "courseCode": "ر212",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 125,
+   "studentId": 1007,
+   "semesterId": 5,
+   "courseCode": "ع1",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 126,
+   "studentId": 1007,
+   "semesterId": 5,
+   "courseCode": "ر101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 127,
+   "studentId": 1007,
+   "semesterId": 5,
+   "courseCode": "ر103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 128,
+   "studentId": 1007,
+   "semesterId": 5,
+   "courseCode": "ف101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 129,
+   "studentId": 1007,
+   "semesterId": 5,
+   "courseCode": "ف103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 130,
+   "studentId": 1007,
+   "semesterId": 5,
+   "courseCode": "ك101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 131,
+   "studentId": 1007,
+   "semesterId": 5,
+   "courseCode": "ع3",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 132,
+   "studentId": 1007,
+   "semesterId": 6,
+   "courseCode": "ع2",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 133,
+   "studentId": 1007,
+   "semesterId": 6,
+   "courseCode": "ر102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 134,
+   "studentId": 1007,
+   "semesterId": 6,
+   "courseCode": "ر104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 135,
+   "studentId": 1007,
+   "semesterId": 6,
+   "courseCode": "ف104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 136,
+   "studentId": 1007,
+   "semesterId": 6,
+   "courseCode": "ف106",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 137,
+   "studentId": 1007,
+   "semesterId": 6,
+   "courseCode": "ك102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 138,
+   "studentId": 1007,
+   "semesterId": 6,
+   "courseCode": "ع4",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 139,
+   "studentId": 1007,
+   "semesterId": 7,
+   "courseCode": "ر211",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 140,
+   "studentId": 1007,
+   "semesterId": 7,
+   "courseCode": "ر213",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 141,
+   "studentId": 1007,
+   "semesterId": 7,
+   "courseCode": "ر215",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 142,
+   "studentId": 1007,
+   "semesterId": 7,
+   "courseCode": "ر231",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 143,
+   "studentId": 1007,
+   "semesterId": 7,
+   "courseCode": "ر233",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 144,
+   "studentId": 1007,
+   "semesterId": 7,
+   "courseCode": "ر235",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 145,
+   "studentId": 1007,
+   "semesterId": 8,
+   "courseCode": "ر212",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 146,
+   "studentId": 1007,
+   "semesterId": 8,
+   "courseCode": "ر214",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 147,
+   "studentId": 1007,
+   "semesterId": 8,
+   "courseCode": "ر216",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 148,
+   "studentId": 1007,
+   "semesterId": 8,
+   "courseCode": "ر232",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 149,
+   "studentId": 1007,
+   "semesterId": 8,
+   "courseCode": "ر234",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 150,
+   "studentId": 1007,
+   "semesterId": 8,
+   "courseCode": "ر218",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 151,
+   "studentId": 1007,
+   "semesterId": 9,
+   "courseCode": "ر231",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 152,
+   "studentId": 1007,
+   "semesterId": 9,
+   "courseCode": "ر233",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 153,
+   "studentId": 1007,
+   "semesterId": 9,
+   "courseCode": "ر235",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 154,
+   "studentId": 1008,
+   "semesterId": 3,
+   "courseCode": "ع1",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 155,
+   "studentId": 1008,
+   "semesterId": 3,
+   "courseCode": "ر101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 156,
+   "studentId": 1008,
+   "semesterId": 3,
+   "courseCode": "ر103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 157,
+   "studentId": 1008,
+   "semesterId": 3,
+   "courseCode": "ف101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 158,
+   "studentId": 1008,
+   "semesterId": 3,
+   "courseCode": "ف103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 159,
+   "studentId": 1008,
+   "semesterId": 3,
+   "courseCode": "ك101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 160,
+   "studentId": 1008,
+   "semesterId": 3,
+   "courseCode": "ع3",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 161,
+   "studentId": 1008,
+   "semesterId": 4,
+   "courseCode": "ع2",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 162,
+   "studentId": 1008,
+   "semesterId": 4,
+   "courseCode": "ر102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 163,
+   "studentId": 1008,
+   "semesterId": 4,
+   "courseCode": "ر104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 164,
+   "studentId": 1008,
+   "semesterId": 4,
+   "courseCode": "ف104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 165,
+   "studentId": 1008,
+   "semesterId": 4,
+   "courseCode": "ف106",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 166,
+   "studentId": 1008,
+   "semesterId": 4,
+   "courseCode": "ك102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 167,
+   "studentId": 1008,
+   "semesterId": 4,
+   "courseCode": "ع4",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 168,
+   "studentId": 1008,
+   "semesterId": 5,
+   "courseCode": "ر211",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 169,
+   "studentId": 1008,
+   "semesterId": 5,
+   "courseCode": "ر213",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 170,
+   "studentId": 1008,
+   "semesterId": 5,
+   "courseCode": "ر215",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 171,
+   "studentId": 1008,
+   "semesterId": 5,
+   "courseCode": "ر231",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 172,
+   "studentId": 1008,
+   "semesterId": 5,
+   "courseCode": "ر233",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 173,
+   "studentId": 1008,
+   "semesterId": 5,
+   "courseCode": "ر235",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 174,
+   "studentId": 1008,
+   "semesterId": 6,
+   "courseCode": "ر212",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 175,
+   "studentId": 1008,
+   "semesterId": 6,
+   "courseCode": "ر214",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 176,
+   "studentId": 1008,
+   "semesterId": 6,
+   "courseCode": "ر216",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 177,
+   "studentId": 1008,
+   "semesterId": 6,
+   "courseCode": "ر232",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 178,
+   "studentId": 1008,
+   "semesterId": 6,
+   "courseCode": "ر234",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 179,
+   "studentId": 1008,
+   "semesterId": 6,
+   "courseCode": "ر218",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 180,
+   "studentId": 1008,
+   "semesterId": 7,
+   "courseCode": "ر311",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 181,
+   "studentId": 1008,
+   "semesterId": 7,
+   "courseCode": "ر313",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 182,
+   "studentId": 1008,
+   "semesterId": 7,
+   "courseCode": "ر331",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 183,
+   "studentId": 1008,
+   "semesterId": 7,
+   "courseCode": "ر333",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 184,
+   "studentId": 1008,
+   "semesterId": 7,
+   "courseCode": "ر335",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 185,
+   "studentId": 1008,
+   "semesterId": 7,
+   "courseCode": "ر315",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 186,
+   "studentId": 1008,
+   "semesterId": 8,
+   "courseCode": "ر312",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 187,
+   "studentId": 1008,
+   "semesterId": 8,
+   "courseCode": "ر314",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 188,
+   "studentId": 1008,
+   "semesterId": 8,
+   "courseCode": "ر316",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 189,
+   "studentId": 1008,
+   "semesterId": 8,
+   "courseCode": "ر332",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 190,
+   "studentId": 1008,
+   "semesterId": 8,
+   "courseCode": "ر334",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 191,
+   "studentId": 1008,
+   "semesterId": 8,
+   "courseCode": "ر318",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 192,
+   "studentId": 1008,
+   "semesterId": 9,
+   "courseCode": "ر401",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 193,
+   "studentId": 1008,
+   "semesterId": 9,
+   "courseCode": "ر411",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 194,
+   "studentId": 1008,
+   "semesterId": 9,
+   "courseCode": "ر413",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 195,
+   "studentId": 1008,
+   "semesterId": 9,
+   "courseCode": "ر415",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 196,
+   "studentId": 1008,
+   "semesterId": 9,
+   "courseCode": "ر431",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 197,
+   "studentId": 1008,
+   "semesterId": 9,
+   "courseCode": "ر433",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 198,
+   "studentId": 1008,
+   "semesterId": 9,
+   "courseCode": "ر435",
+   "status": "Registered",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 199,
+   "studentId": 1009,
+   "semesterId": 1,
+   "courseCode": "ع1",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 200,
+   "studentId": 1009,
+   "semesterId": 1,
+   "courseCode": "ر101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 201,
+   "studentId": 1009,
+   "semesterId": 1,
+   "courseCode": "ر103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 202,
+   "studentId": 1009,
+   "semesterId": 1,
+   "courseCode": "ف101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 203,
+   "studentId": 1009,
+   "semesterId": 1,
+   "courseCode": "ف103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 204,
+   "studentId": 1009,
+   "semesterId": 1,
+   "courseCode": "ك101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 205,
+   "studentId": 1009,
+   "semesterId": 1,
+   "courseCode": "ع3",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 206,
+   "studentId": 1009,
+   "semesterId": 2,
+   "courseCode": "ع2",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 207,
+   "studentId": 1009,
+   "semesterId": 2,
+   "courseCode": "ر102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 208,
+   "studentId": 1009,
+   "semesterId": 2,
+   "courseCode": "ر104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 209,
+   "studentId": 1009,
+   "semesterId": 2,
+   "courseCode": "ف104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 210,
+   "studentId": 1009,
+   "semesterId": 2,
+   "courseCode": "ف106",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 211,
+   "studentId": 1009,
+   "semesterId": 2,
+   "courseCode": "ك102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 212,
+   "studentId": 1009,
+   "semesterId": 2,
+   "courseCode": "ع4",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 213,
+   "studentId": 1009,
+   "semesterId": 3,
+   "courseCode": "ر211",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 214,
+   "studentId": 1009,
+   "semesterId": 3,
+   "courseCode": "ر213",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 215,
+   "studentId": 1009,
+   "semesterId": 3,
+   "courseCode": "ر215",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 216,
+   "studentId": 1009,
+   "semesterId": 3,
+   "courseCode": "ر231",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 217,
+   "studentId": 1009,
+   "semesterId": 3,
+   "courseCode": "ر233",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 218,
+   "studentId": 1009,
+   "semesterId": 3,
+   "courseCode": "ر235",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 219,
+   "studentId": 1009,
+   "semesterId": 4,
+   "courseCode": "ر212",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 220,
+   "studentId": 1009,
+   "semesterId": 4,
+   "courseCode": "ر214",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 221,
+   "studentId": 1009,
+   "semesterId": 4,
+   "courseCode": "ر216",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 222,
+   "studentId": 1009,
+   "semesterId": 4,
+   "courseCode": "ر232",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 223,
+   "studentId": 1009,
+   "semesterId": 4,
+   "courseCode": "ر234",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 224,
+   "studentId": 1009,
+   "semesterId": 4,
+   "courseCode": "ر218",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 225,
+   "studentId": 1009,
+   "semesterId": 5,
+   "courseCode": "ر311",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 226,
+   "studentId": 1009,
+   "semesterId": 5,
+   "courseCode": "ر313",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 227,
+   "studentId": 1009,
+   "semesterId": 5,
+   "courseCode": "ر331",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 228,
+   "studentId": 1009,
+   "semesterId": 5,
+   "courseCode": "ر333",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 229,
+   "studentId": 1009,
+   "semesterId": 5,
+   "courseCode": "ر335",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 230,
+   "studentId": 1009,
+   "semesterId": 5,
+   "courseCode": "ر317",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 231,
+   "studentId": 1009,
+   "semesterId": 6,
+   "courseCode": "ر312",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 232,
+   "studentId": 1009,
+   "semesterId": 6,
+   "courseCode": "ر314",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 233,
+   "studentId": 1009,
+   "semesterId": 6,
+   "courseCode": "ر316",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 234,
+   "studentId": 1009,
+   "semesterId": 6,
+   "courseCode": "ر332",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 235,
+   "studentId": 1009,
+   "semesterId": 6,
+   "courseCode": "ر334",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 236,
+   "studentId": 1009,
+   "semesterId": 6,
+   "courseCode": "ر318",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 237,
+   "studentId": 1009,
+   "semesterId": 7,
+   "courseCode": "ر401",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 238,
+   "studentId": 1009,
+   "semesterId": 7,
+   "courseCode": "ر411",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 239,
+   "studentId": 1009,
+   "semesterId": 7,
+   "courseCode": "ر413",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 240,
+   "studentId": 1009,
+   "semesterId": 7,
+   "courseCode": "ر415",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 241,
+   "studentId": 1009,
+   "semesterId": 7,
+   "courseCode": "ر431",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 242,
+   "studentId": 1009,
+   "semesterId": 7,
+   "courseCode": "ر433",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 243,
+   "studentId": 1009,
+   "semesterId": 7,
+   "courseCode": "ر435",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 244,
+   "studentId": 1009,
+   "semesterId": 8,
+   "courseCode": "ر402",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 245,
+   "studentId": 1009,
+   "semesterId": 8,
+   "courseCode": "ر412",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 246,
+   "studentId": 1009,
+   "semesterId": 8,
+   "courseCode": "ر414",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 247,
+   "studentId": 1009,
+   "semesterId": 8,
+   "courseCode": "ر432",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 248,
+   "studentId": 1009,
+   "semesterId": 8,
+   "courseCode": "ر434",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 249,
+   "studentId": 1009,
+   "semesterId": 8,
+   "courseCode": "ر436",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 250,
+   "studentId": 1009,
+   "semesterId": 8,
+   "courseCode": "ر418",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 251,
+   "studentId": 1009,
+   "semesterId": 9,
+   "courseCode": "ر411",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 252,
+   "studentId": 1009,
+   "semesterId": 9,
+   "courseCode": "ر415",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 253,
+   "studentId": 1009,
+   "semesterId": 9,
+   "courseCode": "ر431",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 254,
+   "studentId": 1009,
+   "semesterId": 9,
+   "courseCode": "ر435",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 255,
+   "studentId": 1009,
+   "semesterId": 9,
+   "courseCode": "ر401",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 256,
+   "studentId": 1009,
+   "semesterId": 9,
+   "courseCode": "ر331",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 257,
+   "studentId": 1009,
+   "semesterId": 9,
+   "courseCode": "ر317",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 258,
+   "studentId": 1009,
+   "semesterId": 9,
+   "courseCode": "ع1",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 259,
+   "studentId": 1009,
+   "semesterId": 9,
+   "courseCode": "ع3",
+   "status": "Registered",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 260,
+   "studentId": 1010,
+   "semesterId": 3,
+   "courseCode": "ع1",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 261,
+   "studentId": 1010,
+   "semesterId": 3,
+   "courseCode": "ر101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 262,
+   "studentId": 1010,
+   "semesterId": 3,
+   "courseCode": "ر103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 263,
+   "studentId": 1010,
+   "semesterId": 3,
+   "courseCode": "ف101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 264,
+   "studentId": 1010,
+   "semesterId": 3,
+   "courseCode": "ف103",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 265,
+   "studentId": 1010,
+   "semesterId": 3,
+   "courseCode": "ك101",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 266,
+   "studentId": 1010,
+   "semesterId": 3,
+   "courseCode": "ع3",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 267,
+   "studentId": 1010,
+   "semesterId": 4,
+   "courseCode": "ع2",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 268,
+   "studentId": 1010,
+   "semesterId": 4,
+   "courseCode": "ر102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 269,
+   "studentId": 1010,
+   "semesterId": 4,
+   "courseCode": "ر104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 270,
+   "studentId": 1010,
+   "semesterId": 4,
+   "courseCode": "ف104",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 271,
+   "studentId": 1010,
+   "semesterId": 4,
+   "courseCode": "ف106",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 272,
+   "studentId": 1010,
+   "semesterId": 4,
+   "courseCode": "ك102",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 273,
+   "studentId": 1010,
+   "semesterId": 4,
+   "courseCode": "ع6",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 274,
+   "studentId": 1010,
+   "semesterId": 5,
+   "courseCode": "ر211",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 275,
+   "studentId": 1010,
+   "semesterId": 5,
+   "courseCode": "ر213",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 276,
+   "studentId": 1010,
+   "semesterId": 5,
+   "courseCode": "ر215",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 277,
+   "studentId": 1010,
+   "semesterId": 5,
+   "courseCode": "ر231",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 278,
+   "studentId": 1010,
+   "semesterId": 5,
+   "courseCode": "ر233",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 279,
+   "studentId": 1010,
+   "semesterId": 5,
+   "courseCode": "ر235",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 280,
+   "studentId": 1010,
+   "semesterId": 6,
+   "courseCode": "ر212",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 281,
+   "studentId": 1010,
+   "semesterId": 6,
+   "courseCode": "ر214",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 282,
+   "studentId": 1010,
+   "semesterId": 6,
+   "courseCode": "ر216",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 283,
+   "studentId": 1010,
+   "semesterId": 6,
+   "courseCode": "ر232",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 284,
+   "studentId": 1010,
+   "semesterId": 6,
+   "courseCode": "ر234",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 285,
+   "studentId": 1010,
+   "semesterId": 6,
+   "courseCode": "ر218",
+   "status": "Completed",
+   "attemptNo": 1
+  },
+  {
+   "enrollmentId": 286,
+   "studentId": 1010,
+   "semesterId": 7,
+   "courseCode": "ر215",
+   "status": "Completed",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 287,
+   "studentId": 1010,
+   "semesterId": 7,
+   "courseCode": "ر231",
+   "status": "Completed",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 288,
+   "studentId": 1010,
+   "semesterId": 7,
+   "courseCode": "ر233",
+   "status": "Completed",
+   "attemptNo": 2
+  },
+  {
+   "enrollmentId": 289,
+   "studentId": 1010,
+   "semesterId": 7,
+   "courseCode": "ر235",
+   "status": "Completed",
+   "attemptNo": 2
+  }
+ ],
+ "grades": [
+  {
+   "enrollmentId": 8,
+   "totalScore": 77,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 9,
+   "totalScore": 55,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 10,
+   "totalScore": 84,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 11,
+   "totalScore": 57,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 12,
+   "totalScore": 58,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 13,
+   "totalScore": 82,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 14,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 15,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 16,
+   "totalScore": 80,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 17,
+   "totalScore": 56,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 18,
+   "totalScore": 83,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 19,
+   "totalScore": 54,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 20,
+   "totalScore": 81,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 21,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 25,
+   "totalScore": 92,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 26,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 27,
+   "totalScore": 78,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 28,
+   "totalScore": 80,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 29,
+   "totalScore": 81,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 30,
+   "totalScore": 87,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 31,
+   "totalScore": 81,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 32,
+   "totalScore": 90,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 33,
+   "totalScore": 76,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 34,
+   "totalScore": 91,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 35,
+   "totalScore": 86,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 36,
+   "totalScore": 82,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 37,
+   "totalScore": 88,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 38,
+   "totalScore": 84,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 45,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 46,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 47,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 48,
+   "totalScore": 62,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 49,
+   "totalScore": 62,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 50,
+   "totalScore": 62,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 51,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 52,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 53,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 54,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 55,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 56,
+   "totalScore": 48,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 57,
+   "totalScore": 50,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 58,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 63,
+   "totalScore": 72,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 64,
+   "totalScore": 83,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 65,
+   "totalScore": 83,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 66,
+   "totalScore": 86,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 67,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 68,
+   "totalScore": 74,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 69,
+   "totalScore": 84,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 70,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 71,
+   "totalScore": 73,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 72,
+   "totalScore": 83,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 73,
+   "totalScore": 86,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 74,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 75,
+   "totalScore": 82,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 76,
+   "totalScore": 86,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 77,
+   "totalScore": 76,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 78,
+   "totalScore": 52,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 79,
+   "totalScore": 83,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 80,
+   "totalScore": 84,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 81,
+   "totalScore": 84,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 82,
+   "totalScore": 68,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 83,
+   "totalScore": 73,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 84,
+   "totalScore": 70,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 85,
+   "totalScore": 67,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 87,
+   "totalScore": 69,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 88,
+   "totalScore": 79,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 95,
+   "totalScore": 71,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 96,
+   "totalScore": 66,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 97,
+   "totalScore": 71,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 98,
+   "totalScore": 67,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 99,
+   "totalScore": 65,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 100,
+   "totalScore": 74,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 101,
+   "totalScore": 75,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 102,
+   "totalScore": 69,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 103,
+   "totalScore": 72,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 104,
+   "totalScore": 69,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 105,
+   "totalScore": 73,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 106,
+   "totalScore": 70,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 107,
+   "totalScore": 66,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 108,
+   "totalScore": 70,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 109,
+   "totalScore": 56,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 110,
+   "totalScore": 54,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 111,
+   "totalScore": 59,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 112,
+   "totalScore": 58,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 113,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 114,
+   "totalScore": 65,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 115,
+   "totalScore": 57,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 116,
+   "totalScore": 66,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 117,
+   "totalScore": 55,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 118,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 119,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 120,
+   "totalScore": 58,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 125,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 126,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 127,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 128,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 129,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 130,
+   "totalScore": 62,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 131,
+   "totalScore": 62,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 132,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 133,
+   "totalScore": 62,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 134,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 135,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 136,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 137,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 138,
+   "totalScore": 62,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 139,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 140,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 141,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 142,
+   "totalScore": 49,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 143,
+   "totalScore": 45,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 144,
+   "totalScore": 47,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 145,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 146,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 147,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 148,
+   "totalScore": 42,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 149,
+   "totalScore": 44,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 150,
+   "totalScore": 54,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 154,
+   "totalScore": 97,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 155,
+   "totalScore": 97,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 156,
+   "totalScore": 94,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 157,
+   "totalScore": 90,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 158,
+   "totalScore": 93,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 159,
+   "totalScore": 88,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 160,
+   "totalScore": 92,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 161,
+   "totalScore": 96,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 162,
+   "totalScore": 92,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 163,
+   "totalScore": 86,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 164,
+   "totalScore": 95,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 165,
+   "totalScore": 89,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 166,
+   "totalScore": 92,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 167,
+   "totalScore": 90,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 168,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 169,
+   "totalScore": 87,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 170,
+   "totalScore": 95,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 171,
+   "totalScore": 90,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 172,
+   "totalScore": 86,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 173,
+   "totalScore": 91,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 174,
+   "totalScore": 83,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 175,
+   "totalScore": 84,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 176,
+   "totalScore": 83,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 177,
+   "totalScore": 90,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 178,
+   "totalScore": 92,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 179,
+   "totalScore": 91,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 180,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 181,
+   "totalScore": 93,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 182,
+   "totalScore": 87,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 183,
+   "totalScore": 87,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 184,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 185,
+   "totalScore": 93,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 186,
+   "totalScore": 82,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 187,
+   "totalScore": 94,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 188,
+   "totalScore": 90,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 189,
+   "totalScore": 86,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 190,
+   "totalScore": 92,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 191,
+   "totalScore": 94,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 199,
+   "totalScore": 55,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 200,
+   "totalScore": 74,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 201,
+   "totalScore": 70,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 202,
+   "totalScore": 80,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 203,
+   "totalScore": 85,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 204,
+   "totalScore": 74,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 205,
+   "totalScore": 57,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 206,
+   "totalScore": 77,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 207,
+   "totalScore": 79,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 208,
+   "totalScore": 72,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 209,
+   "totalScore": 79,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 210,
+   "totalScore": 84,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 211,
+   "totalScore": 81,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 212,
+   "totalScore": 78,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 213,
+   "totalScore": 70,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 214,
+   "totalScore": 67,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 215,
+   "totalScore": 72,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 216,
+   "totalScore": 76,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 217,
+   "totalScore": 68,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 218,
+   "totalScore": 80,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 219,
+   "totalScore": 69,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 220,
+   "totalScore": 74,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 221,
+   "totalScore": 78,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 222,
+   "totalScore": 77,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 223,
+   "totalScore": 69,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 224,
+   "totalScore": 71,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 225,
+   "totalScore": 70,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 226,
+   "totalScore": 64,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 227,
+   "totalScore": 54,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 228,
+   "totalScore": 70,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 229,
+   "totalScore": 78,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 230,
+   "totalScore": 52,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 231,
+   "totalScore": 64,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 232,
+   "totalScore": 77,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 233,
+   "totalScore": 69,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 234,
+   "totalScore": 74,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 235,
+   "totalScore": 69,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 236,
+   "totalScore": 78,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 237,
+   "totalScore": 55,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 238,
+   "totalScore": 52,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 239,
+   "totalScore": 62,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 240,
+   "totalScore": 50,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 241,
+   "totalScore": 56,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 242,
+   "totalScore": 67,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 243,
+   "totalScore": 48,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 244,
+   "totalScore": 69,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 245,
+   "totalScore": 72,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 246,
+   "totalScore": 70,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 247,
+   "totalScore": 79,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 248,
+   "totalScore": 66,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 249,
+   "totalScore": 72,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 250,
+   "totalScore": 72,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 260,
+   "totalScore": 64,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 261,
+   "totalScore": 64,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 262,
+   "totalScore": 66,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 263,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 264,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 265,
+   "totalScore": 64,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 266,
+   "totalScore": 64,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 267,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 268,
+   "totalScore": 63,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 269,
+   "totalScore": 64,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 270,
+   "totalScore": 62,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 271,
+   "totalScore": 50,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 272,
+   "totalScore": 64,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 273,
+   "totalScore": 61,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 274,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 275,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 276,
+   "totalScore": 46,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 277,
+   "totalScore": 53,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 278,
+   "totalScore": 51,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 279,
+   "totalScore": 45,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 280,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 281,
+   "totalScore": 45,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 282,
+   "totalScore": 41,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 283,
+   "totalScore": 41,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 284,
+   "totalScore": 54,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 285,
+   "totalScore": 46,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 286,
+   "totalScore": 60,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 287,
+   "totalScore": 40,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 288,
+   "totalScore": 44,
+   "maxScore": 100,
+   "published": true
+  },
+  {
+   "enrollmentId": 289,
+   "totalScore": 46,
+   "maxScore": 100,
+   "published": true
+  }
+ ],
+ "academicWarnings": [
+  {
+   "warningId": 1,
+   "studentId": 1004,
+   "semesterId": 8,
+   "level": 1,
+   "cgpaAtIssue": 0.91,
+   "article": 22,
+   "status": "Active"
+  },
+  {
+   "warningId": 2,
+   "studentId": 1007,
+   "semesterId": 7,
+   "level": 1,
+   "cgpaAtIssue": 0.91,
+   "article": 22,
+   "status": "Superseded"
+  },
+  {
+   "warningId": 3,
+   "studentId": 1007,
+   "semesterId": 8,
+   "level": 2,
+   "cgpaAtIssue": 0.81,
+   "article": 22,
+   "status": "Active"
+  },
+  {
+   "warningId": 4,
+   "studentId": 1010,
+   "semesterId": 5,
+   "level": 1,
+   "cgpaAtIssue": 0.92,
+   "article": 22,
+   "status": "Superseded"
+  },
+  {
+   "warningId": 5,
+   "studentId": 1010,
+   "semesterId": 6,
+   "level": 2,
+   "cgpaAtIssue": 0.74,
+   "article": 22,
+   "status": "Superseded"
+  },
+  {
+   "warningId": 6,
+   "studentId": 1010,
+   "semesterId": 7,
+   "level": 3,
+   "cgpaAtIssue": 0.75,
+   "article": 22,
+   "status": "Active"
+  }
+ ],
+ "improvementPlans": [
+  {
+   "planId": 1,
+   "studentId": 1007,
+   "advisorId": 1,
+   "status": "Active",
+   "goal": "رفع المعدل التراكمي إلى 1.00 أو أكثر بنهاية الفصل",
+   "startDate": "2026-09-19",
+   "reviewDate": "2027-01-14",
+   "justification": "مراقبة أكاديمية بعد الإنذار الثاني: إعادة مقررات المستوى الثاني الراسبة في حدود 14 ساعة.",
+   "createdAt": "2026-09-16",
+   "outcome": null,
+   "note": null,
+   "closedAt": null,
+   "items": [
+    {
+     "itemId": 1,
+     "kind": "retake",
+     "title": "إعادة مقرر: استاتيكا (2) ر231",
+     "reason": "لم يتم اجتيازه، ومتطلب سابق لمقررات المستوى الثالث",
+     "semesterId": 9
+    },
+    {
+     "itemId": 2,
+     "kind": "retake",
+     "title": "إعادة مقرر: ديناميكا (2) ر233",
+     "reason": "لم يتم اجتيازه، ومتطلب سابق لمقرر ر232",
+     "semesterId": 9
+    },
+    {
+     "itemId": 3,
+     "kind": "load",
+     "title": "التسجيل في حدود 14 ساعة فقط",
+     "reason": "مراقبة أكاديميًا بعد الإنذار الثاني (مادة 22)",
+     "semesterId": 9
+    },
+    {
+     "itemId": 4,
+     "kind": "meeting",
+     "title": "لقاء متابعة مع المرشد",
+     "reason": "مراجعة نتائج منتصف الفصل",
+     "semesterId": 9
+    }
+   ]
+  }
+ ],
+ "meetings": [
+  {
+   "meetingId": 1,
+   "studentId": 1004,
+   "advisorId": 1,
+   "requestedBy": "student",
+   "status": "pending",
+   "scheduledAt": "2026-12-28T11:00:00",
+   "type": "حضوري",
+   "location": "مكتب المرشد - 214",
+   "topic": "مناقشة الإنذار الأكاديمي وخطة الفصل",
+   "notes": []
+  },
+  {
+   "meetingId": 2,
+   "studentId": 1007,
+   "advisorId": 1,
+   "requestedBy": "advisor",
+   "status": "scheduled",
+   "scheduledAt": "2026-12-27T10:00:00",
+   "type": "حضوري",
+   "location": "مكتب المرشد - 214",
+   "topic": "متابعة خطة التحسين - منتصف الفصل",
+   "notes": []
+  },
+  {
+   "meetingId": 3,
+   "studentId": 1005,
+   "advisorId": 1,
+   "requestedBy": "student",
+   "status": "completed",
+   "scheduledAt": "2026-10-20T12:00:00",
+   "type": "عن بعد",
+   "location": "Microsoft Teams",
+   "topic": "الانسحاب من ر232 وتأثيره على ر333",
+   "notes": [
+    {
+     "noteId": 1,
+     "text": "تم توضيح أن ر333 متوقف على اجتياز ر232، ويُسجل ر232 في الفصل الثاني.",
+     "visibleToStudent": true,
+     "createdAt": "2026-10-20T12:40:00"
+    }
+   ]
+  },
+  {
+   "meetingId": 4,
+   "studentId": 1003,
+   "advisorId": 1,
+   "requestedBy": "student",
+   "status": "cancelled",
+   "scheduledAt": "2026-11-05T09:00:00",
+   "type": "حضوري",
+   "location": "مكتب المرشد - 214",
+   "topic": "استفسار عن المقررات الاختيارية",
+   "notes": []
+  }
+ ],
+ "advisingNotes": [
+  {
+   "noteId": 1,
+   "studentId": 1009,
+   "advisorId": 1,
+   "visibleToStudent": true,
+   "createdAt": "2026-09-14",
+   "text": "تمت الموافقة على تسجيل 22 ساعة في الفصل الأخير بموافقة مجلس الكلية (مادة 14)."
+  },
+  {
+   "noteId": 2,
+   "studentId": 1002,
+   "advisorId": 1,
+   "visibleToStudent": true,
+   "createdAt": "2026-09-10",
+   "text": "باقٍ للإعادة بالمستوى الأول، ويُسجل المقررات الراسبة أولًا (مادة 10)."
+  }
+ ],
+ "notifications": [
+  {
+   "notificationId": 1,
+   "userRole": "student",
+   "studentId": 1004,
+   "type": "Warning",
+   "isRead": false,
+   "createdAt": "2026-06-20T09:00:00",
+   "title": "إنذار أكاديمي أول",
+   "body": "معدلك التراكمي أقل من 1.00 (مادة 22). الحد الأقصى للتسجيل 14 ساعة (مادة 14)."
+  },
+  {
+   "notificationId": 2,
+   "userRole": "student",
+   "studentId": 1007,
+   "type": "ImprovementPlan",
+   "isRead": false,
+   "createdAt": "2026-09-16T10:00:00",
+   "title": "خطة تحسين جديدة",
+   "body": "أضاف مرشدك الأكاديمي خطة تحسين لهذا الفصل."
+  },
+  {
+   "notificationId": 3,
+   "userRole": "advisor",
+   "advisorId": 1,
+   "type": "MeetingRequest",
+   "isRead": false,
+   "createdAt": "2026-12-20T15:30:00",
+   "title": "طلب لقاء جديد",
+   "body": "مريم حاتم العشري طلبت لقاء إرشادي يوم 28 ديسمبر."
+  }
+ ],
+ "withdrawalRequests": [
+  {
+   "requestId": 1,
+   "studentId": 1005,
+   "semesterId": 8,
+   "courseCode": "ر232",
+   "status": "Approved",
+   "reason": "ظروف صحية بعذر مقبول",
+   "submittedAt": "2026-03-15",
+   "decidedAt": "2026-03-22",
+   "article": 15
+  }
+ ],
+ "apiEndpoints": [
+  {
+   "method": "POST",
+   "path": "/auth/login",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/me",
+   "roles": [
+    "student"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/{id}",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/{id}/dashboard",
+   "roles": [
+    "student"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/{id}/transcript",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/{id}/study-plan",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/{id}/progress",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/{id}/risks",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/{id}/warnings",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/{id}/improvement-plans",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/students/{id}/improvement-plans",
+   "roles": [
+    "advisor"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/improvement-plans/{planId}",
+   "roles": [
+    "advisor"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/improvement-plans/{planId}/close",
+   "roles": [
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/students/{id}/registration",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/registration/eligible",
+   "roles": [
+    "student"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/registration-requests",
+   "roles": [
+    "student"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/courses",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/programs",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/advisor/students",
+   "roles": [
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/advisor/dashboard",
+   "roles": [
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/meetings",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/meetings",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/notifications",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/notifications/{id}/read",
+   "roles": [
+    "student",
+    "advisor"
+   ]
+  }
+ ]
 }

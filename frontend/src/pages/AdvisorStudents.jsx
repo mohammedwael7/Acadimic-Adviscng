@@ -12,7 +12,7 @@ import "./AdvisorStudent.css";
 
 شكل الرد المتوقع:
 {
-  items: [{ id, name, program, level, gpa, standing: { label, type } }],
+  items: [{ id, code, name, program, level, gpa, standing: { label, type } }],
   total, assignedTotal, page, pageSize,
   filters: { programs: [], levels: [], standings: [] }
 }
@@ -107,7 +107,7 @@ function AdvisorStudents() {
               {items.map((s) => (
                 <tr key={s.id}>
                   <td className="stu-name">{s.name}</td>
-                  <td>{s.id}</td>
+                  <td>{s.code}</td>
                   <td>{s.program || "—"}</td>
                   <td>{s.level}</td>
                   <td>{s.gpa}</td>
@@ -129,7 +129,7 @@ function AdvisorStudents() {
             title: s.name,
             badge: s.standing,
             meta: [
-              `الرقم الجامعي: ${s.id}`,
+              `الرقم الجامعي: ${s.code}`,
               `البرنامج: ${s.program || "—"}`,
               `المستوى: ${s.level}`,
               `المعدل التراكمي: ${s.gpa}`,

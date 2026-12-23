@@ -2,7 +2,7 @@
 
 // true = بيانات ثابتة زي التصميم (مؤقتًا) | false = من الـ service والباك
 // بيأثر على سجل الطالب وتاب السجل عند المرشد مع بعض
-export const USE_STATIC = true;
+export const USE_STATIC = false;
 
 const c = (code, name, score, points, grade, status = "passed") => ({
   id: code, code, name, hours: 3, max: 100, min: 60, score, points, grade, status,
