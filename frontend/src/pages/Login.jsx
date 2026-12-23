@@ -1,21 +1,18 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Eye, EyeOff, Lock, User } from "lucide-react";
 import Footer from "../components/Footer";
-import { login } from "../services/authService";
-import { useAuth } from "../context/AuthContext";
+import { useSignIn } from "../hooks/useSignIn";
+import { loginStudent } from "../services/auth";
 import logo from "../assets/logo.jpg";
 import background from "../assets/background.jpg";
 import "./Login.css";
 
 function Login() {
-  const navigate = useNavigate();
-  const { loginUser } = useAuth();
+  const { submit, busy, error, clearError } = useSignIn(loginStudent);
   const [form, setForm] = useState({ nationalId: "", studentCode: "" });
   const [errors, setErrors] = useState({});
   const [showId, setShowId] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [serverError, setServerError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -23,28 +20,17 @@ function Login() {
     const clean = name === "nationalId" ? value.replace(/\D/g, "").slice(0, 14) : value;
     setForm({ ...form, [name]: clean });
     setErrors({ ...errors, [name]: "" });
-    setServerError("");
+    clearError();
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
     const newErrors = {};
     if (!/^\d{14}$/.test(form.nationalId)) newErrors.nationalId = "الرقم القومي يجب أن يتكون من 14 رقمًا";
     if (!form.studentCode.trim()) newErrors.studentCode = "من فضلك أدخل كود الطالب";
     setErrors(newErrors);
-    if (Object.keys(newErrors).length) return;
-
-    try {
-      setLoading(true);
-      const data = await login(form);
-      loginUser(data.token, data.student);
-      navigate("/dashboard");
-    } catch (err) {
-      setServerError(err.response?.data?.message || "بيانات الدخول غير صحيحة");
-    } finally {
-      setLoading(false);
-    }
+    if (!Object.keys(newErrors).length) submit({ ...form, studentCode: form.studentCode.trim() });
   };
 
   return (
@@ -56,12 +42,18 @@ function Login() {
 
         <div className="login-form-side">
           <form className="login-form" onSubmit={handleSubmit} noValidate>
-            <h3 className="login-title">تسجيل دخول الطالب</h3>
+            <h1 className="login-title">تسجيل دخول الطالب</h1>
 
-            {serverError && <div className="alert-error">{serverError}</div>}
+            {error && (
+              <div className="alert-error" role="alert">
+                {error.message}
+              </div>
+            )}
 
             <div className="field">
-              <label className="field-label" htmlFor="nationalId">الرقم القومي</label>
+              <label className="field-label" htmlFor="nationalId">
+                الرقم القومي
+              </label>
               <div className="field-box">
                 <Lock size={18} className="field-icon" />
                 <input
@@ -87,7 +79,9 @@ function Login() {
             </div>
 
             <div className="field">
-              <label className="field-label" htmlFor="studentCode">كود الطالب</label>
+              <label className="field-label" htmlFor="studentCode">
+                كود الطالب
+              </label>
               <div className="field-box">
                 <User size={18} className="field-icon" />
                 <input
@@ -103,13 +97,15 @@ function Login() {
               {errors.studentCode && <span className="field-error">{errors.studentCode}</span>}
             </div>
 
-            <Link to="/get-code" className="login-link">الحصول على الكود</Link>
+            <Link to="/get-code" className="login-link">
+              الحصول على الكود
+            </Link>
 
-            <button type="submit" className="app-btn app-btn-dark login-submit" disabled={loading}>
-              {loading ? "جاري الدخول..." : "تسجيل الدخول"}
+            <button type="submit" className="btn btn-dark login-submit" disabled={busy}>
+              {busy ? "جاري الدخول..." : "تسجيل الدخول"}
             </button>
-            <Link to="/advisor/login" className="app-btn app-btn-outline login-submit login-alt">
-                تسجيل الدخول كمرشد
+            <Link to="/advisor/login" className="btn btn-outline login-submit login-alt">
+              تسجيل الدخول كمرشد
             </Link>
           </form>
         </div>

@@ -1,320 +1,229 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import {
-  ClipboardCheck, Award, ClipboardList, GraduationCap, ShieldCheck,
-  ChevronLeft , CalendarPlus, PenLine, FileText,
-  Check, Clock,
+  CalendarDays,
+  CalendarPlus,
+  ChevronLeft,
+  ClipboardCheck,
+  ClipboardList,
+  FileText,
+  PenLine,
 } from "lucide-react";
-import { getDashboard } from "../services/dashboardService";
+import { Link } from "react-router-dom";
+import { CODE, CREDITS, byCourse, status } from "../components/academic/courseColumns";
+import {
+  Actions,
+  Badge,
+  Button,
+  Card,
+  Details,
+  Empty,
+  Loaded,
+  Page,
+  Progress,
+  Steps,
+  Table,
+  Tiles,
+} from "../components/ui";
+import { useApi } from "../hooks/useApi";
+import { getDashboard } from "../services/students";
+import {
+  creditsText,
+  dateText,
+  dateTimeText,
+  gpaText,
+  levelName,
+  outOfFive,
+  semesterName,
+} from "../utils/format";
+import { CATEGORY_NAME, STANDING } from "../utils/labels";
 import "./Dashboard.css";
 
-/* شكل البيانات المتوقعة من الباك (الأسماء افتراضية، لازم تتأكدي منها):
-{
-  student: { firstName, level, department, semester, year },
-  registration: { open, deadline, statusLabel, draftHours, maxHours,
-                  steps: [{ title, state: "done" | "current" | "todo", label }] },
-  summary: { gpa, earnedHours, progressPercent, academicStatus: { label, type } },
-  graduation: { earned, total, requirements: { university, college, major, project } },
-      // كل requirement: { done, total }
-  plan: { earned, inProgress, remaining, planned },
-  currentCourses: [{ id, name, code, hours, status: { label, type } }],
-  meeting: { advisor, date, place, note } | null,
-  support: { hasWarning, message, warningTitle } ,
-  transcript: { lastSemester, semesterGpa, semesterHours, gpa }
-}
-*/
-
-const val = (v, suffix = "") => (v === undefined || v === null ? "" : `${v}${suffix}`);
-
-const GRAD_ROWS = [
-  { key: "university", label: "متطلبات الجامعة" },
-  { key: "college", label: "متطلبات الكلية" },
-  { key: "major", label: "متطلبات التخصص" },
-  { key: "project", label: "مشروع التخرج" },
-
+const QUICK = [
+  { label: "تسجيل المقررات", to: "/course-registration", icon: PenLine },
+  { label: "الخطة الدراسية", to: "/study-plan", icon: ClipboardList },
+  { label: "السجل الأكاديمي", to: "/transcript", icon: FileText },
+  { label: "طلب اجتماع", to: "/advising/request", icon: CalendarPlus },
 ];
 
-
-const REG_STEPS = [
-  { key: "review", title: "مراجعة الخطة والمتطلبات", icon: "check" },
-  { key: "select", title: "اختيار المقررات", icon: "clock" },
-  { key: "submit", title: "إرسال الطلب للمرشد", icon: "dot" },
-];
-
-const PLAN_TILES = [
-  { key: "earned", label: "مكتسبة", color: "var(--success)" },
-  { key: "inProgress", label: "قيد الدراسة", color: "var(--primary)" },
-  { key: "remaining", label: "متبقية دون تسجيل", color: "var(--text-muted)" },
-  { key: "planned", label: "مخطط لها", color: "var(--accent)" },
-];
-
-const QUICK_ACTIONS = [
-  { label: "تسجيل المقررات", path: "/course-registration", icon: PenLine },
-  { label: "الخطة الدراسية", path: "/study-plan", icon: ClipboardList },
-  { label: "السجل الأكاديمي", path: "/transcript", icon: FileText },
-  { label: "طلب اجتماع", path: "/advising", icon: CalendarPlus },
-];
-
-
-
-function SectionHead({ title, to }) {
+function NextStep({ registration: r }) {
+  if (r.state !== "Open" || r.request?.status === "Confirmed") return null;
+  const started = Boolean(r.request);
+  const to = r.type === "Summer" ? "/summer-registration" : "/course-registration";
   return (
-    <div className="dash-head">
-      <h3>{title}</h3>
-      {to && (
-        <Link to={to} className="dash-link">
-          عرض الكل <ChevronLeft size={14} />
-        </Link>
-      )}
-    </div>
-  );
-}
-
-function Badge({ type = "muted", children }) {
-  return <span className={`badge badge-${type}`}>{children}</span>;
-}
-
-function Progress({ percent }) {
-  return (
-    <div className="progress">
-      <div className="progress-fill" style={{ width: `${percent}%` }} />
-    </div>
-  );
-}
-
-function StepIcon({ icon }) {
-  if (icon === "check") return <span className="reg-dot reg-dot-done"><Check size={14} /></span>;
-  if (icon === "clock") return <span className="reg-dot reg-dot-current"><Clock size={14} /></span>;
-  return <span className="reg-dot reg-dot-todo"><span className="reg-dot-inner" /></span>;
-}
-
-function InfoRow({ label, value }) {
-  return (
-    <div className="info-row">
-      <span className="info-label">{label}</span>
-      <span className="info-value">{value}</span>
-    </div>
-  );
-}
-
-
-
-function Dashboard() {
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    getDashboard()
-      .then(setData)
-      .catch(() => setData(null)); // لحد ما الباك يجهز الصفحة بتفضل فاضية
-  }, []);
-
-  const student = data?.student;
-  const reg = data?.registration;
-  const summary = data?.summary;
-  const grad = data?.graduation;
-  const plan = data?.plan;
-  const courses = data?.currentCourses ?? [];
-  const meeting = data?.meeting;
-  const transcript = data?.transcript;
-
-  const metaLine = [
-    student?.level,
-    student?.department,
-    student?.semester,
-    student?.year,
-  ].filter(Boolean).join(" · ");
-
-  return (
-    <div className="dash">
-      {/* العنوان */}
+    <section className="next-step">
+      <span className="next-step-icon">
+        <ClipboardCheck size={26} />
+      </span>
       <div>
-        <h1 className="dash-title">الرئيسية</h1>
-        <p className="dash-sub">نظرة شاملة على مسيرتك الأكاديمية</p>
-      </div>
-
-      <div>
-        <h2 className="dash-welcome">
-          أهلًا {student?.firstName ?? ""}، مسيرتك الأكاديمية بين يديك
+        <small>مطلوب منك الآن</small>
+        <h2>
+          {started ? "أكمل تسجيل مقررات الفصل الجديد" : `التسجيل في ${semesterName(r.semester)} متاح الآن`}
         </h2>
-        <p className="dash-sub">{metaLine}</p>
-      </div>
-
-      
-      
-              {/* البانر: ثابت دايمًا، والتاريخ بس بيتغير */}
-      <section className="banner">
-        <span className="banner-icon"><ClipboardCheck size={26} /></span>
-        <div className="banner-text">
-          <small>مطلوب منك الآن</small>
-          <h3>أكمل تسجيل مقررات الفصل الجديد</h3>
-         <p>
-            فترة التسجيل مفتوحة حتى {reg?.deadline ?? ""}. راجع اختياراتك وأرسلها للمرشد.
-         </p>
-        </div>
-        <Link to="/course-registration" className="app-btn app-btn-accent banner-btn">
-          استكمال التسجيل <ChevronLeft size={14} />
-        </Link>
-      </section>
-
-      {/* الكروت الأربعة */}
-      <div className="stats">
-        <div className="stat-card">
-          <strong>{val(summary?.gpa)}</strong>
-          <span><i><Award size={18} /></i> المعدل التراكمي</span>
-        </div>
-        <div className="stat-card">
-          <strong>{val(summary?.earnedHours)}</strong>
-          <span><i><ClipboardList size={18} /></i> الساعات المكتسبة</span>
-        </div>
-        <div className="stat-card">
-          <strong>{val(summary?.progressPercent, "%")}</strong>
-          <span><i><GraduationCap size={18} /></i> التقدم نحو التخرج</span>
-        </div>
-        <div className="stat-card">
-          <strong className={`status-${summary?.academicStatus?.type ?? ""}`}>
-            {val(summary?.academicStatus?.label)}
-          </strong>
-          <span><i><ShieldCheck size={18} /></i> الحالة الأكاديمية</span>
-        </div>
-      </div>
-
-      {/* متطلبات التخرج | تسجيل المقررات */}
-      <div className="grid-2">
-        <section className="card">
-          <SectionHead title="متطلبات التخرج" to="/graduation-progress" />
-          <p className="big-line">
-            {grad ? `${val(grad.earned)} من ${val(grad.total)} ساعة معتمدة` : ""}
-          </p>
-          {GRAD_ROWS.map(({ key, label }) => {
-            const r = grad?.requirements?.[key];
-            const percent = r?.total ? Math.round((r.done / r.total) * 100) : 0;
-            return (
-              <div className="req-row" key={key}>
-                <div className="req-top">
-                  <span>{label}{r ? ` · ${r.done} / ${r.total} ساعة` : ""}</span>
-                  <small>{percent}%</small>
-                </div>
-                <Progress percent={percent} />
-              </div>
-            );
-          })}
-        </section>
-
-                <section className="card">
-          <SectionHead title="تسجيل المقررات" to="/course-registration" />
-
-          <div className="reg-badge-slot">
-            {reg?.statusLabel && <Badge type="success">{reg.statusLabel}</Badge>}
-          </div>
-
-          <p className="draft-line">مسودة التسجيل · 15 من 18 ساعة مسموحة</p>
-          <p className="note">أكمل اختيار مقرراتك ثم أرسل الطلب لاعتماده.</p>
-
-           <ul className="reg-stepper">
-            {REG_STEPS.map(({ key, title, icon }) => {
-              const state = reg?.steps?.[key];
-              return (
-                <li className="reg-step" key={key}>
-                  <StepIcon icon={icon} />
-                  <div className="reg-step-text">
-                    <strong>{title}</strong>
-                    <small>{state === "done" ? "مكتمل" : ""}</small>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-
-          <Link to="/course-registration" className="app-btn app-btn-accent card-btn">
-            متابعة التسجيل <ChevronLeft size={14} />
-          </Link>
-        </section>
-
-      </div>
-
-      {/* نظرة على الخطة الدراسية */}
-      <section className="card">
-        <SectionHead title="نظرة على الخطة الدراسية" to="/study-plan" />
-        <div className="plan-tiles">
-          {PLAN_TILES.map((t) => (
-            <div className="plan-tile" key={t.key}>
-              <span><i className="dot" style={{ background: t.color }} /> {t.label}</span>
-              <strong>{val(plan?.[t.key])}</strong>
-            </div>
-          ))}
-        </div>
-        <p className="note">الخطة توضح توزيع المقررات؛ السجل الأكاديمي يعرض النتائج المعتمدة فقط.</p>
-      </section>
-
-      {/* مقررات الفصل الحالي */}
-      <section className="card">
-        <SectionHead title="مقررات الفصل الحالي" to="/courses" />
-        <div className="table-wrap">
-          <table className="courses-table">
-            <thead>
-              <tr>
-                <th>اسم المقرر</th>
-                <th>كود المقرر</th>
-                <th>الساعات</th>
-                <th>الحالة</th>
-              </tr>
-            </thead>
-            <tbody>
-              {courses.map((c) => (
-                <tr key={c.id ?? c.code}>
-                  <td>{c.name}</td>
-                  <td>{c.code}</td>
-                  <td>{val(c.hours)} ساعات</td>
-                  <td><Badge type={c.status?.type}>{c.status?.label}</Badge></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {courses.length === 0 && <p className="empty">لا توجد مقررات</p>}
-        </div>
-      </section>
-
-           {/* اجتماعك الإرشادي القادم */}
-      <section className="card">
-        <SectionHead title="اجتماعك الإرشادي القادم" to="/advising" />
-        <InfoRow label="المرشد الأكاديمي" value={val(meeting?.advisor)} />
-        <InfoRow label="الموعد" value={val(meeting?.date)} />
-        <InfoRow label="المكان" value={val(meeting?.place)} />
-        <p className="note">
-          توصية المرشد: وازن بين المقررات النظرية والتطبيقية، وراجع المتطلبات السابقة.
+        <p>
+          {started
+            ? `فترة التسجيل مفتوحة حتى ${dateText(r.closesAt)}. راجع اختياراتك وأكّد التسجيل.`
+            : "ابدأ باختيار المقررات المناسبة لخطتك الدراسية."}
         </p>
-        <div className="card-btn-row">
-          <Link to="/advising" className="app-btn app-btn-outline">
-            إدارة الاجتماعات <ChevronLeft size={14} />
-          </Link>
-        </div>
-      </section>
+      </div>
+      <Button variant="accent" arrow to={to}>
+        {started ? "استكمال التسجيل" : "ابدأ تسجيل المقررات"}
+      </Button>
+    </section>
+  );
+}
 
-      {/* ملخص السجل الأكاديمي */}
-      <section className="card">
-        <SectionHead title="ملخص السجل الأكاديمي" to="/transcript" />
-        <InfoRow label="آخر فصل مكتمل" value={val(transcript?.lastSemester)} />
-        <InfoRow label="معدل الفصل" value={transcript ? `${val(transcript.semesterGpa)} / 4.00` : ""} />
-        <InfoRow label="الساعات المكتسبة في الفصل" value={transcript ? `${val(transcript.semesterHours)} ساعة` : ""} />
-        <InfoRow label="المعدل التراكمي" value={val(transcript?.gpa)} />
-      </section>
+function RegistrationCard({ registration: r }) {
+  const credits = r.selected.reduce((sum, c) => sum + c.credits, 0);
+  const isConfirmed = r.request?.status === "Confirmed";
+  const isDraft = r.request?.status === "Draft";
+  return (
+    <Card title="تسجيل المقررات" to="/course-registration">
+      <Badge
+        {...(r.state === "Open" ? { text: "التسجيل مفتوح", type: "success" } : { text: "التسجيل مغلق" })}
+      />
+      <p className="big-line">
+        {isConfirmed
+          ? `تم التسجيل · ${creditsText(credits)}`
+          : isDraft
+            ? `مسودة التسجيل · ${credits} من ${r.maxCredits} ساعة مسموحة`
+            : "لم تبدأ التسجيل بعد"}
+      </p>
+      <Steps
+        steps={[
+          { title: "اختيار المقررات", state: isConfirmed ? "done" : isDraft ? "current" : "todo" },
+          { title: "تأكيد التسجيل", state: isConfirmed ? "done" : "todo" },
+        ]}
+      />
+    </Card>
+  );
+}
 
-      {/* إجراءات سريعة */}
-      <section className="card">
-        <h3 className="dash-head-solo">إجراءات سريعة</h3>
+function Home({ data: d }) {
+  const { registration: r, progress, plan, nextMeeting: meeting, lastSemester: last } = d;
+  const isConfirmed = r.request?.status === "Confirmed";
+  return (
+    <>
+      <div>
+        <h2 className="welcome">أهلًا {d.fullName.split(" ")[0]}، مسيرتك الأكاديمية بين يديك</h2>
+        <p className="muted">
+          {[
+            `المستوى ${levelName(d.level)}`,
+            d.programName ?? `شعبة ${d.divisionName}`,
+            semesterName(r.semester),
+          ].join(" · ")}
+        </p>
+      </div>
+      <NextStep registration={r} />
+      <Tiles
+        items={[
+          { label: "المعدل التراكمي", value: gpaText(d.cgpa), color: "var(--accent)" },
+          { label: "الساعات المكتسبة", value: progress.totalEarned, color: "var(--success)" },
+          { label: "التقدم نحو التخرج", value: `${Math.round(progress.percent)}%` },
+          {
+            label: "الحالة الأكاديمية",
+            value: STANDING[d.standing].text,
+            color: `var(--${STANDING[d.standing].type})`,
+          },
+        ]}
+      />
+      <div className="split">
+        <Card title="متطلبات التخرج" to="/academic-profile">
+          <p className="big-line">
+            {progress.totalEarned} من {progress.totalRequired} ساعة معتمدة
+          </p>
+          {progress.categories.map((c) => (
+            <Progress
+              key={c.code}
+              label={`${CATEGORY_NAME[c.code]} · ${c.earned} / ${c.required} ساعة`}
+              percent={(c.earned / c.required) * 100}
+            />
+          ))}
+          <Progress
+            label={`بحث ومقال (ضمن التخصص) · ${progress.research.earned} / ${progress.research.required} ساعة`}
+            percent={(progress.research.earned / progress.research.required) * 100}
+          />
+        </Card>
+        <RegistrationCard registration={r} />
+      </div>
+      <Card title="نظرة على الخطة الدراسية" to="/study-plan">
+        <Tiles
+          items={[
+            { label: "مكتسبة", value: plan.earned, color: "var(--success)" },
+            { label: "قيد الدراسة", value: plan.inProgress },
+            { label: "متبقية دون تسجيل", value: plan.remaining, color: "var(--text-muted)" },
+            { label: "مخطط لها", value: plan.planned, color: "var(--accent)" },
+          ]}
+        />
+        <p className="muted">الخطة توضح توزيع المقررات؛ السجل الأكاديمي يعرض النتائج المعتمدة فقط.</p>
+      </Card>
+      <Card title={isConfirmed ? "مقررات الفصل الحالي" : "المقررات المختارة للفصل الحالي"} to="/courses">
+        {r.selected.length ? (
+          <Table
+            label="المقررات"
+            rows={r.selected}
+            rowKey={byCourse}
+            columns={[
+              { head: "اسم المقرر", main: true, cell: (c) => c.name },
+              CODE,
+              CREDITS,
+              isConfirmed ? status("قيد الدراسة", "info") : status("مختارة", "success"),
+            ]}
+          />
+        ) : (
+          <Empty icon={CalendarDays} title="لم تسجل أي مقررات بعد" text="تظهر المقررات هنا بعد اختيارها." />
+        )}
+      </Card>
+      {meeting && (
+        <Card title="اجتماعك الإرشادي القادم" to="/advising">
+          <Details
+            rows={[
+              ["المرشد الأكاديمي", meeting.advisorName],
+              ["الموعد", dateTimeText(meeting.scheduledAt)],
+              ["المكان", meeting.location],
+              ["ملاحظة المرشد", meeting.advisorNote],
+            ]}
+          />
+          <Actions>
+            <Button arrow to="/advising">
+              إدارة الاجتماعات
+            </Button>
+          </Actions>
+        </Card>
+      )}
+      {last && (
+        <Card title="ملخص السجل الأكاديمي" to="/transcript">
+          <Details
+            rows={[
+              ["آخر فصل مكتمل", semesterName(last)],
+              ["معدل الفصل", outOfFive(last.semester.gpa)],
+              ["الساعات المكتسبة في الفصل", creditsText(last.semester.earnedCredits)],
+              ["ساعات المعدل", creditsText(d.gpaCredits)],
+            ]}
+          />
+        </Card>
+      )}
+      <Card title="إجراءات سريعة">
         <div className="quick">
-          {QUICK_ACTIONS.map(({ label, path, icon: Icon }) => (
-            <Link to={path} className="quick-btn" key={label}>
-              <span className="quick-icon"><Icon size={18} /></span>
+          {QUICK.map(({ label, to, icon: Icon }) => (
+            <Link key={to} to={to}>
+              <span className="tile-icon">
+                <Icon size={18} />
+              </span>
               <span>{label}</span>
               <ChevronLeft size={14} />
             </Link>
           ))}
         </div>
-      </section>
+      </Card>
+    </>
+  );
+}
 
-      <p className="dash-footer">جامعة الزقازيق · نظام الإرشاد الأكاديمي</p>
-    </div>
+function Dashboard() {
+  const query = useApi(getDashboard);
+  return (
+    <Page title="الرئيسية" subtitle="نظرة شاملة على مسيرتك الأكاديمية">
+      <Loaded query={query}>{(data) => <Home data={data} />}</Loaded>
+    </Page>
   );
 }
 

@@ -1,143 +1,204 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { User, ChevronLeft } from "lucide-react";
-import { Badge, InfoRow } from "../components/common/Shared";
-import { val } from "../utils/format";
-import { getProfile, updateContact } from "../services/profileService";
-import "./Dashboard.css";
-import "./AcademicProfile.css";
+import { useState } from "react";
+import { User } from "lucide-react";
+import {
+  Actions,
+  Button,
+  Card,
+  Details,
+  ErrorAlert,
+  Field,
+  Loaded,
+  Page,
+  Progress,
+  Tiles,
+} from "../components/ui";
+import { useStudent } from "../context/StudentContext";
+import { useAction } from "../hooks/useAction";
+import { useApi } from "../hooks/useApi";
+import { getProgress, updateContact } from "../services/students";
+import { creditsText, gpaText, levelName, outOfFive, termName } from "../utils/format";
+import { CATEGORY_NAME, STANDING } from "../utils/labels";
 
-/* شكل البيانات المتوقعة (أسماء افتراضية):
-{
-  profile: { name, universityCode, nationalId, universityEmail, phone },
-  academic: { faculty, department, program, level, advisor,
-              status: { label, type }, gpa, earnedHours, totalHours }
-}
-*/
+function PersonalData({ profile: p, onSaved }) {
+  const [form, setForm] = useState(null); // null when not editing
+  const [emailError, setEmailError] = useState();
+  const { run, busy, error, clearError } = useAction();
 
-function AcademicProfile() {
-  const [data, setData] = useState(null);
-  const [editing, setEditing] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    getProfile()
-      .then(setData)
-      .catch(() => setData(null));
-  }, []);
-
-  const p = data?.profile;
-  const a = data?.academic;
-
-  const startEdit = () => {
-    setPhone(p?.phone ?? "");
-    setError("");
-    setEditing(true);
+  const stop = () => {
+    setForm(null);
+    setEmailError();
+    clearError();
   };
-
-  const handleSave = async () => {
-    try {
-      setSaving(true);
-      setError("");
-      await updateContact({ phone });
-      setData({ ...data, profile: { ...p, phone } });
-      setEditing(false);
-    } catch (err) {
-      setError(err.response?.data?.message || "تعذر حفظ البيانات");
-    } finally {
-      setSaving(false);
-    }
+  const save = async (e) => {
+    e.preventDefault();
+    if (form.alternateEmail && !/^\S+@\S+\.\S+$/.test(form.alternateEmail))
+      return setEmailError("أدخل بريدًا إلكترونيًا صحيحًا");
+    const saved = await run(async () => {
+      await updateContact(form);
+      return true;
+    });
+    if (!saved) return;
+    onSaved({ ...p, ...form });
+    stop();
   };
 
   return (
-    <div className="dash">
-      <div>
-        <h1 className="dash-title">الملف الأكاديمي</h1>
-        <p className="dash-sub">بياناتك الجامعية ومعلومات التواصل</p>
+    <Card title="البيانات الشخصية">
+      <div className="person">
+        <span className="tile-icon">
+          <User size={24} />
+        </span>
+        <h3>{p.fullName}</h3>
       </div>
-
-      {/* البيانات الشخصية */}
-      <section className="card">
-        <h3 className="dash-head-solo">البيانات الشخصية</h3>
-
-        <div className="profile-id">
-          <div className="profile-avatar"><User size={28} /></div>
-          <h2>{p?.name || "اسم الطالب"}</h2>
-        </div>
-
-        <InfoRow label="الاسم" value={val(p?.name)} />
-        <InfoRow label="الكود الجامعي" value={val(p?.universityCode)} />
-        <InfoRow label="الرقم القومي" value={val(p?.nationalId)} />
-        <InfoRow label="البريد الجامعي" value={val(p?.universityEmail)} />
-        <InfoRow label="رقم التواصل">
-          {editing ? (
-            <input
-              className="profile-input"
-              inputMode="numeric"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+      <Details
+        rows={[
+          ["الاسم", p.fullName],
+          ["الرقم القومي", p.nationalId],
+          ["البريد الجامعي", p.universityEmail],
+          ...(form
+            ? []
+            : [
+                ["رقم التواصل", p.phoneNumber ?? "لم تتم إضافته"],
+                ["البريد البديل", p.alternateEmail ?? "لم تتم إضافته"],
+              ]),
+        ]}
+      />
+      <p className="muted">
+        يسمح بتعديل رقم التواصل والبريد البديل فقط. البيانات الأكاديمية تُحدّث بواسطة شؤون الطلاب.
+      </p>
+      {form ? (
+        <form className="stack" onSubmit={save} noValidate>
+          <ErrorAlert error={error} />
+          <div className="form-grid">
+            <Field
+              label="رقم التواصل"
+              type="text"
+              inputMode="tel"
+              value={form.phoneNumber}
+              onChange={(e) => setForm({ ...form, phoneNumber: e.target.value.replace(/[^\d+]/g, "") })}
             />
-          ) : (
-            val(p?.phone)
-          )}
-        </InfoRow>
-
-        <p className="note">
-          يسمح بتعديل رقم التواصل والبريد البديل فقط. البيانات الأكاديمية تحدّث بواسطة شؤون الطلاب.
-        </p>
-
-        {error && <div className="alert-error">{error}</div>}
-
-        <div className="card-btn-row profile-actions">
-          {editing ? (
-            <>
-              <button className="app-btn app-btn-outline" onClick={() => setEditing(false)} disabled={saving}>
-                إلغاء
-              </button>
-              <button className="app-btn app-btn-accent" onClick={handleSave} disabled={saving}>
-                {saving ? "جاري الحفظ..." : "حفظ"}
-              </button>
-            </>
-          ) : (
-            <button className="app-btn app-btn-outline" onClick={startEdit}>
-              تعديل بيانات التواصل <ChevronLeft size={14} />
-            </button>
-          )}
-        </div>
-      </section>
-
-      {/* البيانات الأكاديمية */}
-      <section className="card">
-        <div className="dash-head">
-          <h3>البيانات الأكاديمية</h3>
-          <div className="profile-badge-slot">
-            {a?.status?.label && <Badge type={a.status.type}>{a.status.label}</Badge>}
+            <Field
+              label="البريد البديل"
+              type="email"
+              value={form.alternateEmail}
+              error={emailError}
+              onChange={(e) => {
+                setForm({ ...form, alternateEmail: e.target.value.trim() });
+                setEmailError();
+              }}
+            />
           </div>
-        </div>
+          <Actions>
+            <Button onClick={stop} busy={busy}>
+              إلغاء
+            </Button>
+            <Button type="submit" variant="accent" busy={busy}>
+              حفظ
+            </Button>
+          </Actions>
+        </form>
+      ) : (
+        <Actions>
+          <Button
+            arrow
+            onClick={() =>
+              setForm({ phoneNumber: p.phoneNumber ?? "", alternateEmail: p.alternateEmail ?? "" })
+            }
+          >
+            تعديل بيانات التواصل
+          </Button>
+        </Actions>
+      )}
+    </Card>
+  );
+}
 
-        <InfoRow label="الكلية" value={val(a?.faculty)} />
-        <InfoRow label="القسم" value={val(a?.department)} />
-        <InfoRow label="البرنامج" value={val(a?.program)} />
-        <InfoRow label="المستوى" value={val(a?.level)} />
-        <InfoRow label="المرشد الأكاديمي" value={val(a?.advisor)} />
-        <InfoRow label="الحالة الأكاديمية" value={val(a?.status?.label)} />
-        <InfoRow label="المعدل التراكمي" value={a ? `${val(a.gpa)} / 4.00` : ""} />
-        <InfoRow
-          label="الساعات المكتسبة"
-          value={a ? `${val(a.earnedHours)} من ${val(a.totalHours)} ساعة` : ""}
+function Graduation({ progress: g }) {
+  return (
+    <>
+      <Card
+        title="التقدم نحو التخرج"
+        badge={
+          g.eligibleToGraduate
+            ? { text: "مؤهل للتخرج", type: "success" }
+            : { text: "قيد التقدم", type: "info" }
+        }
+      >
+        <p className="big-line">
+          {g.totalEarned} من {g.totalRequired} ساعة معتمدة · {Math.round(g.percent)}%
+        </p>
+        <Tiles
+          items={[
+            { label: "المكتسب", value: creditsText(g.totalEarned), color: "var(--success)" },
+            { label: "المتبقي", value: creditsText(g.totalRequired - g.totalEarned), color: "var(--accent)" },
+          ]}
         />
+        {g.categories.map((c) => (
+          <div key={c.code}>
+            <Progress label={CATEGORY_NAME[c.code]} percent={(c.earned / c.required) * 100} />
+            <small className="sub">
+              {c.earned} / {c.required} ساعة ·{" "}
+              {c.earned >= c.required ? "مكتمل" : `متبقي ${c.required - c.earned}`}
+            </small>
+          </div>
+        ))}
+      </Card>
+      <Card title="تفصيل متطلبات التخرج">
+        <Details
+          rows={[
+            [
+              "التدريب",
+              g.training &&
+                (g.training.completed
+                  ? "مكتمل"
+                  : `${g.training.weeks} أسابيع، يبدأ بعد اجتياز ${g.training.requiredCredits} ساعة معتمدة`),
+            ],
+            [
+              "بحث ومقال",
+              g.research && `${g.research.earned} من ${g.research.required} · في فصلي المستوى الرابع`,
+            ],
+            ["المعدل التراكمي", `${gpaText(g.cgpa)} · الحد الأدنى للتخرج ${gpaText(g.minCgpa)}`],
+          ]}
+        />
+        <p className="muted">متطلبات التخرج وفقًا للمادة 9 من اللائحة.</p>
+      </Card>
+    </>
+  );
+}
 
-        <div className="card-btn-row">
-          <Link to="/advising" className="app-btn app-btn-accent">
-            التواصل مع المرشد <ChevronLeft size={14} />
-          </Link>
-        </div>
-      </section>
-
-      <p className="dash-footer">جامعة الزقازيق · نظام الإرشاد الأكاديمي</p>
-    </div>
+function AcademicProfile() {
+  const profile = useStudent();
+  const progress = useApi(getProgress);
+  return (
+    <Page title="الملف الأكاديمي" subtitle="بياناتك الجامعية وتقدمك نحو التخرج">
+      <Loaded query={[profile, progress]}>
+        {(p, g) => (
+          <>
+            <PersonalData profile={p} onSaved={profile.setData} />
+            <Card title="البيانات الأكاديمية" badge={STANDING[p.standing]}>
+              <Details
+                rows={[
+                  ["الكلية", p.faculty],
+                  ["القسم", p.department],
+                  ["الشعبة", !p.program && p.division],
+                  ["البرنامج", p.program],
+                  ["المستوى", `المستوى ${levelName(p.level)} (${termName(p.semester.term)})`],
+                  ["المرشد الأكاديمي", p.advisorName],
+                  ["المعدل التراكمي", outOfFive(p.cgpa)],
+                  ["الساعات المكتسبة", `${p.earnedCredits} من ${p.totalCredits} ساعة`],
+                ].filter(([, v]) => v)}
+              />
+              <Actions>
+                <Button variant="accent" arrow to="/advising">
+                  التواصل مع المرشد
+                </Button>
+              </Actions>
+            </Card>
+            <Graduation progress={g} />
+          </>
+        )}
+      </Loaded>
+    </Page>
   );
 }
 

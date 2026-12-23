@@ -1,55 +1,58 @@
-import { useLocation } from "react-router-dom";
-import { Bell, Search, Menu, User } from "lucide-react";
+import { useState } from "react";
+import { Bell, Menu, Search, User } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { NAV_ITEMS } from "./navItems";
 import "./Header.css";
 
-function Header({
-  onMenuClick,
-  items = NAV_ITEMS,
-  portal = "بوابة الطالب",
-  fallbackName = "اسم الطالب",
-  searchPlaceholder = "ابحث في المقررات أو الإشعارات...",
-}) {
-  const { student } = useAuth();
+/** `search`: { placeholder, path }. The words go to that page as `?search=`. */
+function Header({ onMenuClick, portal, pages, sub, search, bell }) {
+  const { user } = useAuth();
   const { pathname } = useLocation();
-  const pageTitle = items.find((i) => pathname.startsWith(i.path))?.label ?? "";
+  const navigate = useNavigate();
+  const [words, setWords] = useState("");
+  const here = pages.find((p) => pathname.startsWith(p.path))?.label;
 
-  const name = student?.name ?? "";
-  const sub = student?.nationalId ?? student?.email ?? "";
-  const hasUnread = student?.hasUnreadNotifications ?? false;
+  const submit = (e) => {
+    e.preventDefault();
+    navigate(`${search.path}?search=${encodeURIComponent(words.trim())}`);
+  };
 
   return (
     <header className="header">
       <div className="header-right">
-        <button className="header-menu" onClick={onMenuClick} aria-label="القائمة">
+        <button type="button" className="header-menu" onClick={onMenuClick} aria-label="القائمة">
           <Menu size={22} />
         </button>
         <div>
-          <h3>{portal}</h3>
-          <p>جامعة الزقازيق · {pageTitle}</p>
+          <strong>{portal}</strong>
+          <p>جامعة الزقازيق{here && ` · ${here}`}</p>
         </div>
       </div>
-
+      <form className="header-search" role="search" onSubmit={submit}>
+        <Search size={18} />
+        <input
+          type="search"
+          aria-label={search.placeholder}
+          placeholder={search.placeholder}
+          value={words}
+          onChange={(e) => setWords(e.target.value)}
+        />
+      </form>
       <div className="header-left">
-        <div className="header-search">
-          <Search size={16} />
-          <input type="text" placeholder={searchPlaceholder} />
-        </div>
-
-        <button className="header-bell" aria-label="الإشعارات">
-          <Bell size={18} />
-          {hasUnread && <span className="header-bell-dot" />}
-        </button>
-
-        <div className="header-user">
-          <div className="header-avatar header-avatar-fallback">
-            <User size={20} />
-          </div>
-          <div className="header-user-text">
-            <strong>{name || fallbackName}</strong>
-            <span>{sub}</span>
-          </div>
+        <Link
+          to={bell.path}
+          className="header-bell"
+          aria-label={bell.unread ? `الإشعارات، ${bell.unread} غير مقروءة` : "الإشعارات"}
+        >
+          <Bell size={20} />
+          {bell.unread > 0 && <span className="header-bell-dot" />}
+        </Link>
+        <span className="header-avatar">
+          <User size={22} />
+        </span>
+        <div className="header-user-text">
+          <strong>{user.fullName}</strong>
+          <span>{sub}</span>
         </div>
       </div>
     </header>

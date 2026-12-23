@@ -1,0 +1,37 @@
+.plan-term {
+  white-space: nowrap;
+}
+.risk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-20);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.risk h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.risk h3 svg {
+  color: var(--warning);
+}
+.risk-High h3 svg {
+  color: var(--error);
+}
+.risk p {
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .rows > li:has(.plan-term) {
+    flex-wrap: wrap;
+  }
+  .rows > li:has(.plan-term) > .grow {
+    flex-basis: 60%;
+  }
+  .plan-term {
+    margin-inline-start: 56px;
+  }
+}

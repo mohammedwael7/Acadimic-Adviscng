@@ -1,0 +1,23 @@
+.portal {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-page);
+}
+.portal-advisor {
+  background: #eff4f7;
+}
+.portal-content {
+  flex: 1;
+  min-width: 0;
+}
+.portal-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-32);
+}
+
+@media (max-width: 992px) {
+  .portal-page {
+    padding: var(--space-16);
+  }
+}

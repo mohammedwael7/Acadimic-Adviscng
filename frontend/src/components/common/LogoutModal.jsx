@@ -1,22 +1,25 @@
-import { ChevronLeft } from "lucide-react";
-import "./LogoutModal.css";
+import { useAuth } from "../../context/AuthContext";
+import { useAction } from "../../hooks/useAction";
+import { Button, Modal } from "../ui";
 
-function LogoutModal({ onConfirm, onCancel, message = "هل تريد إنهاء الجلسة؟ ستبقى مسودة التسجيل محفوظة في هذا النموذج." }) {
+function LogoutModal({ text = "هل تريد إنهاء الجلسة؟ ستبقى مسودة التسجيل محفوظة.", onClose }) {
+  const { signOut } = useAuth();
+  const { run, busy } = useAction();
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-        <h3>تسجيل الخروج</h3>
-        <p>{message}</p>
-        <div className="modal-actions">
-          <button className="app-btn app-btn-accent" onClick={onConfirm}>
-            تأكيد تسجيل الخروج <ChevronLeft size={14} />
-          </button>
-          <button className="app-btn app-btn-outline" onClick={onCancel}>
-            إلغاء <ChevronLeft size={14} />
-          </button>
-        </div>
-      </div>
-    </div>
+    <Modal
+      title="تسجيل الخروج"
+      text={text}
+      onClose={onClose}
+      onSubmit={() => run(signOut)}
+      actions={
+        <>
+          <Button type="submit" variant="accent" busy={busy}>
+            تأكيد تسجيل الخروج
+          </Button>
+          <Button onClick={onClose}>إلغاء</Button>
+        </>
+      }
+    />
   );
 }
 
