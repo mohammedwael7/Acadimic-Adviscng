@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, ChevronLeft } from "lucide-react";
 import { Badge } from "../components/common/Shared";
-import { val } from "../utils/val";
+import { val } from "../utils/format";
 import { getCourses } from "../services/coursesService";
 import "./Dashboard.css";
 import "./Courses.css";
