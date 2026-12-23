@@ -15,6 +15,12 @@ public sealed record StudentStandingFacts(bool HasAdvisor, decimal? Cgpa, Standi
 public sealed record RegisteredCourse(
     int CourseId, string CourseCode, string TitleAr, byte CreditHours, string? InstructorName, string? SectionCode);
 
+/// <summary>A student's results as the student may know them.</summary>
+/// <param name="Passed">Courses with a published pass.</param>
+/// <param name="Failed">Courses with a published failure. Some may have been passed later.</param>
+/// <param name="Awaited">Courses taken before the semester that still have no published result.</param>
+public sealed record KnownResults(IReadOnlySet<int> Passed, IReadOnlySet<int> Failed, IReadOnlySet<int> Awaited);
+
 /// <summary>The questions that registration asks the database.</summary>
 public interface IRegistrationReader
 {
@@ -38,6 +44,13 @@ public interface IRegistrationReader
         int studentId, Semester semester, IReadOnlyCollection<int> courseIds, CancellationToken cancellationToken = default);
 
     Task<IReadOnlySet<int>> GetFailedCourseIdsAsync(int studentId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The student's results without the unpublished ones. A message such as "take it again" would tell the student
+    /// about a failure before the faculty does (BR-PUB-02).
+    /// </summary>
+    Task<KnownResults> GetKnownResultsAsync(
+        int studentId, int? programId, Semester semester, CancellationToken cancellationToken = default);
 
     /// <summary>The courses the student holds in the semester, with their hours. Dropped ones are left out.</summary>
     Task<IReadOnlyDictionary<int, byte>> GetRegisteredCreditsAsync(

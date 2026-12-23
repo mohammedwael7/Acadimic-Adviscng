@@ -217,6 +217,78 @@ public sealed class CourseEligibilityTests : RegistrationRulesTest
     }
 }
 
+/// <summary>A refusal must not tell a result before the faculty publishes it (BR-PUB-02).</summary>
+[Trait("Task", "T08.1")]
+public sealed class HiddenReasonTests : RegistrationRulesTest
+{
+    private static readonly HashSet<int> NothingPassed = [];
+
+    private static void IsHidden(RegistrationFacts facts, int course, int awaited, string reason)
+    {
+        Assert.Equal(reason, Assert.Single(RegistrationRules.CheckCourse(facts, course)).RuleCode);
+
+        var hidden = Assert.Single(RegistrationRules.CheckCourse(
+            facts with { AwaitedCourseIds = new HashSet<int> { awaited } }, course));
+
+        Assert.Equal(("NOT_AVAILABLE_NOW", ValidationSeverity.Fail), (hidden.RuleCode, hidden.Severity));
+        Assert.Equal($"المقرر C{course} غير متاح للتسجيل حاليًا", hidden.Message);
+    }
+
+    [Fact]
+    public void A_pass() => IsHidden(Facts(), 101, awaited: 101, "ALREADY_PASSED");
+
+    [Fact]
+    public void A_failed_prerequisite() => IsHidden(
+        With(Facts(), 201, c => c with { Prerequisites = [[101, 102]] }) with { PassedCourseIds = NothingPassed },
+        201, awaited: 102, "PREREQ");
+
+    [Fact]
+    public void A_failed_prerequisite_that_is_repeated_in_the_same_term() => IsHidden(
+        With(Facts(), 201, c => c with { Prerequisites = [[101]] }) with
+        {
+            PassedCourseIds = NothingPassed,
+            RegisteredCredits = new Dictionary<int, byte> { [101] = 3 },
+        },
+        201, awaited: 101, "PREREQ_SAME_TERM");
+
+    [Fact]
+    public void A_passed_choice() => IsHidden(
+        Facts() with { PassedCourseIds = new HashSet<int> { 901, 902 } }, 903, awaited: 902, "ELECTIVE_GROUP");
+
+    [Fact]
+    public void A_course_that_the_student_did_not_fail() => IsHidden(
+        With(Facts(Term.Summer), 201, c => c with { Offer = new(1, null, OnlyForRetake: true) }),
+        201, awaited: 201, "SUMMER_ELIGIBLE");
+
+    [Fact]
+    public void Another_awaited_result_hides_nothing()
+    {
+        var facts = With(Facts(), 201, c => c with { Prerequisites = [[555]] }) with
+        {
+            AwaitedCourseIds = new HashSet<int> { 102 },
+        };
+
+        Assert.Equal("ALREADY_PASSED", Assert.Single(RegistrationRules.CheckCourse(facts, 101)).RuleCode);
+        Assert.Equal("PREREQ", Assert.Single(RegistrationRules.CheckCourse(facts, 201)).RuleCode);
+    }
+
+    [Fact]
+    public void A_request_gives_no_hint_which_rule_refused()
+    {
+        var awaited = new HashSet<int> { 101, 102 };
+        var passed = Facts() with { AwaitedCourseIds = awaited };
+        var failed = With(passed, 101, c => c with { Prerequisites = [[102]] }) with { PassedCourseIds = NothingPassed };
+
+        var afterPass = RegistrationRules.Check(passed, [101, .. FifteenHours]);
+        var afterFailure = RegistrationRules.Check(failed, [101, .. FifteenHours]);
+
+        Assert.False(afterPass.CanConfirm);
+        Assert.Equal([("NOT_AVAILABLE_NOW", 101)], Refusals(passed, [101, .. FifteenHours]));
+        Assert.DoesNotContain(afterPass.Findings, f => f.RuleCode is "ALREADY_PASSED" or "PREREQ");
+        Assert.Equal(afterPass.Findings.ToHashSet(), afterFailure.Findings.ToHashSet());
+    }
+}
+
 [Trait("Task", "T08.2")]
 public sealed class CreditLoadTests : RegistrationRulesTest
 {

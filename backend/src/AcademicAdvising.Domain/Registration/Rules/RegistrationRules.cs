@@ -58,15 +58,20 @@ public static class RegistrationRules
         .. ChoiceRules, new NotRecommendedRule(),
     ];
 
+    /// <summary>The rules that read the student's results.</summary>
+    private static readonly string[] AboutResults =
+    [
+        RegistrationRuleCodes.AlreadyPassed, RegistrationRuleCodes.Prereq, RegistrationRuleCodes.PrereqSameTerm,
+        RegistrationRuleCodes.ElectiveGroup, RegistrationRuleCodes.SummerEligible,
+    ];
+
     /// <summary>Checks a list of courses as one request.</summary>
     public static RegistrationCheck Check(RegistrationFacts facts, IEnumerable<int> courseIds)
     {
         var change = new RegistrationChange(facts, courseIds);
-        return new(change,
-        [
-            .. AllRules.SelectMany(rule => rule.Check(change)
-                .DefaultIfEmpty(new(rule.Code, ValidationSeverity.Pass, "القاعدة متحققة"))),
-        ]);
+        return new(change, WithoutHints(
+            AllRules.SelectMany(rule => rule.Check(change)
+                .DefaultIfEmpty(new(rule.Code, ValidationSeverity.Pass, "القاعدة متحققة")))));
     }
 
     /// <summary>What stops the student from registering anything now.</summary>
@@ -79,9 +84,24 @@ public static class RegistrationRules
     public static IReadOnlyList<RuleFinding> CheckCourse(RegistrationFacts facts, int courseId) =>
     [
         // Without a period the course is added beside the registered ones, in the add/drop week too.
-        .. Run([.. CourseRules, .. ChoiceRules], facts with { Period = null }, [courseId])
-            .Where(f => f.CourseId == courseId),
+        .. WithoutHints(Run([.. CourseRules, .. ChoiceRules], facts with { Period = null }, [courseId])
+            .Where(f => f.CourseId == courseId)),
     ];
+
+    /// <summary>
+    /// With a hidden reason, the list of passed rules would show by its gap which rule refused. So it leaves out
+    /// every rule about results, and a course that two of them refuse is named once.
+    /// </summary>
+    private static List<RuleFinding> WithoutHints(IEnumerable<RuleFinding> findings)
+    {
+        var all = findings.Distinct().ToList();
+        if (all.Exists(f => f.RuleCode == RegistrationRuleCodes.NotAvailableNow))
+        {
+            all.RemoveAll(f => f.Severity == ValidationSeverity.Pass && AboutResults.Contains(f.RuleCode));
+        }
+
+        return all;
+    }
 
     private static IReadOnlyList<RuleFinding> Run(
         RegistrationRule[] rules, RegistrationFacts facts, int[] courseIds)

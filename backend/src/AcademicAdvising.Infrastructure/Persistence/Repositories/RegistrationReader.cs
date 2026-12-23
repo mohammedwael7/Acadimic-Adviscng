@@ -85,6 +85,32 @@ internal sealed class RegistrationReader(AppDbContext context) : IRegistrationRe
         await context.Enrollments.Where(e => e.StudentId == studentId && e.Grade != null && !e.Grade.IsPassing)
             .Select(e => e.CourseId).ToHashSetAsync(cancellationToken);
 
+    public async Task<KnownResults> GetKnownResultsAsync(
+        int studentId, int? programId, Semester semester, CancellationToken cancellationToken = default)
+    {
+        var attempts = await context.Enrollments
+            .Where(e => e.StudentId == studentId && e.Status != EnrollmentStatus.Dropped)
+            .Select(e => new
+            {
+                e.CourseId,
+                IsEarlier = e.Semester.StartDate < semester.StartDate,
+                Passed = e.Grade == null ? (bool?)null : e.Grade.IsPassing,
+
+                // A row for the student's own program says more than the row for every program, so it wins.
+                IsPublished = context.GradePublications
+                    .Where(p => p.SemesterId == e.SemesterId && p.ResultType == ResultType.Final
+                        && (p.ProgramId == null || p.ProgramId == programId))
+                    .OrderBy(p => p.ProgramId == null ? 1 : 0).Select(p => p.IsPublished).FirstOrDefault(),
+            })
+            .ToListAsync(cancellationToken);
+        var known = attempts.Where(a => a.IsPublished && a.Passed is not null).ToList();
+        var passed = known.Where(a => a.Passed == true).Select(a => a.CourseId).ToHashSet();
+        return new(
+            passed, known.Where(a => a.Passed == false).Select(a => a.CourseId).ToHashSet(),
+            attempts.Except(known).Where(a => a.IsEarlier && !passed.Contains(a.CourseId))
+                .Select(a => a.CourseId).ToHashSet());
+    }
+
     public async Task<IReadOnlyDictionary<int, byte>> GetRegisteredCreditsAsync(
         int studentId, int semesterId, CancellationToken cancellationToken = default) =>
         await Registered(studentId, semesterId)
