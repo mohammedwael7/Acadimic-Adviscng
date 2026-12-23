@@ -60,6 +60,8 @@ const student = (studentId, fullName, demo, more) => ({
   studentId,
   fullName,
   ...demo,
+  // The university number is the same string as the student code (StudentNumber in the backend).
+  studentNumber: demo.studentCode ?? `ZAG-2025-${String(600 + studentId).padStart(5, "0")}`,
   universityEmail: `student${studentId}@zu.edu.eg`,
   alternateEmail: null,
   phoneNumber: null,
