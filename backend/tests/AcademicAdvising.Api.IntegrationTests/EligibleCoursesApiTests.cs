@@ -44,6 +44,21 @@ public sealed class EligibleCoursesApiTests(SqlServerFixture sql) : Registration
     }
 
     [Fact]
+    public async Task An_undefined_prerequisite_warns_and_the_course_stays_eligible()
+    {
+        await PrepareAsync();
+        var (_, session) = await JoinedStudentAsync();
+        var id = Scenario.Courses[0].CourseId;
+        await ArrangeAsync(s => s.ChangePlanAsync(plan => plan.NoteUnknownPrerequisites(id, "ف999")));
+
+        var course = (await OkAsync(HttpMethod.Get, Path("me"), session)).GetProperty("courses").EnumerateArray()
+            .Single(c => c.GetProperty("courseId").GetInt32() == id);
+
+        Assert.True(course.GetProperty("isEligible").GetBoolean());
+        Assert.Equal("Warning", course.GetProperty("reasons")[0].GetProperty("severity").GetString());
+    }
+
+    [Fact]
     public async Task The_limit_is_the_students_own()
     {
         await PrepareAsync();

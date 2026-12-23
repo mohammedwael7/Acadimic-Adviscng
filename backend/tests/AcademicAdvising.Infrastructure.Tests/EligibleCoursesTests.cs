@@ -9,6 +9,7 @@ using AcademicAdvising.Domain.Recommendations;
 using AcademicAdvising.Domain.Registration.Rules;
 using AcademicAdvising.Domain.Risk;
 using AcademicAdvising.Infrastructure.Tests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace AcademicAdvising.Infrastructure.Tests;
 
@@ -29,8 +30,9 @@ public sealed class EligibleCoursesTests(SqlServerFixture fixture) : DatabaseTes
         return (scenario, student);
     }
 
-    private async Task<CourseFacts> CourseFactsAsync(Semester semester, Course course) =>
-        (await Reader.GetCoursesAsync(semester, [course.CourseId], Token))[course.CourseId];
+    private async Task<CourseFacts> FactsAsync(Student student, RegistrationScenario scenario, Course course) =>
+        (await Reader.GetCoursesAsync(
+            student.StudentId, scenario.Semester, [course.CourseId], Token))[course.CourseId];
 
     [Fact]
     public async Task The_offer_counts_the_seats_that_are_taken()
@@ -39,32 +41,39 @@ public sealed class EligibleCoursesTests(SqlServerFixture fixture) : DatabaseTes
         var course = scenario.Courses[0];
         await scenario.OfferAsync(course, capacity: 2);
 
-        Assert.Equal(2, (await CourseFactsAsync(scenario.Semester, course)).Offer!.SeatsLeft);
+        Assert.Equal(2, (await FactsAsync(student, scenario, course)).Offer!.SeatsLeft);
         var enrollment = await scenario.RegisterAsync(student, course);
-        Assert.Equal(1, (await CourseFactsAsync(scenario.Semester, course)).Offer!.SeatsLeft);
+        Assert.Equal(1, (await FactsAsync(student, scenario, course)).Offer!.SeatsLeft);
         enrollment.Drop();
         await Db.SaveChangesAsync(Token);
-        Assert.Equal(2, (await CourseFactsAsync(scenario.Semester, course)).Offer!.SeatsLeft);
+        Assert.Equal(2, (await FactsAsync(student, scenario, course)).Offer!.SeatsLeft);
         await scenario.OfferAsync(course, active: false);
-        Assert.Null((await CourseFactsAsync(scenario.Semester, course)).Offer);
+        Assert.Null((await FactsAsync(student, scenario, course)).Offer);
     }
 
     [Fact]
-    public async Task A_prerequisite_applies_only_in_its_semesters()
+    public async Task Hours_and_prerequisites_come_from_the_students_plan_and_not_from_the_catalog()
     {
         var (scenario, student) = await StartAsync();
-        var (course, required) = (scenario.Courses[1], scenario.Courses[0]);
-        var before = await scenario.AddPastResultAsync(student, required, passed: false);
-        var later = await SaveAsync(new Semester(scenario.Semester.AcademicYear, Term.Second,
-            scenario.Semester.StartDate.AddDays(130), scenario.Semester.StartDate.AddDays(230)));
-        var prerequisite = await SaveAsync(
-            new CoursePrerequisite(course.CourseId, required.CourseId, scenario.Semester.SemesterId));
-        prerequisite.End(scenario.Semester.SemesterId);
+        var (course, first, second, third) =
+            (scenario.Courses[0], scenario.Courses[1], scenario.Courses[2], scenario.Courses[3]);
+        var outside = await scenario.AddOutsideCourseAsync();
+        await SaveAsync(new CoursePrerequisite(course.CourseId, outside.CourseId, scenario.Semester.SemesterId));
+        await scenario.RequireAsync(course, first, second);
+        await scenario.RequireAsync(course, third);
+        await scenario.ChangePlanAsync(plan => plan.NoteUnknownPrerequisites(course.CourseId, "ف999"));
+        var row = await Db.StudyPlanCourses.SingleAsync(
+            c => c.StudyPlanId == scenario.Plan.StudyPlanId && c.CourseId == course.CourseId, Token);
+        Db.Entry(row).Property(c => c.CreditHours).CurrentValue = 4;
         await Db.SaveChangesAsync(Token);
 
-        Assert.Empty((await CourseFactsAsync(before, course)).Prerequisites);
-        Assert.Equal([required.CourseId], (await CourseFactsAsync(scenario.Semester, course)).Prerequisites);
-        Assert.Empty((await CourseFactsAsync(later, course)).Prerequisites);
+        var facts = await FactsAsync(student, scenario, course);
+
+        Assert.Equal((4, "ف999"), (facts.CreditHours, facts.UnknownPrerequisites));
+        Assert.Equal([[first.CourseId, second.CourseId], [third.CourseId]],
+            facts.Prerequisites.Select(oneOf => oneOf.Order().ToArray()).OrderByDescending(g => g.Length));
+        Assert.Equal((3, 0), ((await FactsAsync(student, scenario, outside)).CreditHours,
+            (await FactsAsync(student, scenario, outside)).Prerequisites.Count));
     }
 
     [Fact]

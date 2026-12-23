@@ -20,11 +20,15 @@ public sealed record OfferFacts(int OfferingId, int? SeatsLeft, bool OnlyForReta
 /// <param name="CourseId">The course.</param>
 /// <param name="Code">Its code, for the messages.</param>
 /// <param name="Title">Its Arabic title.</param>
-/// <param name="CreditHours">Its hours today.</param>
+/// <param name="CreditHours">Its hours in the student's plan, or in the catalog when it is outside the plan.</param>
 /// <param name="Offer">Null when it is not offered in the semester.</param>
-/// <param name="Prerequisites">The courses it requires in this semester.</param>
+/// <param name="Prerequisites">
+/// What the student's plan requires before it. One course of every group must be passed.
+/// </param>
+/// <param name="UnknownPrerequisites">Codes that the regulations print but never define, so nobody can check them.</param>
 public sealed record CourseFacts(
-    int CourseId, string Code, string Title, byte CreditHours, OfferFacts? Offer, IReadOnlyList<int> Prerequisites);
+    int CourseId, string Code, string Title, byte CreditHours, OfferFacts? Offer,
+    IReadOnlyList<IReadOnlyList<int>> Prerequisites, string? UnknownPrerequisites = null);
 
 /// <summary>
 /// Everything the registration rules need to know about one student in one semester. The rules read nothing by
@@ -69,4 +73,8 @@ public sealed record RegistrationFacts
     /// <summary>The code of a course, for a message.</summary>
     internal string CodeOf(int courseId) =>
         Courses.TryGetValue(courseId, out var course) ? course.Code : $"#{courseId}";
+
+    /// <summary>Prerequisite groups for a message: the alternatives of a group are joined by "or".</summary>
+    internal string CodesOf(IEnumerable<IReadOnlyList<int>> groups) =>
+        string.Join("، ", groups.Select(oneOf => string.Join(" أو ", oneOf.Select(CodeOf))));
 }

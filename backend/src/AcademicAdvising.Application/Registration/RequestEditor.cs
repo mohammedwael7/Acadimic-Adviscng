@@ -12,8 +12,8 @@ namespace AcademicAdvising.Application.Registration;
 /// owner of the draft, its version and the state of the student.
 /// </summary>
 internal sealed class RequestEditor(
-    IRequestContext context, IStudentScope scope, IStudentRepository students, IRegistrationStore store,
-    RegistrationContext registration, IUnitOfWork unitOfWork, TimeProvider clock)
+    IRequestContext context, IStudentScope scope, IStudentRepository students, IRegistrationReader reader,
+    IRegistrationStore store, RegistrationContext registration, IUnitOfWork unitOfWork, TimeProvider clock)
 {
     public async Task<Result<RequestView>> OpenAsync(int requestId, CancellationToken cancellationToken)
     {
@@ -76,29 +76,31 @@ internal sealed class RequestEditor(
     public async Task<RequestView> ViewAsync(
         RegistrationRequest request, Student student, CancellationToken cancellationToken)
     {
-        IReadOnlyList<RequestItemView> items;
+        IReadOnlyDictionary<int, CourseFacts> courses;
         ValidationView validation;
         if (request.Status == RequestStatus.Draft)
         {
             var (check, facts) = await CheckAsync(request, student, cancellationToken);
             validation = ValidationView.From(check, facts);
-            items = Items(request, i =>
-            {
-                var course = facts.Courses[i.CourseId];
-                return new(i.CourseId, course.Code, course.Title, course.CreditHours, i.SourceRecItemId is not null);
-            });
+            courses = facts.Courses;
         }
         else
         {
+            courses = await reader.GetCoursesAsync(
+                student.StudentId, request.Semester, [.. request.Items.Select(i => i.CourseId)], cancellationToken);
             validation = new(false, request.TotalCreditsAtSubmission, null, null,
             [
                 .. request.ValidationResults.OrderBy(r => r.ValidationId).Select(r => new RuleResultView(
-                    r.RuleCode, r.Severity, r.Item?.Course.CourseCode, r.Message)),
+                    r.RuleCode, r.Severity, r.Item is null ? null : courses[r.Item.CourseId].Code, r.Message)),
             ]);
-            items = Items(request, i => new(
-                i.CourseId, i.Course.CourseCode, i.Course.TitleAr, i.Course.CreditHours, i.SourceRecItemId is not null));
         }
 
+        var items = request.Items.Select(i => (Item: i, Course: courses[i.CourseId]))
+            .OrderBy(i => i.Course.Code, StringComparer.Ordinal).ThenBy(i => i.Course.CourseId)
+            .Select(i => new RequestItemView(
+                i.Course.CourseId, i.Course.Code, i.Course.Title, i.Course.CreditHours,
+                i.Item.SourceRecItemId is not null))
+            .ToList();
         return new(request.RequestId, request.StudentId, request.SemesterId, request.PeriodId,
             request.Period.PeriodType, request.Status, request.Mode, request.ConfirmedAt, items, validation,
             store.VersionOf(request));
@@ -140,8 +142,4 @@ internal sealed class RequestEditor(
             student, request.Semester, request.Period, courseIds, cancellationToken);
         return (RegistrationRules.Check(facts, courseIds), facts);
     }
-
-    private static IReadOnlyList<RequestItemView> Items(
-        RegistrationRequest request, Func<RegistrationRequestItem, RequestItemView> view) =>
-        [.. request.Items.Select(view).OrderBy(i => i.CourseCode, StringComparer.Ordinal)];
 }

@@ -73,8 +73,8 @@ public static class RegistrationRules
     public static IReadOnlyList<RuleFinding> CheckStudent(RegistrationFacts facts) => Run(StudentRules, facts, []);
 
     /// <summary>
-    /// Why the student cannot take one course in the semester. Empty means eligible. It ignores the period and
-    /// the total load, which are not about the course.
+    /// Why the student cannot take one course in the semester. Without a Fail it is eligible, but it can
+    /// have a Warning. It ignores the period and the total load, which are not about the course.
     /// </summary>
     public static IReadOnlyList<RuleFinding> CheckCourse(RegistrationFacts facts, int courseId) =>
     [

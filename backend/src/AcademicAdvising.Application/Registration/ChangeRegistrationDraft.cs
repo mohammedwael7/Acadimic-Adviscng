@@ -43,7 +43,8 @@ internal sealed class SetRequestCoursesHandler(RequestEditor editor, IRegistrati
     public Task<Result<RequestView>> HandleAsync(SetRequestCourses command, CancellationToken cancellationToken) =>
         editor.ChangeAsync(command.RequestId, command.RowVersion, async (request, _, token) =>
         {
-            var known = await reader.GetCoursesAsync(request.Semester, command.CourseIds, token);
+            var known = await reader.GetCoursesAsync(
+                request.StudentId, request.Semester, command.CourseIds, token);
             if (command.CourseIds.FirstOrDefault(id => !known.ContainsKey(id), -1) is not -1 and var unknown)
             {
                 return Error.Validation([new("courseIds", $"المقرر رقم {unknown} غير موجود")]);

@@ -101,8 +101,25 @@ public sealed class RegistrationScenario
         await _db.SaveChangesAsync(Token);
     }
 
-    public Task RequireAsync(Course course, Course prerequisite) => SaveAsync(
-        new CoursePrerequisite(course.CourseId, prerequisite.CourseId, Semester.SemesterId));
+    /// <summary>The plan requires one of these courses.</summary>
+    public Task RequireAsync(Course course, params Course[] oneOf) =>
+        ChangePlanAsync(plan => plan.AddPrerequisite(course.CourseId, [.. oneOf.Select(c => c.CourseId)]));
+
+    public async Task ChangePlanAsync(Action<StudyPlan> change)
+    {
+        change(await _db.StudyPlans.Include(p => p.Courses).ThenInclude(c => c.Prerequisites)
+            .SingleAsync(p => p.StudyPlanId == Plan.StudyPlanId, Token));
+        await _db.SaveChangesAsync(Token);
+    }
+
+    /// <summary>An offered course that is in no plan.</summary>
+    public async Task<Course> AddOutsideCourseAsync()
+    {
+        var course = NewCourse(1);
+        await SaveAsync(course);
+        await SaveAsync(new CourseOffering(course.CourseId, Semester.SemesterId));
+        return course;
+    }
 
     /// <summary>Puts the student directly in a course of the semester.</summary>
     public async Task<Enrollment> RegisterAsync(Student student, Course course)
@@ -164,14 +181,14 @@ public sealed class RegistrationScenario
             1, "خطة", (short)Interlocked.Increment(ref _planVersion), Semester.SemesterId, 30);
         foreach (var course in Courses)
         {
-            Plan.AddRequiredCourse(course.CourseId, CollegeCategory, 1, 1);
+            Plan.AddRequiredCourse(course.CourseId, CollegeCategory, course.CreditHours, 1, 1);
         }
 
-        Plan.AddRequiredCourse(HigherCourse.CourseId, CollegeCategory, 2, 1);
+        Plan.AddRequiredCourse(HigherCourse.CourseId, CollegeCategory, HigherCourse.CreditHours, 2, 1);
         var group = Plan.AddElectiveGroup("اختياري جامعة", 4, 2);
         foreach (var course in Choices)
         {
-            Plan.AddElectiveCourse(course.CourseId, UniversityCategory, group);
+            Plan.AddElectiveCourse(course.CourseId, UniversityCategory, group, course.CreditHours, null, null);
         }
 
         await SaveAsync(Plan);
