@@ -1,6 +1,7 @@
 using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.Streaming;
 using AcademicAdvising.Infrastructure.DataLoading;
 using AcademicAdvising.Infrastructure.Persistence;
 using AcademicAdvising.Infrastructure.Persistence.Interceptors;
@@ -57,6 +58,8 @@ public static class DependencyInjection
         services.AddScoped<IAuditTrail, AuditTrail>();
         services.TryAddScoped<IRequestContext, NoRequestContext>();
         services.AddScoped<DataImporter>();
+        services.AddScoped<IStreamingRepository, StreamingRepository>();
+        services.AddScoped<IStreamingNotifier, StreamingNotifier>();
         return services;
     }
 

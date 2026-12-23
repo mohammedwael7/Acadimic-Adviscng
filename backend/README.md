@@ -9,6 +9,7 @@ ASP.NET Core (.NET 10), EF Core 10 and SQL Server, in four layers. References po
 | `src/AcademicAdvising.Infrastructure` | `AppDbContext`, table configurations, seed data, migrations, repositories. |
 | `src/AcademicAdvising.Api` | The HTTP host. |
 | `src/AcademicAdvising.DataLoader` | A command that loads college data from CSV files. |
+| `src/AcademicAdvising.StreamingCommand` | A command that distributes Level 1 students over the programs. |
 
 ## Run it locally
 
@@ -63,6 +64,25 @@ dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/demo --
 One error anywhere saves nothing, and every error names its file and line. Loading the same files again changes nothing.
 Staff find their temporary password in the file you named: hand them out, then delete it. Loading results does not
 publish them to students. Never load `data/demo` into a real database.
+
+## Distribute the students over the programs
+
+Students save their choices with `PUT /api/v1/streaming/me/choices`. This is open once the summer semester of the
+running academic year is in the calendar, and until the distribution of that year. After the summer semester is closed
+and the first semester of the next year is in the calendar, an administrator looks first and then saves:
+
+```bash
+dotnet run --project src/AcademicAdvising.StreamingCommand -- 2025/2026 --as admin@demo.example.edu --check
+dotnet run --project src/AcademicAdvising.StreamingCommand -- 2025/2026 --as admin@demo.example.edu
+```
+
+- All first preferences are settled before any second one, then by CGPA, then by capacity (Art. 11-3). The capacity is
+  the rule `STREAMING_CAPACITY`, and a row with a `ProgramId` changes it for one program.
+- A year is decided once. Running it again shows the same numbers and changes nothing.
+- A tie for the last seats keeps those seats reserved, and the choice stays `Pending` with a `DecidedAt`. Advisors see
+  ties and used-up choices at `GET /api/v1/advisor/streaming-cases`. The faculty's decision is loaded with
+  `students.csv` (`ProgramCode`, `ProgramFrom`).
+- It stops, and saves nothing, when a program that receives students has no active study plan.
 
 ## Settings
 

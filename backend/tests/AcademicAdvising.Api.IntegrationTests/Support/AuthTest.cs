@@ -31,11 +31,16 @@ public abstract class AuthTest : IDisposable
     private static int _sequence;
 
     protected AuthTest(SqlServerFixture sql)
+        : this(sql.ConnectionString)
+    {
+    }
+
+    protected AuthTest(string connection)
     {
         // Starts at the real time, because the token check of ASP.NET Core always uses the real clock.
         Clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
         Host = new ApiHost { Clock = Clock }
-            .With($"ConnectionStrings:{DependencyInjection.ConnectionStringName}", sql.ConnectionString)
+            .With($"ConnectionStrings:{DependencyInjection.ConnectionStringName}", connection)
             .With("RateLimiting:Login:PermitLimit", "1000");
         Client = Host.Https();
     }

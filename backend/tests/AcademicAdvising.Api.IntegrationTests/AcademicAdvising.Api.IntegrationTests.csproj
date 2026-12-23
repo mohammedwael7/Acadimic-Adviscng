@@ -14,6 +14,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\SqlServerFixture.cs" Link="Support\SqlServerFixture.cs" />
+    <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\StreamingWorld.cs" Link="Support\StreamingWorld.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
