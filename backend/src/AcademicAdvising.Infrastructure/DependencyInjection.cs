@@ -8,6 +8,7 @@ using AcademicAdvising.Application.FollowUp;
 using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
+using AcademicAdvising.Application.Streaming;
 using AcademicAdvising.Application.Students;
 using AcademicAdvising.Infrastructure.Advising;
 using AcademicAdvising.Infrastructure.DataLoading;
@@ -76,6 +77,7 @@ public static class DependencyInjection
         services.AddScoped<IAuditTrail, AuditTrail>();
         services.TryAddScoped<IRequestContext, NoRequestContext>();
         services.AddScoped<DataImporter>();
+        services.AddScoped<IStreamingRepository, StreamingRepository>();
         services.AddFollowUp(configuration);
         return services;
     }

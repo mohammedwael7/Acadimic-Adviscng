@@ -9,6 +9,7 @@ using AcademicAdvising.Application.FollowUp;
 using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
+using AcademicAdvising.Application.Streaming;
 using AcademicAdvising.Application.Students;
 using AcademicAdvising.Infrastructure;
 using AcademicAdvising.Infrastructure.Persistence;
@@ -66,6 +67,7 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IAuditTrail))]
     [InlineData(typeof(IRequestContext))]
     [InlineData(typeof(IStudentScope))]
+    [InlineData(typeof(IStreamingRepository))]
     [InlineData(typeof(IMeetingRepository))]
     [InlineData(typeof(IAdvisingNoteRepository))]
     [InlineData(typeof(IMeetingNotifier))]

@@ -32,6 +32,8 @@ public sealed class StudentProgramChoice
     public byte PreferenceOrder { get; private set; }
     public int RoundSemesterId { get; private set; }
     public ChoiceOutcome Outcome { get; private set; }
+
+    /// <summary>When the distribution reached this choice. A tie has this time while it is still Pending.</summary>
     public DateTime? DecidedAt { get; private set; }
 
     public Student Student { get; private set; } = null!;
@@ -41,6 +43,13 @@ public sealed class StudentProgramChoice
     {
         Guard.State(Outcome == ChoiceOutcome.Pending, Outcome, "decide the preference");
         Outcome = assigned ? ChoiceOutcome.Assigned : ChoiceOutcome.NotAssigned;
+        DecidedAt = Guard.Utc(now, nameof(now));
+    }
+
+    /// <summary>Leaves a tie for the last seat to the faculty (DEC-21).</summary>
+    public void HoldForFaculty(DateTime now)
+    {
+        Guard.State(Outcome == ChoiceOutcome.Pending, Outcome, "hold the preference");
         DecidedAt = Guard.Utc(now, nameof(now));
     }
 }
