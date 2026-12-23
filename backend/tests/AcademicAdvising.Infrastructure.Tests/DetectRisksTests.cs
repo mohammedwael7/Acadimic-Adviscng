@@ -331,13 +331,6 @@ public sealed class PhaseGateT10Tests(SqlServerFixture fixture) : RiskRunTest(fi
     public async Task Running_the_check_twice_adds_nothing_new()
     {
         await LoadDemoAsync();
-        await ChangeAsync(async db =>
-        {
-            foreach (var user in await db.Users.ToListAsync(Token))
-            {
-                user.VerifyEmail(Clock.Now);
-            }
-        });
         await WarnAsync("DEMO-001", 1, WarningReason.Other);
 
         var first = await DetectAsync();

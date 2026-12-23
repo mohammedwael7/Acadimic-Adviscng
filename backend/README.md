@@ -127,7 +127,8 @@ Every line of a request carries the id that the response returns in `X-Correlati
   publication or the closing of the semester is saved. 409 `RISK_RUN_IN_PROGRESS` means another check is running.
 - To notify somebody, call `INotifier.NotifyAsync` before your own save. It adds the rows to the same unit of work, and
   the same `DedupKey` never reaches a user twice. Never put the student code in the text: it is also the password.
-- An email goes only to an address with `Users.EmailVerifiedAt`. Nothing sets that yet, so real emails are all skipped.
+- An email goes only to an address with `Users.EmailVerifiedAt`. The loader sets it, because the college itself gives
+  the addresses.
 - `LOW_MIDTERM` and `HIGH_ABSENCE` are Phase 2. The check neither creates nor resolves them.
 
 ## Tests
