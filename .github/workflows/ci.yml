@@ -21,8 +21,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -39,11 +39,21 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - run: dotnet build -c Release
+      # An entity or configuration changed without a migration: the build and tests can still pass, and the database
+      # breaks later. dotnet ef builds the API host, which refuses to start without a connection string, so it gets a
+      # placeholder. Nothing connects to it.
+      - name: Migrations match the model
+        env:
+          ConnectionStrings__AcademicAdvising: Server=ci-placeholder;Database=AcademicAdvising;TrustServerCertificate=True
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
+            -p src/AcademicAdvising.Infrastructure -s src/AcademicAdvising.Api
       # One step per layer, inner layer first, so a red step names the layer that broke.
       - name: Domain layer
         run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Domain.UnitTests
@@ -56,3 +66,31 @@ jobs:
         run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Infrastructure.Tests
       - name: Api layer
         run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Api.IntegrationTests
+
+  dependencies:
+    name: Dependencies (known vulnerabilities)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # dotnet list package always exits 0, so the report is checked for vulnerable packages.
+      - name: NuGet packages
+        working-directory: backend
+        run: |
+          dotnet restore
+          dotnet list package --vulnerable --include-transitive | tee nuget-audit.txt
+          if grep -q "has the following vulnerable packages" nuget-audit.txt; then
+            echo "::error::A NuGet package has a known vulnerability. See the list above."
+            exit 1
+          fi
+      # Runtime packages fail on high or critical. Dev tools are reported, but fail only on critical.
+      - name: npm packages
+        working-directory: frontend
+        run: |
+          npm audit --omit=dev --audit-level=high
+          npm audit --audit-level=critical
