@@ -91,10 +91,10 @@ public sealed class ProgramsGateTests(SqlServerFixture sql) : RegistrationApiTes
         var mine = await ProgramAsync(1);
         var other = await ProgramAsync(2);
 
-        Assert.Equal(mine.Select(c => c.CourseId), await PlanAsync(1));
-        Assert.Equal(other.Select(c => c.CourseId), await PlanAsync(2));
+        Assert.Equal(mine.Select(c => c.CourseId), await PlanAsync(1, mine));
+        Assert.Equal(other.Select(c => c.CourseId), await PlanAsync(2, other));
 
-        async Task<IEnumerable<int>> PlanAsync(int programId)
+        async Task<IEnumerable<int>> PlanAsync(int programId, List<Course> courses)
         {
             var (student, session) = await JoinedStudentAsync();
             await DbAsync(async db =>
@@ -118,8 +118,10 @@ public sealed class ProgramsGateTests(SqlServerFixture sql) : RegistrationApiTes
                 var streamed = await db.Students.SingleAsync(s => s.StudentId == student.StudentId, Token);
                 streamed.AssignProgram(programId);
                 streamed.PromoteToNextLevel();
-                var plan = await db.StudyPlans.Where(p => p.ProgramId == programId)
-                    .OrderByDescending(p => p.StudyPlanId).FirstAsync(Token);
+
+                // Other tests add plans of the same program at the same time, so the newest one may not be ours.
+                var plan = await db.StudyPlans.SingleAsync(
+                    p => p.Courses.Any(c => c.CourseId == courses[0].CourseId), Token);
                 (await db.StudentStudyPlans.SingleAsync(p => p.StudentId == student.StudentId, Token))
                     .End(Scenario.Semester.StartDate);
                 await db.SaveChangesAsync(Token);
