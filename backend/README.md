@@ -104,6 +104,37 @@ Academic numbers never go here. They are rows in `AcademicRules`.
 A user with a temporary password gets `mustChangePassword: true`, and 403 `PASSWORD_CHANGE_REQUIRED` everywhere until it
 is changed. An access token keeps working for up to 15 minutes after the account is deactivated.
 
+## Registration
+
+`GET students/{me or id}/eligible-courses?semesterId=` lists the courses of the student's plan, and why each of the
+others cannot be taken. The rules live in `Domain/Registration/Rules`, one class each, and read nothing by themselves:
+`RegistrationContext` collects the facts. Recommendations must use `RegistrationRules.CheckCourse` with the same facts.
+
+| Endpoint | What it does |
+|---|---|
+| `GET registration-periods/current` | The open period and its general limits |
+| `GET students/{me or id}/enrollments?semesterId=` | The registered courses, without results |
+| `POST registration-requests` | Opens the draft or starts one. An advisor sends `studentId` and `reason` |
+| `GET registration-requests/{id}` | The request with the answer of every rule |
+| `PUT registration-requests/{id}/items` | Replaces the courses: `{ courseIds, rowVersion }` |
+| `POST registration-requests/{id}/validate` | Checks the rules and stores the results. Always 200 |
+| `POST registration-requests/{id}/confirm` | Registers all courses or none: `{ rowVersion }` |
+| `POST registration-requests/{id}/cancel` | Closes the draft |
+
+- Every answer has a new `rowVersion`. Send it with the next change, or get 409 `CONFLICT`.
+- Confirm answers 422 with the broken rules, or 409 `CAPACITY` when only seats are missing. It locks the student and then
+  the offerings in the order of their ids, so the last seat goes to one student and nobody waits in a circle.
+- In the regular, late and summer periods a request adds courses. In the add/drop period it is the student's whole
+  semester, so a course that is missing from the list is dropped.
+- When the advisor and the student work on one draft, whoever called `POST registration-requests` last holds it. The
+  other one gets 409 `DRAFT_HELD_BY_OTHER`.
+- Hours and prerequisites come from the student's own plan. One course of each prerequisite group is enough. A code that
+  the regulations never define gives a `PREREQ` warning, which does not block. A prerequisite outside the plan blocks, and
+  the message names it.
+- To change a draft from another feature, use `RequestEditor.ChangeAsync`. It checks the scope, the owner and the version.
+
+## Errors and logs
+
 Every error is a ProblemDetails with `type`, `title`, `status`, `traceId`, `code` and, when there is a list, `errors`:
 `field` and `message` for 400, `ruleCode`, `severity` and `message` for 422.
 

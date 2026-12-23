@@ -37,6 +37,6 @@ public sealed record CurriculumMap(
                     [.. choice.Where(c => passedCourseIds.Contains(c.CourseId))]));
     }
 
-    private static bool IsFilled(CurriculumGroup group, IReadOnlyCollection<CurriculumCourse> passed) =>
+    internal static bool IsFilled(CurriculumGroup group, IReadOnlyCollection<CurriculumCourse> passed) =>
         passed.Sum(c => c.CreditHours) >= group.RequiredCredits && passed.Count >= (group.RequiredCourses ?? 0);
 }
