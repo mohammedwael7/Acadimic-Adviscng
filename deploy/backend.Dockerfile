@@ -18,7 +18,7 @@ RUN ConnectionStrings__AcademicAdvising="Server=build-placeholder;Database=Acade
     dotnet ef migrations bundle \
       -p src/AcademicAdvising.Infrastructure \
       -s src/AcademicAdvising.Api \
-      -c Release -o /app/efbundle
+      --configuration Release -o /app/efbundle
 
 # ---------- Migrator (بيشتغل مرة واحدة قبل الـ API) ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS migrator
