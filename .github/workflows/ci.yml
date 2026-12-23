@@ -1,0 +1,55 @@
+# Runs on every pull request and on main. It never merges anything: review stays with a person.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (lint, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  backend:
+    name: Backend (build, tests per layer)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build -c Release
+      # One step per layer, inner layer first, so a red step names the layer that broke.
+      - name: Domain layer
+        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Domain.UnitTests
+      - name: Application layer
+        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Application.Tests
+      # Testcontainers starts a real SQL Server in Docker.
+      - name: Infrastructure layer
+        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Infrastructure.Tests
+      - name: Api layer
+        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Api.IntegrationTests

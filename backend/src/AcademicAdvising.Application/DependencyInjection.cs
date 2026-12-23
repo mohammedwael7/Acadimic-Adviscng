@@ -1,0 +1,22 @@
+using System.Globalization;
+using AcademicAdvising.Application.Auth;
+using AcademicAdvising.Application.Common.Messaging;
+using AcademicAdvising.Application.Common.Security;
+using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AcademicAdvising.Application;
+
+public static class DependencyInjection
+{
+    /// <summary>Registers the use cases. A new handler or validator is found by itself.</summary>
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        // The people who read these messages are students and advisors, whatever the server's language is.
+        ValidatorOptions.Global.LanguageManager.Culture = CultureInfo.GetCultureInfo("ar");
+        services.AddScoped<IStudentScope, StudentScope>();
+        services.AddScoped<SessionStarter>();
+        services.AddScoped<CredentialCheck>();
+        return services.AddHandlersFrom(typeof(DependencyInjection).Assembly);
+    }
+}

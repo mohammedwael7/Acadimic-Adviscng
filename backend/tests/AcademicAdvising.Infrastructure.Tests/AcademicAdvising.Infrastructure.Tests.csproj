@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AcademicAdvising.DataLoader\AcademicAdvising.DataLoader.csproj" />
+    <ProjectReference Include="..\..\src\AcademicAdvising.Infrastructure\AcademicAdvising.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Testcontainers.MsSql" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\data\**\*.csv" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="phase1-schema.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

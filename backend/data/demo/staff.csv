@@ -1,0 +1,4 @@
+﻿Email,FullNameAr,FullNameEn,Role,DepartmentCode,AcademicTitle,OfficeHours,OfficeLocation
+admin@demo.example.edu,مدير تجريبي,,Admin,,,,
+advisor.math@demo.example.edu,مرشد تجريبي للرياضيات,,AcademicAdvisor,ر,دكتور,الأحد 10-12,مكتب تجريبي 1
+advisor.science@demo.example.edu,مرشد تجريبي للعلوم,,AcademicAdvisor,ك,دكتور,الاثنين 10-12,مكتب تجريبي 2
