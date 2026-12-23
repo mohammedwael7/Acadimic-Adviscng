@@ -130,7 +130,9 @@ function AdvisorStudent() {
                   <div>
                     <h2>{p.fullName}</h2>
                     <p className="muted">
-                      {[p.program ?? `شعبة ${p.division}`, `المستوى ${levelName(p.level)}`].join(" · ")}
+                      {[p.studentNumber, p.program ?? `شعبة ${p.division}`, `المستوى ${levelName(p.level)}`]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   </div>
                 </div>

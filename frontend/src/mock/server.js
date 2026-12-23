@@ -83,6 +83,7 @@ function studentFor(user, id) {
 
 const brief = (s) => ({
   studentId: s.studentId,
+  studentNumber: s.studentNumber,
   fullName: s.fullName,
   programName: s.program,
   level: s.level,
@@ -273,6 +274,7 @@ const routes = [
     ({ student: s, user }) => ({
       // Like the backend: null for the advisor, because with the code it opens the student's account.
       studentId: s.studentId,
+      studentNumber: s.studentNumber,
       fullName: s.fullName,
       nationalId: user.role === "Student" ? s.nationalId : null,
       universityEmail: s.universityEmail,
@@ -869,7 +871,7 @@ const routes = [
       const text = (query.search ?? "").trim();
       const rows = db.students.filter(
         (s) =>
-          s.fullName.includes(text) &&
+          (s.fullName.includes(text) || s.studentNumber.includes(text)) &&
           (!query.level || s.level === Number(query.level)) &&
           (!query.program || s.program === query.program) &&
           (!query.isAtRisk || String(s.isAtRisk) === query.isAtRisk),

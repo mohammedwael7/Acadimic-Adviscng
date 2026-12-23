@@ -22,8 +22,8 @@ function SearchForm({ words: start, onSearch }) {
     >
       <Search size={18} />
       <input
-        aria-label="ابحث باسم الطالب"
-        placeholder="ابحث باسم الطالب"
+        aria-label="ابحث بالاسم أو الرقم الجامعي"
+        placeholder="ابحث بالاسم أو الرقم الجامعي"
         value={words}
         onChange={(e) => setWords(e.target.value)}
       />

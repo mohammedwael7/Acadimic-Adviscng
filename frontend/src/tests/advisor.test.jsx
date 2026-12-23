@@ -55,7 +55,7 @@ describe("students", () => {
     await waitFor(() => expect(rows(list)).toHaveLength(9));
   });
 
-  // Together with the "get the code" page, a national id opens the student's account.
+  // Together with the "get the code" page, a national id opens the student's account. The university number is shown.
   test.each([
     ["/advisor/dashboard", "أهلًا، د. أسامة شتا"],
     ["/advisor/students", "الطلاب المسندون"],
@@ -63,19 +63,28 @@ describe("students", () => {
     ["/advisor/meetings", "جدول اللقاءات الإرشادية"],
     ["/advisor/meetings/5", "ملاحظات هذا اللقاء"],
     ["/advisor/dashboard?streaming=3", "توجيه الطالب بخصوص التشعيب"],
-  ])("%s never shows a national id or a student code", async (path, title) => {
+  ])("%s never shows a national id", async (path, title) => {
     await open(path);
     await screen.findByRole("heading", { name: title });
     await waitFor(() => expect(screen.queryByText("جاري التحميل…")).not.toBeInTheDocument());
-    expect(document.body.textContent).not.toMatch(/\d{14}|ZAG-/);
+    expect(document.body.textContent).not.toMatch(/\d{14}/);
+  });
+
+  test("shows the university number and finds a student by it", async () => {
+    const user = await open("/advisor/students");
+    const list = await card("الطلاب المسندون");
+    expect(await within(list).findByText("ZAG-2025-00421")).toBeVisible();
+    await user.type(screen.getByLabelText("ابحث بالاسم أو الرقم الجامعي"), "00502{Enter}");
+    await waitFor(() => expect(rows(list)).toHaveLength(1));
+    expect(rows(list)[0]).toHaveTextContent("ZAG-2025-00502");
   });
 
   test("filters by words, level and status", async () => {
     const user = await open("/advisor/students?search=سلمى");
     const list = await card("الطلاب المسندون");
     await waitFor(() => expect(rows(list)).toHaveLength(1));
-    await user.clear(screen.getByLabelText("ابحث باسم الطالب"));
-    await user.type(screen.getByLabelText("ابحث باسم الطالب"), "{Enter}");
+    await user.clear(screen.getByLabelText("ابحث بالاسم أو الرقم الجامعي"));
+    await user.type(screen.getByLabelText("ابحث بالاسم أو الرقم الجامعي"), "{Enter}");
     await user.selectOptions(screen.getByLabelText("المستوى"), "الثالث");
     await waitFor(() => expect(rows(list)).toHaveLength(3));
     await user.selectOptions(screen.getByLabelText("الحالة الأكاديمية"), "معرّض للتعثر");
@@ -96,6 +105,7 @@ describe("student file", () => {
   test("shows the overview, the transcript and the plan", async () => {
     const user = await open("/advisor/students/1");
     expect(await screen.findByRole("heading", { name: "ملف الطالب", level: 1 })).toBeVisible();
+    expect(await screen.findByText(/ZAG-2025-00421 · /)).toBeVisible();
     expect(await card("الملخص الأكاديمي")).toHaveTextContent("68 من 146");
     expect(await card("مقررات لم يتم اجتيازها")).toHaveTextContent("النظرية الإحصائية");
     await user.click(screen.getByRole("tab", { name: "السجل الأكاديمي" }));
