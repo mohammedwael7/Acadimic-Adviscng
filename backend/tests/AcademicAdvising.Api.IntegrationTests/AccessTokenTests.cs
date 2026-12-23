@@ -40,7 +40,7 @@ public sealed class AccessTokenTests(SqlServerFixture sql) : AuthTest(sql)
         { "another issuer", Forge(issuer: "someone-else") },
         { "another audience", Forge(audience: "another-site") },
         { "expired", Forge(expires: DateTime.UtcNow.AddMinutes(-1)) },
-        { "another algorithm", Forge(key: ApiHost.SigningKey + ApiHost.SigningKey, algorithm: SecurityAlgorithms.HmacSha512) },
+        { "another algorithm", Forge(algorithm: SecurityAlgorithms.HmacSha512) },
         { "unsigned", $"{Base64UrlEncoder.Encode("""{"alg":"none","typ":"JWT"}""")}.{Forge().Split('.')[1]}." },
     };
 

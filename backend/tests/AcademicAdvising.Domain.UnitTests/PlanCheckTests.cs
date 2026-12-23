@@ -98,6 +98,16 @@ public class PlanCheckTests
     }
 
     [Fact]
+    public void A_term_may_be_exactly_as_heavy_as_the_allowed_load()
+    {
+        var courses = Program();
+        courses[0] = courses[0] with { CreditHours = 4 };
+        courses[6] = courses[6] with { CreditHours = 2 };
+
+        Assert.Empty(Check(courses));
+    }
+
+    [Fact]
     public void Only_university_courses_may_have_no_level()
     {
         var courses = Program();
