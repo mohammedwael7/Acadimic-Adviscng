@@ -1,136 +1,142 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Search, ChevronLeft } from "lucide-react";
-import { Badge } from "../components/common/Shared";
-import { val } from "../utils/val";
-import { getCourses } from "../services/coursesService";
-import "./Dashboard.css";
-import "./Courses.css";
+import { useState } from "react";
+import { CalendarDays, Search } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  CODE,
+  CREDITS,
+  PREREQUISITES,
+  action,
+  blocked,
+  byCourse,
+  status,
+} from "../components/academic/courseColumns";
+import { Badge, Button, Card, Empty, Loaded, Page, Table } from "../components/ui";
+import { useApi } from "../hooks/useApi";
+import { getEligibleCourses, getEnrollments, searchCourses } from "../services/students";
 
-/* شكل البيانات المتوقعة (أسماء افتراضية):
-{
-  currentLevel: "الثالث",
-  available:   [{ id, name, code, hours, prerequisite, status: { label, type } }],
-  unavailable: [{ id, name, code, hours, prerequisite, status: { label, type }, reason }]
-}
-*/
-
-function CourseRows({ list, minRows, withReason }) {
-  const count = Math.max(minRows, list.length);
-  return (
-    <tbody>
-      {Array.from({ length: count }).map((_, i) => {
-        const c = list[i];
-        return (
-          <FragmentRow key={c?.id ?? i} c={c} withReason={withReason} />
-        );
-      })}
-    </tbody>
-  );
-}
-
-function FragmentRow({ c, withReason }) {
-  return (
+const NAME = {
+  head: "اسم المقرر",
+  main: true,
+  cell: (c) => (
     <>
-      <tr className={withReason && c?.reason ? "row-no-border" : ""}>
-        <td>{c?.name ?? ""}</td>
-        <td>{c?.code ?? ""}</td>
-        <td>{c?.hours != null ? `${c.hours} ساعات` : ""}</td>
-        <td>{c ? c.prerequisite || "---" : ""}</td>
-        <td>
-          {c?.status?.label && <Badge type={c.status.type}>{c.status.label}</Badge>}
-        </td>
-      </tr>
-      {withReason && c?.reason && (
-        <tr className="reason-row">
-          <td colSpan={5}>{c.reason}</td>
-        </tr>
-      )}
+      <Link className="text-link" to={`/courses/${c.courseId}`}>
+        {c.name}
+      </Link>
+      {c.blockReason && <small>{c.blockReason}</small>}
     </>
+  ),
+};
+const AVAILABILITY = action((c) =>
+  c.isEligible ? <Badge type="success" text="متاح" /> : <Badge type="error" text="متطلب ناقص" />,
+);
+
+function Results({ search }) {
+  const query = useApi(() => searchCourses(search), search);
+  return (
+    <Card title={`نتائج البحث عن «${search}»`}>
+      <Loaded query={query}>
+        {(found) =>
+          found.length ? (
+            <Table
+              label="نتائج البحث"
+              rows={found}
+              rowKey={byCourse}
+              columns={[NAME, CODE, CREDITS, PREREQUISITES]}
+            />
+          ) : (
+            <Empty title="لا يوجد مقرر بهذا الاسم أو الكود" />
+          )
+        }
+      </Loaded>
+    </Card>
   );
 }
 
-function CoursesTable({ list, minRows, withReason }) {
+function Mine() {
+  const enrolled = useApi(getEnrollments);
+  const eligible = useApi(getEligibleCourses);
   return (
-    <div className="table-wrap">
-      <table className="courses-table plan-table">
-        <thead>
-          <tr>
-            <th>اسم المقرر</th>
-            <th>كود المقرر</th>
-            <th>الساعات</th>
-            <th>المتطلب</th>
-            <th>الحالة</th>
-          </tr>
-        </thead>
-        <CourseRows list={list} minRows={minRows} withReason={withReason} />
-      </table>
-    </div>
+    <Loaded query={[enrolled, eligible]}>
+      {(mine, courses) => (
+        <>
+          <Card title="مقررات الفصل الحالي" note="انقر المقرر لعرض تفاصيله.">
+            {mine.items.length ? (
+              <Table
+                label="مقررات الفصل الحالي"
+                rows={mine.items}
+                rowKey={byCourse}
+                columns={[NAME, CODE, CREDITS, PREREQUISITES, status("قيد الدراسة", "info")]}
+              />
+            ) : (
+              <Empty
+                icon={CalendarDays}
+                title="لم تختر أي مقررات بعد"
+                text="استعرض المقررات المتاحة لك وابدأ الاختيار."
+              />
+            )}
+          </Card>
+          {!mine.items.length && courses.length > 0 && (
+            <Card title="المقررات المتاحة لك">
+              <Table
+                label="المقررات المتاحة لك"
+                rows={courses}
+                rowKey={byCourse}
+                rowClass={blocked}
+                columns={[NAME, CODE, CREDITS, PREREQUISITES, AVAILABILITY]}
+              />
+            </Card>
+          )}
+        </>
+      )}
+    </Loaded>
+  );
+}
+
+function SearchForm({ search, onSearch }) {
+  const [words, setWords] = useState(search);
+  return (
+    <form
+      className="search-box"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSearch(words.trim());
+      }}
+    >
+      <Search size={18} />
+      <input
+        aria-label="ابحث باسم المقرر أو الكود"
+        placeholder="ابحث باسم المقرر أو الكود"
+        value={words}
+        onChange={(e) => setWords(e.target.value)}
+      />
+      <button type="submit" className="text-link">
+        بحث
+      </button>
+    </form>
   );
 }
 
 function Courses() {
-  const [data, setData] = useState(null);
-  const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    getCourses()
-      .then(setData)
-      .catch(() => setData(null));
-  }, []);
-
-  const filter = (list = []) => {
-    const q = query.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter(
-      (c) =>
-        c.name?.toLowerCase().includes(q) || c.code?.toLowerCase().includes(q)
-    );
-  };
-
+  const [params, setParams] = useSearchParams();
+  const search = params.get("search") ?? "";
   return (
-    <div className="dash">
-      <div>
-        <h1 className="dash-title">المقررات الدراسية</h1>
-        <p className="dash-sub">استكشف المقررات ومتطلباتها السابقة</p>
-      </div>
-
-      <section className="card">
-        <h3 className="dash-head-solo">دليل المقررات</h3>
-
-        <div className="courses-search">
-          <Search size={16} />
-          <input
-            type="text"
-            placeholder="ابحث باسم المقرر أو الكود"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-
-        <div className="card-btn-row courses-cta">
-          <Link to="/course-registration" className="app-btn app-btn-accent">
-            تسجيل المقررات المتاحة <ChevronLeft size={14} />
-          </Link>
-        </div>
-
-        <p className="note">
-          الفصل الدراسي الحالي · المستوى {val(data?.currentLevel)} · انقر المقرر لعرض تفاصيله.
-        </p>
-      </section>
-
-      <section className="card">
-        <h3 className="dash-head-solo">المقررات الحالية</h3>
-        <CoursesTable list={filter(data?.available)} minRows={6} />
-      </section>
-
-      <section className="card">
-        <h3 className="dash-head-solo">مقررات غير متاحة حاليًا</h3>
-        <CoursesTable list={filter(data?.unavailable)} minRows={1} withReason />
-      </section>
-
-      <p className="dash-footer">جامعة الزقازيق · نظام الإرشاد الأكاديمي</p>
-    </div>
+    <Page
+      title="المقررات الدراسية"
+      subtitle="استكشف المقررات ومتطلباتها السابقة"
+      actions={
+        <Button variant="accent" arrow to="/course-registration">
+          تسجيل المقررات المتاحة
+        </Button>
+      }
+    >
+      <SearchForm
+        key={search}
+        search={search}
+        onSearch={(words) => setParams(words ? { search: words } : {})}
+      />
+      {search ? <Results search={search} /> : <Mine />}
+    </Page>
   );
 }
 

@@ -1,311 +1,250 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { CalendarDays, ChevronLeft, ChevronsLeft, ChevronsRight, Check, Clock } from "lucide-react";
-import { Badge } from "../components/common/Shared";
-import { val } from "../utils/val";
+import { useRef, useState } from "react";
+import { CalendarDays, CircleCheck, Lock } from "lucide-react";
+import { CODE, CREDITS, PREREQUISITES, byCourse, status } from "../components/academic/courseColumns";
 import {
-  getRegistration, addCourse, removeCourse, addFullPlan, submitRegistration,
-} from "../services/registrationService";
-import "./Dashboard.css";
-import "./Registration.css";
+  ChosenCourses,
+  CreditLoad,
+  OtherCourses,
+  Validation,
+} from "../components/academic/RegistrationDraft";
+import SuggestedPlan from "../components/academic/SuggestedPlan";
+import {
+  Actions,
+  Alert,
+  Button,
+  Card,
+  Details,
+  Empty,
+  ErrorAlert,
+  Loaded,
+  Page,
+  Steps,
+  Table,
+} from "../components/ui";
+import { useApi } from "../hooks/useApi";
+import { useRegistration } from "../hooks/useRegistration";
+import { getEligibleCourses, getSuggestedPlan } from "../services/students";
+import { creditsText, dateText, semesterName } from "../utils/format";
 
+const NAME = { head: "اسم المقرر", main: true, cell: (c) => c.name };
 
-
-/* شكل البيانات المتوقعة (أسماء افتراضية):
-{
-  term: "الفصل الدراسي الأول 2026 / 2027",
-  level: "الثالث",
-  isOpen: true,
-  status: { label: "مسودة", type: "muted" },        // أو "لم تبدأ التسجيل بعد"
-  period: "7–18 سبتمبر 2026", minHours: 12, maxHours: 18,
-  selectedHours: 15,
-  steps: { select: "current", submit: "todo", approve: "todo" },
-  selected: [{ id, name, code, hours, prerequisite }],
-  checks: ["المتطلبات السابقة...", "..."],          // نص التحقق من الباك
-  suggested: [{ id, name, code, hours, prerequisite, canAdd }],
-  catalog: { items: [...], page, pages }
-}
-*/
-
-const STEPS = [
-  { key: "select", title: "اختيار المقررات" },
-  { key: "submit", title: "إرسال الطلب" },
-  { key: "approve", title: "اعتماد التسجيل" },
-];
-
-function StepDot({ state }) {
-  if (state === "done") return <span className="reg-dot reg-dot-done"><Check size={14} /></span>;
-  if (state === "current") return <span className="reg-dot reg-dot-current"><Clock size={14} /></span>;
-  return <span className="reg-dot reg-dot-todo"><span className="reg-dot-inner" /></span>;
-}
-
-function AddRows({ list, minRows, onAdd, busy }) {
-  const count = Math.max(minRows, list.length);
+function Registered({ registration: { request, period, startEditing, busy } }) {
+  const canEdit = Boolean(period.editableUntil);
   return (
-    <div className="table-wrap">
-      <table className="courses-table reg-table">
-        <tbody>
-          {Array.from({ length: count }).map((_, i) => {
-            const c = list[i];
-            return (
-              <tr key={c?.id ?? i} className={c && c.canAdd === false ? "row-unmet" : ""}>
-                <td>{c?.name ?? ""}</td>
-                <td>{c?.code ?? ""}</td>
-                <td>{c?.hours != null ? `${c.hours} ساعات` : ""}</td>
-                <td>{c ? c.prerequisite || "---" : ""}</td>
-                <td>
-                  {c && (
-                    <button
-                      className="reg-add"
-                      disabled={busy || c.canAdd === false}
-                      onClick={() => onAdd(c.id)}
-                    >
-                      إضافة
-                    </button>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <Card title="تم تسجيل المقررات بنجاح" badge={{ text: "تم التسجيل", type: "success" }}>
+        <p className="muted">
+          <CircleCheck size={16} /> تم تأكيد تسجيلك في {semesterName(period.semester)}.
+        </p>
+        <Details
+          rows={[
+            ["الساعات المسجلة", creditsText(request.totalCredits)],
+            ["عدد المقررات", request.items.length],
+            ["تاريخ التسجيل", dateText(request.confirmedAt)],
+          ]}
+        />
+        {canEdit && (
+          <>
+            <p className="muted">فترة التعديل مفتوحة حتى {dateText(period.editableUntil)}.</p>
+            <Actions>
+              <Button variant="accent" arrow busy={busy} onClick={startEditing}>
+                تعديل التسجيل
+              </Button>
+            </Actions>
+          </>
+        )}
+      </Card>
+      <Card title="المقررات المسجلة">
+        <Table
+          label="المقررات المسجلة"
+          rows={request.items}
+          rowKey={byCourse}
+          columns={[NAME, CODE, CREDITS, PREREQUISITES, status("مسجل", "success")]}
+        />
+      </Card>
+    </>
+  );
+}
+
+function Closed({ period, set }) {
+  const isSummer = period.type === "Summer";
+  return (
+    <>
+      <Card
+        title={isSummer ? "التسجيل المفتوح الآن هو الصيفي" : "انتهت فترة تسجيل المقررات"}
+        badge={{ text: "التسجيل مغلق" }}
+      >
+        <p>
+          {isSummer
+            ? "يمكن التسجيل من شاشة التسجيل الصيفي."
+            : `لا يمكن تسجيل أو تعديل المقررات في ${semesterName(period.semester)} الآن.`}
+        </p>
+        {isSummer ? (
+          <Actions>
+            <Button variant="accent" arrow to="/summer-registration">
+              الانتقال إلى التسجيل الصيفي
+            </Button>
+          </Actions>
+        ) : (
+          <Details
+            rows={[
+              ["بداية الفترة", dateText(period.opensAt)],
+              ["نهاية الفترة", dateText(period.closesAt)],
+            ]}
+          />
+        )}
+      </Card>
+      {!isSummer && (
+        <Alert icon={Lock} title="التسجيل غير متاح حاليًا">
+          <p>إذا كنت بحاجة إلى تسجيل المقررات، يرجى التواصل مع المرشد الأكاديمي أو إدارة شؤون الطلاب.</p>
+          <Button variant="accent" arrow to="/advising">
+            التواصل مع المرشد الأكاديمي
+          </Button>
+        </Alert>
+      )}
+      {!isSummer && set.items.length > 0 && (
+        <Card
+          title={`المقررات المقترحة · ${semesterName(period.semester)}`}
+          note="الخطة المقترحة للاطلاع فقط. هذه المقررات غير مسجلة."
+        >
+          <Table
+            label="المقررات المقترحة"
+            rows={set.items}
+            rowKey={byCourse}
+            columns={[NAME, CODE, CREDITS, PREREQUISITES, status("مقترح")]}
+          />
+        </Card>
+      )}
+    </>
+  );
+}
+
+function Draft({ registration, set, courses }) {
+  const { period, request, isDraft, isEditing, chosen, chosenIds, busy, error, addPlan, confirm, cancel } =
+    registration;
+  const [added, setAdded] = useState(null);
+  const list = useRef(null);
+  const credits = isDraft ? request.totalCredits : 0;
+  const canConfirm = isDraft && request.validation.canConfirm;
+  const suggestedIds = new Set(set.items.map((c) => c.courseId));
+
+  // What was in the draft already is not a course left out.
+  const left = added?.skipped.filter((s) => !added.items.some((c) => c.code === s.courseCode)) ?? [];
+
+  const addAll = async (id) => setAdded(await addPlan(id));
+
+  return (
+    <>
+      {added && !error && (
+        <Alert
+          type={left.length ? "warning" : "success"}
+          title={left.length ? "تمت إضافة جزء من الخطة المقترحة" : "تمت إضافة الخطة المقترحة"}
+        >
+          <p>
+            الإجمالي {added.items.length} مقررات بواقع {creditsText(added.totalCredits)}.
+          </p>
+          {left.map((s) => (
+            <p key={s.courseCode}>
+              {s.courseCode}: {s.reason}
+            </p>
+          ))}
+        </Alert>
+      )}
+      <Card
+        title={isEditing ? "تعديل التسجيل" : "حالة التسجيل"}
+        badge={
+          isEditing
+            ? { text: "وضع التعديل", type: "info" }
+            : isDraft
+              ? { text: "مسودة" }
+              : { text: "لم يبدأ التسجيل" }
+        }
+      >
+        <CreditLoad credits={credits} max={period.maxCredits} />
+        <p className="muted">
+          فترة التسجيل: {dateText(period.opensAt)} – {dateText(period.closesAt)} · الحد الأدنى{" "}
+          {creditsText(period.minCredits)} · الحد الأقصى {creditsText(period.maxCredits)}
+        </p>
+        <Steps
+          steps={[
+            { title: "اختيار المقررات", state: canConfirm ? "done" : "current" },
+            { title: "مراجعة التحقق", state: canConfirm ? "done" : "todo" },
+            { title: "تأكيد التسجيل", state: canConfirm ? "current" : "todo" },
+          ]}
+        />
+      </Card>
+      {chosen.length ? (
+        <ChosenCourses registration={registration} />
+      ) : (
+        <Empty
+          icon={CalendarDays}
+          title="لم تختر أي مقررات بعد"
+          text="استعرض الخطة المقترحة والمقررات المتاحة لك وابدأ الاختيار."
+        >
+          <Button arrow onClick={() => list.current.scrollIntoView({ behavior: "smooth" })}>
+            استعرض المقررات
+          </Button>
+        </Empty>
+      )}
+      <ErrorAlert error={error} />
+      {chosen.length > 0 && <Validation validation={request.validation} />}
+      <div ref={list} className="page">
+        {set.items.length > 0 && (
+          <SuggestedPlan
+            set={set}
+            chosen={chosenIds}
+            registration={{ ...registration, addPlan: addAll }}
+            addAllText="إضافة الخطة كاملة"
+          />
+        )}
+        <OtherCourses
+          title="مقررات أخرى متاحة"
+          courses={courses.filter((c) => !suggestedIds.has(c.courseId))}
+          registration={registration}
+        />
+      </div>
+      <Actions>
+        {isEditing ? (
+          <Button busy={busy} onClick={cancel}>
+            إلغاء التعديلات
+          </Button>
+        ) : (
+          <Button arrow to="/study-plan">
+            العودة إلى الخطة
+          </Button>
+        )}
+        <Button variant="accent" arrow busy={busy} disabled={!canConfirm} onClick={confirm}>
+          {isEditing ? "تأكيد التعديلات" : "تأكيد التسجيل"}
+        </Button>
+      </Actions>
+      <p className="muted">تبقى اختياراتك مسودة قابلة للتعديل حتى تؤكد التسجيل.</p>
+    </>
   );
 }
 
 function Registration() {
-  const [data, setData] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-
-  const suggestedRef = useRef(null);
-
-const scrollToCourses = () =>
-  suggestedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const load = (page = 1) =>
-  getRegistration(page).then(setData).catch(() => setData(null));
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  // ينفّذ أي إجراء ويعرض رسالة الخطأ لو الباك رفض
-  const run = async (action) => {
-    try {
-      setBusy(true);
-      setError(null);
-      await action();
-      await load();
-    } catch (err) {
-      setError(err.response?.data ?? { message: "تعذر تنفيذ الطلب" });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const selected = data?.selected ?? [];
-  const suggested = data?.suggested ?? [];
-  const catalog = data?.catalog?.items ?? [];
-  const checks = data?.checks ?? [];
-  const hasSelection = selected.length > 0;
-  const canSubmit = hasSelection && !busy;
-
+  const registration = useRegistration();
+  const suggested = useApi(getSuggestedPlan);
+  const eligible = useApi(getEligibleCourses);
+  const { period, request } = registration;
   return (
-    <div className="dash">
-      <div>
-        <h1 className="dash-title">تسجيل المقررات</h1>
-        <p className="dash-sub">
-          {[data?.term, data?.level && `المستوى ${data.level}`].filter(Boolean).join(" · ")}
-          {data && ` · ${data.isOpen ? "التسجيل مفتوح" : "التسجيل مغلق"}`}
-        </p>
-      </div>
-      {/* حالة التسجيل */}
-      <section className="card">
-        <h3 className="dash-head-solo">حالة التسجيل · {val(data?.term)}</h3>
-
-        {!hasSelection ? (
-          <>
-            <div className="reg-top-row">
-              <Badge type="muted">لم تبدأ التسجيل بعد</Badge>
-            </div>
-
-            <div className="reg-stats">
-              <div>
-                <span>الساعات المعتمدة المختارة</span>
-                <strong>{data?.selectedHours ?? 0}</strong>
-              </div>
-              <div>
-                <span>عدد المقررات المختارة</span>
-                <strong>{selected.length}</strong>
-              </div>
-            </div>
-
-            <p className="note">
-              فترة التسجيل: {val(data?.period)} · الحد الأقصى 18 ساعة · اختر مقررًا واحدًا على الأقل للإرسال
-            </p>
-          </>
-        ) : (
-          <>
-            <div className="reg-top-row">
-              {data?.status?.label && <Badge type={data.status.type}>{data.status.label}</Badge>}
-            </div>
-
-            <h2 className="big-line">
-              {val(data?.selectedHours)} ساعة مختارة من حد أقصى {val(data?.maxHours)} ساعة
-            </h2>
-
-            <p className="note">
-              فترة التسجيل: {val(data?.period)} · الحد الأدنى {val(data?.minHours)} ساعة · الحد الأقصى {val(data?.maxHours)} ساعة
-            </p>
-
-            <ul className="reg-steps">
-              {STEPS.map(({ key, title }) => (
-                <li key={key} className="reg-step-h">
-                  <StepDot state={data?.steps?.[key] ?? "todo"} />
-                  <div>
-                    <strong>{title}</strong>
-                    <small>
-                      {{ done: "مكتمل", current: "قيد التنفيذ", todo: "لم يبدأ" }[data?.steps?.[key] ?? "todo"]}
-                    </small>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
-
-      {/* المقررات المختارة */}
-      <section className="card">
-        <h3 className="dash-head-solo">المقررات المختارة</h3>
-        {hasSelection ? (
-          <div className="table-wrap">
-            <table className="courses-table reg-table">
-              <thead>
-                <tr>
-                  <th>اسم المقرر</th><th>كود المقرر</th><th>الساعات</th><th>المتطلب</th><th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {selected.map((c) => (
-                  <tr key={c.id}>
-                    <td>{c.name}</td>
-                    <td>{c.code}</td>
-                    <td>{c.hours} ساعات</td>
-                    <td>{c.prerequisite || "---"}</td>
-                    <td>
-                      <button className="reg-remove" disabled={busy} onClick={() => run(() => removeCourse(c.id))}>
-                        إزالة
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="empty-box">
-            <span className="empty-icon"><CalendarDays size={22} /></span>
-            <strong>لم تختر أي مقررات بعد</strong>
-            <p>
-              استعرض مقررات المستوى {val(data?.level)} للفصل الأول وابدأ الاختيار.
-            </p>
-            <button className="app-btn app-btn-outline" onClick={scrollToCourses}>
-                 استعرض المقررات <ChevronLeft size={14} />
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* رسالة الخطأ من الباك */}
-      {error && (
-        <div className="reg-error">
-          <strong>{error.message}</strong>
-          {error.rule && <p>{error.rule}</p>}
-        </div>
-      )}
-
-      {/* التحقق من التسجيل */}
-      <section className={`reg-check ${hasSelection ? "ok" : ""}`}>
-        <h4>التحقق من التسجيل</h4>
-        {hasSelection ? (
-          checks.map((t, i) => <p key={i}>✓ {t}</p>)
-        ) : (
-          <>
-            <p>يمكنك إضافة المقررات وإزالتها قبل الإرسال.</p>
-            <p>لا يمكن إضافة المقرر نفسه أكثر من مرة.</p>
-            <p>راجع اختياراتك ثم أكّد إرسال طلب التسجيل.</p>
-          </>
-        )}
-      </section>
-
-      {/* المقررات المقترحة حسب الخطة */}
-      <section className="card" ref={suggestedRef}>
-           <h3 className="dash-head-solo">المقررات المقترحة حسب الخطة</h3>
-        <AddRows list={suggested} minRows={6} busy={busy} onAdd={(id) => run(() => addCourse(id))} />
-        <div className="card-btn-row">
-          <button className="app-btn app-btn-accent" disabled={busy} onClick={() => run(addFullPlan)}>
-            إضافة الخطة كاملة
-          </button>
-        </div>
-      </section>
-
-           {/* المقررات الدراسية */}
-      <section className="card">
-        <h3 className="dash-head-solo">المقررات الدراسية</h3>
-        <AddRows list={catalog} minRows={5} busy={busy} onAdd={(id) => run(() => addCourse(id))} />
-
-        {(data?.catalog?.pages ?? 0) > 0 && (
-          <div className="reg-pages">
-            <button
-              className="reg-page-arrow"
-              disabled={data.catalog.page <= 1}
-              onClick={() => load(data.catalog.page - 1)}
-              aria-label="السابق"
-            >
-              <ChevronsLeft size={16} />
-            </button>
-
-            {Array.from({ length: data.catalog.pages }).map((_, i) => (
-              <button
-                key={i}
-                className={`reg-page ${data.catalog.page === i + 1 ? "active" : ""}`}
-                onClick={() => load(i + 1)}
-              >
-                {i + 1}
-              </button>
-            ))}
-
-            <button
-              className="reg-page-arrow"
-              disabled={data.catalog.page >= data.catalog.pages}
-              onClick={() => load(data.catalog.page + 1)}
-              aria-label="التالي"
-            >
-              <ChevronsRight size={16} />
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* الأزرار السفلية */}
-      <div className="reg-actions">
-  <Link to="/study-plan" className="app-btn app-btn-outline">
-    العودة إلى الخطة <ChevronLeft size={14} />
-  </Link>
-  <button
-    className="app-btn app-btn-accent"
-    disabled={!canSubmit}
-    onClick={() => run(submitRegistration)}
-  >
-    إرسال طلب التسجيل
-  </button>
-</div>
-
-      <p className="note">تبقى اختياراتك مسودة قابلة للتعديل حتى تؤكد إرسال طلب التسجيل.</p>
-      <p className="dash-footer">جامعة الزقازيق · نظام الإرشاد الأكاديمي</p>
-    </div>
+    <Page title="تسجيل المقررات" subtitle={period && semesterName(period.semester)}>
+      <Loaded query={[registration.query, suggested, eligible]}>
+        {(_, set, courses) => {
+          if (period.type === "Summer") return <Closed period={period} set={set} />;
+          if (request?.status === "Confirmed")
+            return (
+              <>
+                <ErrorAlert error={registration.error} />
+                <Registered registration={registration} />
+              </>
+            );
+          // An edit goes on after the main period, for as long as the server keeps it open.
+          if (period.state !== "Open" && !registration.isEditing) return <Closed period={period} set={set} />;
+          return <Draft registration={registration} set={set} courses={courses} />;
+        }}
+      </Loaded>
+    </Page>
   );
 }
 

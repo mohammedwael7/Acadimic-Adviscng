@@ -1,16 +1,82 @@
-# React + Vite
+# Academic Advising frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 and Vite. The student and advisor portals, in Arabic, from right to left.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # Vitest and React Testing Library, on the mock backend
+npm run lint
+npm run build
+```
 
-## React Compiler
+## Mock or real backend
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Variable | Meaning |
+| --- | --- |
+| `VITE_USE_MOCK` | `true` answers every request inside the browser with demo data. This is the value in `.env`. |
+| `VITE_API_URL` | The address of the API, without a slash at the end. Development uses `http://localhost:5084`. |
 
-## Expanding the ESLint configuration
+For the real API, put this in `.env.local` (never committed):
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+VITE_USE_MOCK=false
+VITE_API_URL=http://localhost:5084
+```
+
+With the real API only sign-in works today: login, get the code, change password, token renewal and logout. The other
+pages show an error with a retry button until their endpoints are connected (see the last section).
+
+The mock lives in `src/api/mock`. It keeps its changes in memory, so a page reload starts the demo again. Its rules are
+only good enough for the screens to react. **The real academic rules belong to the backend**, and no page calculates one:
+limits, eligibility and messages all come from the answers.
+
+### Demo accounts (mock only, no real person)
+
+| Account | Sign in with | Shows |
+| --- | --- | --- |
+| Level 3 student | `29901011234567` / `ZAG-2025-00421` | Open registration, an improvement plan |
+| Low GPA student | `30501011234501` / `ZAG-2025-00502` | A warning, risks, a 14 hour limit |
+| Level 1 student | `30701011234502` / `ZAG-2026-00503` | Streaming choices |
+| Summer student | `30501011234503` / `ZAG-2025-00504` | Summer registration |
+| Late student | `30501011234504` / `ZAG-2025-00505` | A closed registration period |
+| Advisor | `advisor.demo@zagazig-university.test` / `AdvisorDemo123!` | The advisor portal |
+| New advisor | `new.advisor@zagazig-university.test` / `Temp-12345` | A temporary password that must be changed |
+
+The code of the "forgot password" page is `73104`.
+
+## Where things are
+
+| Folder | Holds |
+| --- | --- |
+| `src/api` | `client.js` (address, token, renewal), `session.js`, `errors.js` (one `ApiError` for every failure), `mock/` |
+| `src/services` | One function for each endpoint. Pages never call the client directly. |
+| `src/hooks` | `useApi` loads, `useAction` changes, `useRegistration` holds the registration draft |
+| `src/components/ui` | Card, Table, Button, Modal and the other shared pieces |
+| `src/components/academic`, `advisor` | Pieces that know the subject, shared by both portals |
+| `src/utils/labels.js` | The only place that turns the enum names of the API into Arabic |
+| `src/tests` | Tests of whole screens |
+
+## Rules to keep
+
+- The student code is the student's password, and the national id is enough to get the code. Advisor screens show neither.
+- The registration has no approval step. The advisor only reads it.
+- Course withdrawal does not exist in this faculty.
+
+## Connecting the rest of the API
+
+The mock answers the paths of the API document (`/api/v1`). The backend branches that are being built use some other field
+names, for example `courseCode`, `titleAr` and `creditHours` where the pages read `code`, `name` and `credits`. Translate
+them in `src/services`, one feature at a time, so that the pages do not change.
+
+These are used here and are **not in the API document yet**. The backend has to confirm them:
+
+- `PUT /students/me/contact`: phone number and alternate email
+- `GET` and `PUT /advisor/profile`: the advisor's own data and phone number
+- `POST /auth/password-reset/request-code`, `verify-code` and `reset`
+- `request` and `editableUntil` in the current registration period
+- `suggestions` in the improvement plans of a student, for the advisor only
+- `studentId` and `meetingId` in a notification, to open its subject
+- The fields of the two dashboards

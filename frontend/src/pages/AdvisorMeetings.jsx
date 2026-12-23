@@ -1,172 +1,96 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { Plus, Search } from "lucide-react";
-import { Badge } from "../components/common/Shared";
-import MeetingBadge from "../components/advisor/MeetingBadge";
-import { ScheduleDialog } from "../components/advisor/MeetingDialogs";
-import { getAdvisorMeetings, scheduleMeeting } from "../services/advisorService";
-import "./Dashboard.css";
-import "./AdvisorMeetings.css";
+import { useState } from "react";
+import { CalendarDays, Plus, Search } from "lucide-react";
+import MeetingDialog from "../components/advisor/MeetingDialog";
+import { PROGRAM, STUDENT } from "../components/advisor/studentColumns";
+import { Badge, Button, Card, Empty, Loaded, Page, Table, Tabs } from "../components/ui";
+import { useApi } from "../hooks/useApi";
+import { getMeetings } from "../services/followUp";
+import { dateText, timeText } from "../utils/format";
+import { MEETING_STATUS } from "../utils/labels";
 
-/* شكل البيانات المتوقعة من الباك (أسماء افتراضية):
-{
-  meetings: [{
-    id, student, studentCode, program, date, time, type,
-    status: "scheduled" | "pending" | "completed" | "cancelled", statusLabel
-  }]
-}
-*/
+const GROUPS = [
+  { key: "upcoming", text: "القادمة", states: ["Scheduled"] },
+  { key: "requests", text: "طلبات معلقة", states: ["Requested"] },
+  { key: "done", text: "المكتملة", states: ["Completed", "NoShow"] },
+  { key: "cancelled", text: "الملغاة", states: ["Cancelled"] },
+];
 
-const TABS = [
-  { key: "scheduled", label: "القادمة" },
-  { key: "pending", label: "طلبات معلقة" },
-  { key: "completed", label: "المكتملة" },
-  { key: "cancelled", label: "الملغاة" },
+const COLUMNS = [
+  STUDENT,
+  PROGRAM,
+  { head: "الموضوع", cell: (m) => m.topic },
+  {
+    head: "التاريخ",
+    cell: (m) => (m.scheduledAt ? dateText(m.scheduledAt) : `طُلب في ${dateText(m.requestedAt)}`),
+  },
+  { head: "الوقت", cell: (m) => timeText(m.scheduledAt) || "لم يُحدد" },
+  { head: "الحالة", cell: (m) => <Badge {...MEETING_STATUS[m.status]} /> },
+  {
+    head: "الإجراء",
+    end: true,
+    cell: (m) => (
+      <Button small arrow to={`/advisor/meetings/${m.meetingId}`}>
+        عرض اللقاء
+      </Button>
+    ),
+  },
 ];
 
 function AdvisorMeetings() {
-  const [data, setData] = useState(null);
-  const [tab, setTab] = useState("scheduled");
-  const [query, setQuery] = useState("");
+  const query = useApi(getMeetings);
+  const [tab, setTab] = useState("upcoming");
+  const [words, setWords] = useState("");
   const [adding, setAdding] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const load = () =>
-    getAdvisorMeetings()
-      .then(setData)
-      .catch(() => setData(null));
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  const meetings = data?.meetings ?? [];
-  const pendingCount = meetings.filter((m) => m.status === "pending").length;
-
-  const q = query.trim().toLowerCase();
-  const visible = meetings.filter(
-    (m) =>
-      m.status === tab &&
-      (!q || m.student?.toLowerCase().includes(q) || String(m.studentCode ?? "").includes(q))
-  );
-  const rows = data ? visible : [undefined, undefined]; // صفين هيكليين قبل وصول البيانات
-
-  const handleSchedule = async (payload) => {
-    try {
-      setBusy(true);
-      setError("");
-      await scheduleMeeting(payload);
-      await load();
-      setTab("scheduled");
-      setAdding(false);
-    } catch (err) {
-      setError(err.response?.data?.message || "تعذر جدولة اللقاء");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const requests = query.data?.filter((m) => m.status === "Requested").length ?? 0;
+  const { states } = GROUPS.find((g) => g.key === tab);
 
   return (
-    <div className="dash">
-      <div className="am-title-row">
-        <div>
-          <h1 className="dash-title">اللقاءات والملاحظات</h1>
-          <p className="dash-sub">إدارة مواعيد الإرشاد وتوثيق ملاحظات اللقاءات للطلاب المسندين.</p>
-        </div>
-        <button
-          className="app-btn app-btn-accent am-add"
-          onClick={() => {
-            setError("");
-            setAdding(true);
-          }}
-        >
-          <Plus size={14} /> إضافة موعد
-        </button>
-      </div>
-
-      <section className="card">
-        <div className="dash-head">
-          <h3>جدول اللقاءات الإرشادية</h3>
-          {data && (
-            <Badge type="info">
-              <i className="dot am-dot" /> {visible.length} مواعيد في العرض
-            </Badge>
-          )}
-        </div>
-
-        <div className="am-tabs" role="tablist">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              role="tab"
-              aria-selected={tab === t.key}
-              className={tab === t.key ? "active" : ""}
-              onClick={() => setTab(t.key)}
-            >
-              {t.label}
-              {t.key === "pending" && data ? ` (${pendingCount})` : ""}
-            </button>
-          ))}
-        </div>
-
-        <div className="am-search">
-          <Search size={16} />
+    <Page
+      title="اللقاءات والملاحظات"
+      subtitle="إدارة مواعيد الإرشاد وتوثيق ملاحظات اللقاءات للطلاب المسندين."
+      actions={
+        <Button variant="accent" icon={Plus} onClick={() => setAdding(true)}>
+          إضافة موعد
+        </Button>
+      }
+    >
+      <Card title="جدول اللقاءات الإرشادية">
+        <Tabs
+          label="اللقاءات"
+          value={tab}
+          onChange={setTab}
+          items={GROUPS.map(({ key, text }) => ({
+            key,
+            text: key === "requests" ? `${text} (${requests})` : text,
+          }))}
+        />
+        <div className="search-box">
+          <Search size={18} />
           <input
-            type="text"
-            placeholder="ابحث باسم الطالب أو الرقم الجامعي..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            aria-label="ابحث باسم الطالب"
+            placeholder="ابحث باسم الطالب"
+            value={words}
+            onChange={(e) => setWords(e.target.value)}
           />
         </div>
-
-        <div className="table-wrap">
-          <table className="courses-table am-table">
-            <thead>
-              <tr>
-                <th>الطالب</th>
-                <th>الرقم الجامعي</th>
-                <th>التاريخ</th>
-                <th>الوقت</th>
-                <th>نوع اللقاء</th>
-                <th>الحالة</th>
-                <th>الإجراء</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((m, i) => (
-                <tr key={m?.id ?? i}>
-                  <td>{m?.student ?? ""}</td>
-                  <td>{m?.studentCode ?? ""}</td>
-                  <td>{m?.date ?? ""}</td>
-                  <td>{m?.time ?? ""}</td>
-                  <td>{m?.type ?? ""}</td>
-                  <td>
-                    {m && <MeetingBadge status={m.status} label={m.statusLabel} dot={m.status !== "scheduled"} />}
-                  </td>
-                  <td>
-                    {m && m.status !== "cancelled" && (
-                      <Link to={`/advisor/meetings/${m.id}`} className="am-link">
-                        عرض اللقاء
-                      </Link>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {adding && (
-        <ScheduleDialog
-          onSave={handleSchedule}
-          onClose={() => setAdding(false)}
-          busy={busy}
-          error={error}
-        />
-      )}
-    </div>
+        <Loaded query={query}>
+          {(all) => {
+            const rows = all.filter((m) => states.includes(m.status) && m.studentName.includes(words.trim()));
+            return rows.length ? (
+              <Table
+                label="جدول اللقاءات الإرشادية"
+                rows={rows}
+                columns={COLUMNS}
+                rowKey={(m) => m.meetingId}
+              />
+            ) : (
+              <Empty icon={CalendarDays} title="لا توجد لقاءات هنا" />
+            );
+          }}
+        </Loaded>
+      </Card>
+      {adding && <MeetingDialog onClose={() => setAdding(false)} onDone={query.reload} />}
+    </Page>
   );
 }
 

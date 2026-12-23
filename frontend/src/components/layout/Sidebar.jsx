@@ -1,15 +1,13 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
 import { LogOut } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
-import { NAV_ITEMS } from "./navItems";
-import LogoutModal from "../common/LogoutModal";
+import { NavLink } from "react-router-dom";
 import logo from "../../assets/logo2.png";
+import LogoutModal from "../common/LogoutModal";
 import "./Sidebar.css";
 
-function Sidebar({ isOpen, onClose, items = NAV_ITEMS, logoutMessage }) {
-  const { logout } = useAuth();
-  const [confirmOpen, setConfirmOpen] = useState(false);
+/** The student signs out from the settings, and the advisor from here. */
+function Sidebar({ isOpen, onClose, items, withLogout }) {
+  const [confirming, setConfirming] = useState(false);
 
   return (
     <>
@@ -18,41 +16,26 @@ function Sidebar({ isOpen, onClose, items = NAV_ITEMS, logoutMessage }) {
         <div className="sidebar-brand">
           <img src={logo} alt="" className="sidebar-logo" />
           <div>
-            <h2>جامعة الزقازيق</h2>
+            <strong>جامعة الزقازيق</strong>
             <p>نظام الإرشاد الأكاديمي</p>
           </div>
         </div>
-
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label="القائمة الرئيسية">
           {items.map(({ label, path, icon: Icon }) => (
-            <NavLink
-              key={path}
-              to={path}
-              onClick={onClose}
-              className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
-            >
-              <Icon size={18} />
+            <NavLink key={path} to={path} onClick={onClose} className="sidebar-link">
+              <Icon size={20} />
               <span>{label}</span>
             </NavLink>
           ))}
-
-          <button className="sidebar-link sidebar-logout" onClick={() => setConfirmOpen(true)}>
-            <LogOut size={18} />
-            <span>تسجيل الخروج</span>
-          </button>
+          {withLogout && (
+            <button type="button" className="sidebar-link" onClick={() => setConfirming(true)}>
+              <LogOut size={20} />
+              <span>تسجيل الخروج</span>
+            </button>
+          )}
         </nav>
       </aside>
-
-      {confirmOpen && (
-        <LogoutModal
-          message={logoutMessage}
-          onConfirm={() => {
-            setConfirmOpen(false);
-            logout();
-          }}
-          onCancel={() => setConfirmOpen(false)}
-        />
-      )}
+      {confirming && <LogoutModal text="هل تريد إنهاء الجلسة؟" onClose={() => setConfirming(false)} />}
     </>
   );
 }
