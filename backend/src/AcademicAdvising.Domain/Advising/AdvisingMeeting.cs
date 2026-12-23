@@ -61,14 +61,18 @@ public sealed class AdvisingMeeting : IAuditable
     public Student Student { get; private set; } = null!;
     public Advisor Advisor { get; private set; } = null!;
 
+    /// <summary>Requested or scheduled. Every other status is final.</summary>
+    public bool IsOpen => Status is MeetingStatus.Requested or MeetingStatus.Scheduled;
+
     /// <summary>Sets the time and place. Calling it again on a scheduled meeting moves the meeting.</summary>
-    public void Schedule(DateTime scheduledAt, string location, DateTime now)
+    public void Schedule(DateTime scheduledAt, string location, DateTime now, MeetingMode? meetingMode = null)
     {
         Guard.State(IsOpen, Status, "schedule the meeting");
         Guard.That(Guard.Utc(scheduledAt, nameof(scheduledAt)) > Guard.Utc(now, nameof(now)), Guard.InvalidValue,
             "A meeting must be scheduled in the future.");
         Location = Guard.Required(location, 200, nameof(Location));
         ScheduledAt = scheduledAt;
+        MeetingMode = meetingMode ?? MeetingMode;
         Status = MeetingStatus.Scheduled;
     }
 
@@ -91,8 +95,6 @@ public sealed class AdvisingMeeting : IAuditable
         EnsureHasStarted(now, "record a no-show");
         Status = MeetingStatus.NoShow;
     }
-
-    private bool IsOpen => Status is MeetingStatus.Requested or MeetingStatus.Scheduled;
 
     private void EnsureHasStarted(DateTime now, string action)
     {

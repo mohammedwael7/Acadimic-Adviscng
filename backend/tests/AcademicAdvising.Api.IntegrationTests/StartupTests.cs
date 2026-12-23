@@ -1,5 +1,6 @@
 using System.Net;
 using AcademicAdvising.Api.IntegrationTests.Support;
+using AcademicAdvising.Application.Advising;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
 using AcademicAdvising.Infrastructure;
@@ -55,6 +56,9 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IAuditTrail))]
     [InlineData(typeof(IRequestContext))]
     [InlineData(typeof(IStudentScope))]
+    [InlineData(typeof(IMeetingRepository))]
+    [InlineData(typeof(IAdvisingNoteRepository))]
+    [InlineData(typeof(IMeetingNotifier))]
     public void Every_port_has_an_implementation(Type port)
     {
         using var scope = Host("Development", "Server=unused").Services.CreateScope();
