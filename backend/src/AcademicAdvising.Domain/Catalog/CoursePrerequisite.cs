@@ -2,7 +2,10 @@ using AcademicAdvising.Domain.Common;
 
 namespace AcademicAdvising.Domain.Catalog;
 
-/// <summary>A prerequisite with the semesters it applies to.</summary>
+/// <summary>
+/// A prerequisite in the course's department table, with the semesters it applies to. It is catalog information:
+/// what a student needs is in the plan, <see cref="Curriculum.StudyPlanCoursePrerequisite"/>.
+/// </summary>
 public sealed class CoursePrerequisite
 {
     private CoursePrerequisite() { }

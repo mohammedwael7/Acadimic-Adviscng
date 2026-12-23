@@ -55,8 +55,8 @@ The loader reads the folders in [data](data/README.md) and uses the same connect
 then save:
 
 ```bash
-dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/demo --as admin@demo.example.edu --check
-dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/demo --as admin@demo.example.edu \
+dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/programs data/demo --as admin@demo.example.edu --check
+dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/programs data/demo --as admin@demo.example.edu \
   --passwords temporary-passwords.csv
 ```
 
@@ -107,6 +107,50 @@ Academic numbers never go here. They are rows in `AcademicRules`.
 A user with a temporary password gets `mustChangePassword: true`, and 403 `PASSWORD_CHANGE_REQUIRED` everywhere until it
 is changed. An access token keeps working for up to 15 minutes after the account is deactivated.
 
+## Registration
+
+`GET students/{me or id}/eligible-courses?semesterId=` lists the courses of the student's plan, and why each of the
+others cannot be taken. The rules live in `Domain/Registration/Rules`, one class each, and read nothing by themselves:
+`RegistrationContext` collects the facts. Recommendations must use `RegistrationRules.CheckCourse` with the same facts.
+
+| Endpoint | What it does |
+|---|---|
+| `GET registration-periods/current` | The open period and its general limits |
+| `GET students/{me or id}/enrollments?semesterId=` | The registered courses, without results |
+| `POST registration-requests` | Opens the draft or starts one. An advisor sends `studentId` and `reason` |
+| `GET registration-requests/{id}` | The request with the answer of every rule |
+| `PUT registration-requests/{id}/items` | Replaces the courses: `{ courseIds, rowVersion }` |
+| `POST registration-requests/{id}/validate` | Checks the rules and stores the results. Always 200 |
+| `POST registration-requests/{id}/confirm` | Registers all courses or none: `{ rowVersion }` |
+| `POST registration-requests/{id}/cancel` | Closes the draft |
+
+- Every answer has a new `rowVersion`. Send it with the next change, or get 409 `CONFLICT`.
+- Confirm answers 422 with the broken rules, or 409 `CAPACITY` when only seats are missing. It locks the student and then
+  the offerings in the order of their ids, so the last seat goes to one student and nobody waits in a circle.
+- In the regular, late and summer periods a request adds courses. In the add/drop period it is the student's whole
+  semester, so a course that is missing from the list is dropped.
+- When the advisor and the student work on one draft, whoever called `POST registration-requests` last holds it. The
+  other one gets 409 `DRAFT_HELD_BY_OTHER`.
+- Hours and prerequisites come from the student's own plan. One course of each prerequisite group is enough. A code that
+  the regulations never define gives a `PREREQ` warning, which does not block. A prerequisite outside the plan blocks, and
+  the message names it.
+- To change a draft from another feature, use `RequestEditor.ChangeAsync`. It checks the scope, the owner and the version.
+
+## Recommended courses
+
+| Endpoint | What it does |
+|---|---|
+| `GET students/{me or id}/recommendations/system?semesterId=` | The system's plan with a reason for every course. Without a semester: the one whose registration is open, or else the next one |
+| `POST registration-requests/{id}/items/from-recommendation` | Adds the plan to the draft and confirms nothing: `{ recommendationSetId, rowVersion }`. 409 `PLAN_CHANGED` when a newer plan replaced it |
+
+- `RecommendationPlanner` in the Domain orders what `RegistrationRules` allow: retakes, then what holds other required
+  courses back, then late and current required courses, then electives, up to the student's own maximum.
+- `SystemPlan` compares the stored plan with the rules on every read. Only a difference stores a new set, and the old one
+  becomes `Superseded`. Nothing has to be scheduled. A running semester without an open period keeps its last plan.
+- Unpublished results are ignored, because a suggestion to repeat a course would reveal them.
+
+## Errors and logs
+
 Every error is a ProblemDetails with `type`, `title`, `status`, `traceId`, `code` and, when there is a list, `errors`:
 `field` and `message` for 400, `ruleCode`, `severity` and `message` for 422.
 
@@ -131,6 +175,35 @@ Every line of a request carries the id that the response returns in `X-Correlati
   the addresses.
 - `LOW_MIDTERM` and `HIGH_ABSENCE` are Phase 2. The check neither creates nor resolves them.
 
+## Student records and catalog
+
+| Endpoint under `/api/v1` | Answers |
+| --- | --- |
+| `GET students/{student}/profile` | Personal and academic data, the advisor, and the progress towards graduation. |
+| `GET students/{student}/progress` | The hours of each requirement category. |
+| `GET students/{student}/transcript` | Every semester and attempt, with the grades and averages. |
+| `GET students/{student}/study-plan` | The division plan and the program plan, with the state of each course. |
+| `GET students/{student}/advisor` | The current advisor. 404 `ADVISOR_NOT_ASSIGNED` when there is none. |
+| `GET departments`, `divisions`, `programs?divisionId=` | Reference lists. |
+| `GET courses?search=&level=&departmentId=&page=&pageSize=` | The active courses, in pages of up to 100. |
+| `GET courses/{id}?student=`, `courses/{id}/prerequisites?student=` | One course, by the plan of the student. |
+| `GET courses/offerings?semesterId=` | What a semester offers. |
+| `GET study-plans/{id}` | A whole plan that is not a draft. |
+
+Hours and prerequisites belong to a plan. The course page takes them from the student's plan and names it in
+`studyPlanId`. A student may leave `student` out, and an advisor passes the id. When `studyPlanId` is null, the page shows
+the department's hours, and an empty `prerequisites` does not mean that there are none. Course lists and offerings always
+show the department's hours. In `prerequisites` every group is needed, and one course of its `oneOf` is enough.
+`unknownPrerequisites` holds codes that the regulations never define. Two courses can share one `courseCode`, so link by id.
+
+`{student}` is an id or `me`. The student and the current advisor get the same answer, except that `nationalId` is null
+for the advisor: together with the student code it opens the student's account.
+
+A result that is not published looks like a course without a result. Only `StudentRecordReader` turns enrollments and
+summaries into an answer, and it removes what `GradePublications` does not show. Use it for every new endpoint about
+grades. `trainingCompleted` is always null, because the database has no place for the training yet, so
+`eligibleToGraduate` is `false` or null (unknown) and never true.
+
 ## Tests
 
 The Infrastructure and Api tests need a real SQL Server. They start one in Docker, or use the server named in
@@ -141,6 +214,7 @@ dotnet test --project tests/AcademicAdvising.Domain.UnitTests                   
 dotnet test --project tests/AcademicAdvising.Domain.UnitTests --filter-trait "Task=T03.08"       # one task
 dotnet test --project tests/AcademicAdvising.Infrastructure.Tests --filter-trait "Gate=T03"      # phase gate
 dotnet test --project tests/AcademicAdvising.Api.IntegrationTests --filter-trait "Gate=T05"      # phase gate
+dotnet test --project tests/AcademicAdvising.SeedData.Tests                                       # curriculum files, no database
 dotnet test                                                                                      # everything
 ```
 

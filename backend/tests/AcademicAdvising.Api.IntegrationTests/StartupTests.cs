@@ -1,10 +1,14 @@
 using System.Net;
 using AcademicAdvising.Api.IntegrationTests.Support;
+using AcademicAdvising.Application.Catalog;
 using AcademicAdvising.Application.Common.Jobs;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
 using AcademicAdvising.Application.FollowUp;
 using AcademicAdvising.Application.Notifications;
+using AcademicAdvising.Application.Recommendations;
+using AcademicAdvising.Application.Registration;
+using AcademicAdvising.Application.Students;
 using AcademicAdvising.Infrastructure;
 using AcademicAdvising.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -53,6 +57,9 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IEnrollmentRepository))]
     [InlineData(typeof(IAcademicRuleRepository))]
     [InlineData(typeof(IRefreshTokenRepository))]
+    [InlineData(typeof(IRegistrationReader))]
+    [InlineData(typeof(IRegistrationStore))]
+    [InlineData(typeof(IRecommendationRepository))]
     [InlineData(typeof(IPasswordHasher))]
     [InlineData(typeof(ITokenIssuer))]
     [InlineData(typeof(IAuditTrail))]
@@ -63,6 +70,8 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(INotifier))]
     [InlineData(typeof(INotificationRepository))]
     [InlineData(typeof(IEmailSender))]
+    [InlineData(typeof(ICatalogRepository))]
+    [InlineData(typeof(IStudentFileRepository))]
     public void Every_port_has_an_implementation(Type port)
     {
         using var scope = Host("Development", "Server=unused").Services.CreateScope();

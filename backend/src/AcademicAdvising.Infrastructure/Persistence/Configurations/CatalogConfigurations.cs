@@ -12,6 +12,7 @@ internal sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
     public void Configure(EntityTypeBuilder<Course> builder)
     {
         builder.Property(c => c.CourseCode).HasMaxLength(20);
+        builder.Property(c => c.CodeVariant).HasMaxLength(20);
         builder.Property(c => c.TitleAr).HasMaxLength(200);
         builder.Property(c => c.TitleEn).HasMaxLength(200);
         builder.EnumColumn(c => c.CourseScope, 12, CourseScope.Department);
@@ -21,7 +22,9 @@ internal sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
         builder.CreatedAtColumn();
         builder.Check("CourseLevel", "[CourseLevel] BETWEEN 1 AND 4");
         builder.Check("DefaultTermParity", "[DefaultTermParity] IN (1, 2)");
-        builder.HasIndex(c => c.CourseCode).IsUnique();
+
+        // Without a filter, SQL Server also allows only one row with a code and no variant.
+        builder.HasIndex(c => new { c.CourseCode, c.CodeVariant }).IsUnique().HasFilter(null);
         builder.HasOne(c => c.Department).WithMany().HasForeignKey(c => c.DepartmentId);
         builder.HasOne<Advisor>().WithMany().HasForeignKey(c => c.CoordinatorAdvisorId);
     }

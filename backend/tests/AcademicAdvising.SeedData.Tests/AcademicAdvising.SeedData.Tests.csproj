@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AcademicAdvising.Domain\AcademicAdvising.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\data\curriculum\*.csv" LinkBase="curriculum" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\level1\*.csv" LinkBase="level1" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\programs\*.csv" LinkBase="programs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
