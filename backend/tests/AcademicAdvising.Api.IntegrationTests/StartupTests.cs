@@ -68,7 +68,6 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IRequestContext))]
     [InlineData(typeof(IStudentScope))]
     [InlineData(typeof(IStreamingRepository))]
-    [InlineData(typeof(IStreamingNotifier))]
     [InlineData(typeof(IMeetingRepository))]
     [InlineData(typeof(IAdvisingNoteRepository))]
     [InlineData(typeof(IMeetingNotifier))]

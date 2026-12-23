@@ -2,6 +2,7 @@ using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Results;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Domain.Notifications;
 using AcademicAdvising.Domain.People;
 using AcademicAdvising.Domain.Streaming;
@@ -40,7 +41,7 @@ internal sealed class GetStreamingCasesHandler(IRequestContext context, IStreami
 public sealed record NotifyStreamingCase(int StudentId);
 
 internal sealed class NotifyStreamingCaseHandler(
-    IRequestContext context, IStreamingRepository streaming, IUserRepository users, IStreamingNotifier notifier,
+    IRequestContext context, IStreamingRepository streaming, IUserRepository users, INotifier notifier,
     IUnitOfWork unitOfWork) : ICommandHandler<NotifyStreamingCase, Done>
 {
     public async Task<Result<Done>> HandleAsync(NotifyStreamingCase request, CancellationToken cancellationToken)

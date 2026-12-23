@@ -78,7 +78,6 @@ public static class DependencyInjection
         services.TryAddScoped<IRequestContext, NoRequestContext>();
         services.AddScoped<DataImporter>();
         services.AddScoped<IStreamingRepository, StreamingRepository>();
-        services.AddScoped<IStreamingNotifier, StreamingNotifier>();
         services.AddFollowUp(configuration);
         return services;
     }

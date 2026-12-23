@@ -55,7 +55,7 @@ internal sealed class StreamingWorld(AppDbContext db)
         {
             var course = await SaveAsync(new Course(
                 $"ش {Number()}", "مقرر", 3, CourseScope.Department, courseLevel: 1, departmentId: 1, lectureHours: 3));
-            plan.AddRequiredCourse(course.CourseId, i == UniversityCourse ? University : College, 1, 1);
+            plan.AddRequiredCourse(course.CourseId, i == UniversityCourse ? University : College, 3, 1, 1);
             _offerings.Add(await SaveAsync(new CourseOffering(course.CourseId, Summer.SemesterId)));
         }
 
