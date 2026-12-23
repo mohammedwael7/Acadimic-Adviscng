@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, ChevronLeft } from "lucide-react";
-import { Badge, val } from "../components/common/Shared";
+import { Badge } from "../components/common/Shared";
+import { val } from "../utils/val";
 import { getCourses } from "../services/coursesService";
 import "./Dashboard.css";
 import "./Courses.css";

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
-import { Badge, InfoRow, val } from "../components/common/Shared";
+import { Badge, InfoRow } from "../components/common/Shared";
+import { val } from "../utils/val";
 import { getGraduationProgress } from "../services/graduationService";
 import "./Dashboard.css";
 import "./GraduationProgress.css";
