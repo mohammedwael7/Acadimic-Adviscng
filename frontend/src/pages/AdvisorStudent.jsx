@@ -1,64 +1,85 @@
-import { User } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import StudyPlanView from "../components/academic/StudyPlanView";
 import TranscriptView from "../components/academic/TranscriptView";
-import { CODE, CREDITS, byCourse, status } from "../components/academic/courseColumns";
+import { CODE, CREDITS, PREREQUISITES, byCourse, status } from "../components/academic/courseColumns";
 import ImprovementTab from "../components/advisor/ImprovementTab";
 import RegistrationTab from "../components/advisor/RegistrationTab";
-import { Badge, Card, Details, Loaded, Page, Table, Tabs, Tiles } from "../components/ui";
+import defaultAvatar from "../assets/default-avatar.svg";
+import { Card, Details, Loaded, Page, Table, Tabs } from "../components/ui";
 import { useApi } from "../hooks/useApi";
 import { getEnrollments, getProfile, getStudyPlan, getTranscript } from "../services/students";
-import { levelName, outOfFive, semesterName } from "../utils/format";
+import { creditsText, levelName, outOfFive, semesterName, termName, yearText } from "../utils/format";
+import "./AdvisorStudent.css";
 import { STANDING } from "../utils/labels";
 
 function Overview({ profile: p }) {
   const enrolled = useApi(() => getEnrollments(p.studentId), p.studentId);
+  const plan = useApi(() => getStudyPlan(p.studentId), p.studentId);
   return (
-    <Loaded query={enrolled}>
-      {({ items, totalCredits }) => (
-        <>
-          <Card title="الملخص الأكاديمي" badge={STANDING[p.standing]}>
-            <Tiles
-              items={[
-                { label: "المعدل التراكمي", value: outOfFive(p.cgpa), color: "var(--accent)" },
-                {
-                  label: "الساعات المكتسبة",
-                  value: `${p.earnedCredits} من ${p.totalCredits}`,
-                  color: "var(--success)",
-                },
-                { label: "الساعات المسجلة", value: totalCredits },
-              ]}
-            />
-          </Card>
-          <Card title="المعلومات الشخصية والأكاديمية">
-            <Details
-              rows={[
-                ["اسم الطالب", p.fullName],
-                ["البريد الجامعي", p.universityEmail],
-                ["القسم", p.department],
-                ["البرنامج", p.program ?? `شعبة ${p.division}`],
-                ["المستوى الدراسي", levelName(p.level)],
-                ["الفصل الحالي", semesterName(p.semester)],
-              ]}
-            />
-          </Card>
-          {items.length > 0 && (
-            <Card title="مقررات الفصل الحالي">
-              <Table
-                label="مقررات الفصل الحالي"
-                rows={items}
-                rowKey={byCourse}
-                columns={[
-                  { head: "اسم المقرر", main: true, cell: (c) => c.name },
-                  CODE,
-                  CREDITS,
-                  status("قيد الدراسة", "info"),
-                ]}
-              />
-            </Card>
-          )}
-        </>
-      )}
+    <Loaded query={[enrolled, plan]}>
+      {({ items, totalCredits }, { terms }) => {
+        // The plan says which courses failed and are not passed yet; the page only lists them.
+        const failed = terms.flatMap((t) => t.courses).filter((c) => c.status === "Failed");
+        return (
+          <>
+            <div className="split">
+              <Card title="المعلومات الشخصية والأكاديمية">
+                <Details
+                  rows={[
+                    ["اسم الطالب", p.fullName],
+                    ["البريد الجامعي", p.universityEmail],
+                    ["القسم", p.department],
+                    ["البرنامج", p.program ?? `شعبة ${p.division}`],
+                    ["المستوى الدراسي", levelName(p.level)],
+                  ]}
+                />
+              </Card>
+              <Card title="الملخص الأكاديمي" badge={STANDING[p.standing]}>
+                <Details
+                  rows={[
+                    ["المعدل التراكمي", outOfFive(p.cgpa)],
+                    ["الساعات المكتسبة", `${p.earnedCredits} من ${p.totalCredits}`],
+                    ["الساعات المسجلة", creditsText(totalCredits)],
+                    ["المقررات المسجلة", items.length],
+                    ["الفصل الحالي", semesterName(p.semester)],
+                  ]}
+                />
+              </Card>
+            </div>
+            {items.length > 0 && (
+              <Card title="مقررات الفصل الحالي">
+                <Table
+                  label="مقررات الفصل الحالي"
+                  rows={items}
+                  rowKey={byCourse}
+                  columns={[
+                    { head: "اسم المقرر", main: true, cell: (c) => c.name },
+                    CODE,
+                    CREDITS,
+                    PREREQUISITES,
+                    status("قيد الدراسة", "info"),
+                  ]}
+                />
+              </Card>
+            )}
+            {failed.length > 0 && (
+              <Card title="مقررات لم يتم اجتيازها">
+                <Table
+                  label="مقررات لم يتم اجتيازها"
+                  rows={failed}
+                  rowKey={(c, i) => c.code ?? i}
+                  columns={[
+                    { head: "اسم المقرر", main: true, cell: (c) => c.name },
+                    CODE,
+                    CREDITS,
+                    status("راسب", "error"),
+                  ]}
+                />
+              </Card>
+            )}
+          </>
+        );
+      }}
     </Loaded>
   );
 }
@@ -74,7 +95,7 @@ function StudyPlan({ profile: { studentId } }) {
 }
 
 const TABS = [
-  { key: "overview", text: "نظرة عامة", Tab: Overview },
+  { key: "overview", text: "نظرة عامة", title: "ملف الطالب", Tab: Overview },
   { key: "transcript", text: "السجل الأكاديمي", Tab: Transcript },
   { key: "plan", text: "الخطة الدراسية", Tab: StudyPlan },
   { key: "registration", text: "تسجيل المقررات", Tab: RegistrationTab },
@@ -85,16 +106,16 @@ function AdvisorStudent() {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
   const query = useApi(() => getProfile(id), id);
-  const { key, text, Tab } = TABS.find((t) => t.key === params.get("tab")) ?? TABS[0];
+  const { key, text, title, Tab } = TABS.find((t) => t.key === params.get("tab")) ?? TABS[0];
   return (
     <Page
-      title={text}
-      subtitle={
+      title={title ?? text}
+      crumbs={
         <>
           <Link className="text-link" to="/advisor/students">
             الطلاب
           </Link>
-          {query.data && ` › ${query.data.fullName}`}
+          {query.data && <span>› {query.data.fullName}</span>}
         </>
       }
     >
@@ -104,9 +125,8 @@ function AdvisorStudent() {
             <section className="card" aria-label="الطالب">
               <div className="card-head">
                 <div className="person">
-                  <span className="tile-icon">
-                    <User size={24} />
-                  </span>
+                  {/* A fixed picture: the API has no photo of the student. */}
+                  <img className="person-photo" src={defaultAvatar} alt="" />
                   <div>
                     <h2>{p.fullName}</h2>
                     <p className="muted">
@@ -114,7 +134,9 @@ function AdvisorStudent() {
                     </p>
                   </div>
                 </div>
-                <Badge type="info" text={semesterName(p.semester)} />
+                <p className="muted">
+                  {`العام الدراسي ${yearText(p.semester.academicYear)} · ${termName(p.semester.term)}`}
+                </p>
               </div>
               <Tabs
                 label="ملف الطالب"

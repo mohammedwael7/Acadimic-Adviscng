@@ -2,7 +2,14 @@ import { useState } from "react";
 import { ClipboardList } from "lucide-react";
 import { useAction } from "../../hooks/useAction";
 import { useApi } from "../../hooks/useApi";
-import { activePlan, closePlan, getImprovementPlans, getRisks, getWarnings } from "../../services/followUp";
+import {
+  activePlan,
+  closePlan,
+  getImprovementPlans,
+  getRisks,
+  getWarnings,
+  updatePlanOutcome,
+} from "../../services/followUp";
 import { dateText } from "../../utils/format";
 import { PLAN_STATE } from "../../utils/labels";
 import { ImprovementPlan, Risks, WarningAlert, Warnings } from "../academic/followUp";
@@ -40,6 +47,40 @@ function CloseDialog({ plan, onClose, onDone }) {
   );
 }
 
+/** Corrects the result or the note of a plan that is already closed. */
+function OutcomeDialog({ plan, onClose, onDone }) {
+  const [status, setStatus] = useState(plan.status);
+  const [note, setNote] = useState(plan.outcomeNote ?? "");
+  const { run, busy, error } = useAction();
+  const save = async () => {
+    const saved = await run(() => updatePlanOutcome(plan, status, note.trim() || null));
+    if (saved) onDone(saved);
+  };
+  return (
+    <Modal
+      title="تعديل خطة سابقة"
+      text={plan.goals}
+      onClose={onClose}
+      onSubmit={save}
+      actions={
+        <>
+          <Button type="submit" variant="accent" busy={busy}>
+            حفظ التعديل
+          </Button>
+          <Button onClick={onClose}>إلغاء</Button>
+        </>
+      }
+    >
+      <ErrorAlert error={error} />
+      <Field label="نتيجة الخطة" as="select" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <option value="Completed">اكتملت</option>
+        <option value="Cancelled">أُلغيت</option>
+      </Field>
+      <Field label="ملاحظة النتيجة" as="textarea" value={note} onChange={(e) => setNote(e.target.value)} />
+    </Modal>
+  );
+}
+
 const OLD_PLANS = [
   {
     head: "الهدف",
@@ -52,7 +93,7 @@ const OLD_PLANS = [
     ),
   },
   { head: "الفترة", cell: (p) => `${dateText(p.startDate)} – ${dateText(p.targetDate)}` },
-  { head: "الحالة", end: true, cell: (p) => <Badge {...PLAN_STATE[p.status]} /> },
+  { head: "الحالة", cell: (p) => <Badge {...PLAN_STATE[p.status]} /> },
 ];
 
 function ImprovementTab({ profile }) {
@@ -61,6 +102,7 @@ function ImprovementTab({ profile }) {
   const warnings = useApi(() => getWarnings(id), id);
   const plans = useApi(() => getImprovementPlans(id), id);
   const [mode, setMode] = useState(null); // write, close or meet
+  const [editing, setEditing] = useState(null); // a closed plan
 
   const done = (changed) => {
     setMode(null);
@@ -141,11 +183,37 @@ function ImprovementTab({ profile }) {
             <Warnings warnings={issued} />
             {old.length > 0 && (
               <Card title="الخطط السابقة">
-                <Table label="الخطط السابقة" rows={old} columns={OLD_PLANS} rowKey={(p) => p.planId} />
+                <Table
+                  label="الخطط السابقة"
+                  rows={old}
+                  rowKey={(p) => p.planId}
+                  columns={[
+                    ...OLD_PLANS,
+                    {
+                      head: "",
+                      end: true,
+                      cell: (p) => (
+                        <Button small onClick={() => setEditing(p)}>
+                          تعديل
+                        </Button>
+                      ),
+                    },
+                  ]}
+                />
               </Card>
             )}
             {mode === "close" && <CloseDialog plan={plan} onClose={() => setMode(null)} onDone={done} />}
             {mode === "meet" && <MeetingDialog student={profile} onClose={() => setMode(null)} />}
+            {editing && (
+              <OutcomeDialog
+                plan={editing}
+                onClose={() => setEditing(null)}
+                onDone={(changed) => {
+                  setEditing(null);
+                  done(changed);
+                }}
+              />
+            )}
           </>
         );
       }}

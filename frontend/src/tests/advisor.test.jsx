@@ -95,7 +95,9 @@ describe("students", () => {
 describe("student file", () => {
   test("shows the overview, the transcript and the plan", async () => {
     const user = await open("/advisor/students/1");
+    expect(await screen.findByRole("heading", { name: "ملف الطالب", level: 1 })).toBeVisible();
     expect(await card("الملخص الأكاديمي")).toHaveTextContent("68 من 146");
+    expect(await card("مقررات لم يتم اجتيازها")).toHaveTextContent("النظرية الإحصائية");
     await user.click(screen.getByRole("tab", { name: "السجل الأكاديمي" }));
     expect(await card("ملخص السجل المعتمد")).toHaveTextContent("2.87");
     expect(address()).toBe("/advisor/students/1?tab=transcript");
@@ -200,6 +202,25 @@ describe("improvement plan", () => {
       expect(student(1).plans[0]).toMatchObject({ status: "Completed", outcomeNote: "اجتاز المقرر" }),
     );
     expect(await card("الخطط السابقة")).toHaveTextContent("هدف جديد");
+  });
+
+  test("a closed plan keeps its place in the history and its result can be corrected", async () => {
+    const user = await openAs(DEMO.advisor, "/advisor/students/1?tab=improvement");
+    await user.click(await screen.findByRole("button", { name: "إغلاق الخطة" }));
+    await press(user, "اكتملت الخطة", within(await dialog("إغلاق خطة التحسين")));
+    const history = await card("الخطط السابقة");
+    await user.click(within(history).getByRole("button", { name: "تعديل" }));
+    const box = await dialog("تعديل خطة سابقة");
+    await user.selectOptions(within(box).getByLabelText("نتيجة الخطة"), "أُلغيت");
+    await user.type(within(box).getByLabelText("ملاحظة النتيجة"), "انتقل الطالب إلى مرشد آخر");
+    await press(user, "حفظ التعديل", within(box));
+    await waitFor(() =>
+      expect(student(1).plans[0]).toMatchObject({
+        status: "Cancelled",
+        outcomeNote: "انتقل الطالب إلى مرشد آخر",
+      }),
+    );
+    expect(await card("الخطط السابقة")).toHaveTextContent("ملغاة");
   });
 });
 

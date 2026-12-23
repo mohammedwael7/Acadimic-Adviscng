@@ -18,6 +18,12 @@ export const closePlan = (plan, status, outcomeNote) =>
     .post(`/improvement-plans/${plan.planId}/close`, { status, outcomeNote, rowVersion: plan.rowVersion })
     .then(data);
 
+/** Proposed path: the contract cannot change a closed plan yet. Corrects its result and note only. */
+export const updatePlanOutcome = (plan, status, outcomeNote) =>
+  api
+    .put(`/improvement-plans/${plan.planId}/outcome`, { status, outcomeNote, rowVersion: plan.rowVersion })
+    .then(data);
+
 const change = (meeting, action, body, method = "put") =>
   api[method](`/meetings/${meeting.meetingId}/${action}`, { ...body, rowVersion: meeting.rowVersion }).then(
     data,

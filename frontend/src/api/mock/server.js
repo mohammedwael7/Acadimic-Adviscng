@@ -644,6 +644,28 @@ const routes = [
     },
   ],
   [
+    "PUT",
+    "/improvement-plans/:id/outcome",
+    STAFF,
+    ({ params, body }) => {
+      const plan = find(
+        db.students.flatMap((s) => s.plans),
+        "planId",
+        params.id,
+      );
+      if (plan.status === "Active") {
+        throw ruleBroken("لا يمكن تعديل نتيجة الخطة", [
+          fail("PLAN_NOT_CLOSED", "تُعدَّل النتيجة بعد إغلاق الخطة فقط"),
+        ]);
+      }
+      checkVersion(plan, body.rowVersion);
+      return Object.assign(plan, {
+        status: body.status,
+        outcomeNote: body.outcomeNote ?? null,
+      });
+    },
+  ],
+  [
     "GET",
     "/meetings",
     ANY,

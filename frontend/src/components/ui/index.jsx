@@ -3,11 +3,17 @@ import { AlertTriangle, ChevronLeft, CircleCheck, Info, SearchX, TriangleAlert }
 import { Link } from "react-router-dom";
 import "./ui.css";
 
-export function Page({ title, subtitle, actions, query, children, demo = true }) {
+/** `crumbs` is a line of links shown above the title, as in the advisor's student file. */
+export function Page({ title, subtitle, crumbs, actions, query, children, demo = true }) {
   return (
     <div className="page">
       <div className="page-head">
         <div>
+          {crumbs && (
+            <nav className="crumbs" aria-label="مسار الصفحة">
+              {crumbs}
+            </nav>
+          )}
           <h1>{title}</h1>
           {subtitle && <p>{subtitle}</p>}
         </div>

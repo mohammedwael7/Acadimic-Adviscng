@@ -69,7 +69,7 @@ function AdvisorStudents() {
     <Page
       title="الطلاب"
       subtitle="الطلاب المسندون إليك حاليًا ضمن الإرشاد الأكاديمي."
-      actions={query.data && <Badge type="info" text={`عدد النتائج: ${query.data.totalCount}`} />}
+      actions={query.data && <Badge type="info" text={`${query.data.totalCount} طالبًا مسندًا`} />}
     >
       <Card title="الطلاب المسندون">
         <div className="filters">

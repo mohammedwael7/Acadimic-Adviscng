@@ -1,0 +1,22 @@
+/* Two cards side by side in the overview of a student's file (one under the other on small screens). */
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24);
+  align-items: start;
+}
+.split > .card {
+  margin: 0;
+}
+.person-photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+@media (max-width: 992px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
