@@ -10,9 +10,11 @@
 # Visual Studio temporary files
 *.vsidx
 
-# Real student data and temporary passwords stay out of Git. Only level1 and demo are public.
+# Real student data and temporary passwords stay out of Git. Only the folders below are public.
 data/*
 !data/level1/
 !data/demo/
+!data/curriculum/
+!data/programs/
 !data/README.md
 *passwords*.csv

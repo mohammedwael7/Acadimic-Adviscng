@@ -55,8 +55,8 @@ The loader reads the folders in [data](data/README.md) and uses the same connect
 then save:
 
 ```bash
-dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/demo --as admin@demo.example.edu --check
-dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/demo --as admin@demo.example.edu \
+dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/programs data/demo --as admin@demo.example.edu --check
+dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/programs data/demo --as admin@demo.example.edu \
   --passwords temporary-passwords.csv
 ```
 
@@ -154,6 +154,35 @@ Every error is a ProblemDetails with `type`, `title`, `status`, `traceId`, `code
 Logs hide the values of properties such as `Password`, `Token`, `NationalId` and `StudentCode`, and any number of 14 digits.
 Every line of a request carries the id that the response returns in `X-Correlation-Id`.
 
+## Student records and catalog
+
+| Endpoint under `/api/v1` | Answers |
+| --- | --- |
+| `GET students/{student}/profile` | Personal and academic data, the advisor, and the progress towards graduation. |
+| `GET students/{student}/progress` | The hours of each requirement category. |
+| `GET students/{student}/transcript` | Every semester and attempt, with the grades and averages. |
+| `GET students/{student}/study-plan` | The division plan and the program plan, with the state of each course. |
+| `GET students/{student}/advisor` | The current advisor. 404 `ADVISOR_NOT_ASSIGNED` when there is none. |
+| `GET departments`, `divisions`, `programs?divisionId=` | Reference lists. |
+| `GET courses?search=&level=&departmentId=&page=&pageSize=` | The active courses, in pages of up to 100. |
+| `GET courses/{id}?student=`, `courses/{id}/prerequisites?student=` | One course, by the plan of the student. |
+| `GET courses/offerings?semesterId=` | What a semester offers. |
+| `GET study-plans/{id}` | A whole plan that is not a draft. |
+
+Hours and prerequisites belong to a plan. The course page takes them from the student's plan and names it in
+`studyPlanId`. A student may leave `student` out, and an advisor passes the id. When `studyPlanId` is null, the page shows
+the department's hours, and an empty `prerequisites` does not mean that there are none. Course lists and offerings always
+show the department's hours. In `prerequisites` every group is needed, and one course of its `oneOf` is enough.
+`unknownPrerequisites` holds codes that the regulations never define. Two courses can share one `courseCode`, so link by id.
+
+`{student}` is an id or `me`. The student and the current advisor get the same answer, except that `nationalId` is null
+for the advisor: together with the student code it opens the student's account.
+
+A result that is not published looks like a course without a result. Only `StudentRecordReader` turns enrollments and
+summaries into an answer, and it removes what `GradePublications` does not show. Use it for every new endpoint about
+grades. `trainingCompleted` is always null, because the database has no place for the training yet, so
+`eligibleToGraduate` is `false` or null (unknown) and never true.
+
 ## Tests
 
 The Infrastructure and Api tests need a real SQL Server. They start one in Docker, or use the server named in
@@ -164,6 +193,7 @@ dotnet test --project tests/AcademicAdvising.Domain.UnitTests                   
 dotnet test --project tests/AcademicAdvising.Domain.UnitTests --filter-trait "Task=T03.08"       # one task
 dotnet test --project tests/AcademicAdvising.Infrastructure.Tests --filter-trait "Gate=T03"      # phase gate
 dotnet test --project tests/AcademicAdvising.Api.IntegrationTests --filter-trait "Gate=T05"      # phase gate
+dotnet test --project tests/AcademicAdvising.SeedData.Tests                                       # curriculum files, no database
 dotnet test                                                                                      # everything
 ```
 
