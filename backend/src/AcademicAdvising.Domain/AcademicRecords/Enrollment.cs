@@ -143,6 +143,25 @@ public sealed class Enrollment : IAuditable
         Status = EnrollmentStatus.Dropped;
     }
 
+    /// <summary>
+    /// Takes a dropped course again in the same semester. A student has one row per course and semester, so the
+    /// same row comes back. It is still the same attempt.
+    /// </summary>
+    public void RegisterAgain(
+        byte creditHours, int registeredByUserId, EnrollmentMode mode, int requestItemId, int? overrideId)
+    {
+        Guard.State(Status == EnrollmentStatus.Dropped, Status, "register the course again");
+        Guard.That(mode != EnrollmentMode.Exempted, Guard.InvalidValue, "Use Exempt for an exempted course.");
+        Guard.That(mode != EnrollmentMode.Override || overrideId is not null, Guard.InvalidValue,
+            "An override registration must name the override.");
+        Status = EnrollmentStatus.Registered;
+        CreditHoursAtEnrollment = creditHours;
+        RegisteredByUserId = registeredByUserId;
+        RegistrationMode = mode;
+        RegistrationRequestItemId = requestItemId;
+        OverrideId = overrideId;
+    }
+
     /// <summary>Records a deprivation decision (Art. 17). It counts as a failure in the CGPA.</summary>
     public void Deprive(GradeScale deprivedGrade, DateTime now)
     {

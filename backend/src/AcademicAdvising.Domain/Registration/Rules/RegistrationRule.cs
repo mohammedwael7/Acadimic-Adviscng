@@ -1,0 +1,18 @@
+namespace AcademicAdvising.Domain.Registration.Rules;
+
+/// <param name="RuleCode">A code of <see cref="RegistrationRuleCodes"/>.</param>
+/// <param name="Severity">Only a Fail blocks the confirmation.</param>
+/// <param name="Message">Arabic, for the student.</param>
+/// <param name="CourseId">Null when the finding is about the whole request.</param>
+public sealed record RuleFinding(string RuleCode, ValidationSeverity Severity, string Message, int? CourseId = null);
+
+/// <summary>One rule of the registration. It returns what is wrong, and nothing when all is well.</summary>
+internal abstract class RegistrationRule(string code)
+{
+    public string Code { get; } = code;
+
+    public abstract IEnumerable<RuleFinding> Check(RegistrationChange change);
+
+    protected RuleFinding Fail(string message, int? courseId = null) =>
+        new(Code, ValidationSeverity.Fail, message, courseId);
+}

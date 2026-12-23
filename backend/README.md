@@ -104,6 +104,14 @@ Academic numbers never go here. They are rows in `AcademicRules`.
 A user with a temporary password gets `mustChangePassword: true`, and 403 `PASSWORD_CHANGE_REQUIRED` everywhere until it
 is changed. An access token keeps working for up to 15 minutes after the account is deactivated.
 
+## Registration
+
+`GET students/{me or id}/eligible-courses?semesterId=` lists the courses of the student's plan, and why each of the
+others cannot be taken. The rules live in `Domain/Registration/Rules`, one class each, and read nothing by themselves:
+`RegistrationContext` collects the facts. Recommendations must use `RegistrationRules.CheckCourse` with the same facts.
+
+## Errors and logs
+
 Every error is a ProblemDetails with `type`, `title`, `status`, `traceId`, `code` and, when there is a list, `errors`:
 `field` and `message` for 400, `ruleCode`, `severity` and `message` for 422.
 
