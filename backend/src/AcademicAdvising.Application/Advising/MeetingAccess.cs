@@ -16,7 +16,7 @@ internal sealed class MeetingAccess(
     public bool IsStudent => context.Roles.Contains(RoleName.Student);
 
     public async Task<Result<MeetingView>> ChangeAsync(
-        int meetingId, bool advisorOnly, Func<AdvisingMeeting, Error?> change, CancellationToken cancellationToken)
+        int meetingId, bool advisorOnly, Func<AdvisingMeeting, CancellationToken, Task<Error?>> change, CancellationToken cancellationToken)
     {
         Error? error = null;
         await unitOfWork.ExecuteInTransactionAsync(async token =>
@@ -24,7 +24,7 @@ internal sealed class MeetingAccess(
             var meeting = await meetings.GetForUpdateAsync(meetingId, token);
             error = meeting is not null && !(advisorOnly && IsStudent)
                 && await CanSeeAsync(meeting.StudentId, meeting.Advisor.UserId, token)
-                    ? change(meeting)
+                    ? await change(meeting, token)
                     : Error.NotFound();
             if (error is null)
             {

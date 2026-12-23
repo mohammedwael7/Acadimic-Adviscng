@@ -72,9 +72,10 @@ internal sealed class CreateMeetingHandler(
         {
             meetings.Add(meeting);
             await unitOfWork.SaveChangesAsync(token);
-            notifier.Notify(
+            await notifier.NotifyAsync(
                 access.IsStudent ? sides.AdvisorUserId : sides.StudentUserId,
-                meeting.Status == MeetingStatus.Scheduled ? MeetingEvent.Scheduled : MeetingEvent.Requested, meeting);
+                meeting.Status == MeetingStatus.Scheduled ? MeetingEvent.Scheduled : MeetingEvent.Requested, meeting,
+                token);
             await unitOfWork.SaveChangesAsync(token);
         }, cancellationToken);
         return (await meetings.FindAsync(meeting.MeetingId, cancellationToken))!.Meeting;

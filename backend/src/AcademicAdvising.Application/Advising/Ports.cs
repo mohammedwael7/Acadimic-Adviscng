@@ -69,5 +69,6 @@ public enum MeetingEvent
 /// <summary>Tells the other side. The message is saved together with the change, or not at all.</summary>
 public interface IMeetingNotifier
 {
-    void Notify(int userId, MeetingEvent meetingEvent, AdvisingMeeting meeting);
+    Task NotifyAsync(
+        int userId, MeetingEvent meetingEvent, AdvisingMeeting meeting, CancellationToken cancellationToken = default);
 }

@@ -52,10 +52,11 @@ internal sealed class ScheduleMeetingHandler(
     : ICommandHandler<ScheduleMeeting, MeetingView>
 {
     public Task<Result<MeetingView>> HandleAsync(ScheduleMeeting request, CancellationToken cancellationToken) =>
-        access.ChangeAsync(request.MeetingId, advisorOnly: true, meeting => Schedule(meeting, request),
-            cancellationToken);
+        access.ChangeAsync(request.MeetingId, advisorOnly: true,
+            (meeting, token) => ScheduleAsync(meeting, request, token), cancellationToken);
 
-    private Error? Schedule(AdvisingMeeting meeting, ScheduleMeeting request)
+    private async Task<Error?> ScheduleAsync(
+        AdvisingMeeting meeting, ScheduleMeeting request, CancellationToken cancellationToken)
     {
         if (!meeting.IsOpen)
         {
@@ -67,12 +68,13 @@ internal sealed class ScheduleMeetingHandler(
             clock.GetUtcNow().UtcDateTime, request.MeetingMode);
         if (oldTime is null)
         {
-            notifier.Notify(meeting.Student.UserId, MeetingEvent.Scheduled, meeting);
+            await notifier.NotifyAsync(meeting.Student.UserId, MeetingEvent.Scheduled, meeting, cancellationToken);
         }
         else if ((oldTime, oldLocation, oldMode) != (meeting.ScheduledAt, meeting.Location, meeting.MeetingMode))
         {
             meetings.AuditMove(meeting, oldTime.Value, oldLocation);
-            notifier.Notify(meeting.Student.UserId, MeetingEvent.Rescheduled, meeting);
+            await notifier.NotifyAsync(
+                meeting.Student.UserId, MeetingEvent.Rescheduled, meeting, cancellationToken);
         }
 
         return null;
@@ -83,7 +85,7 @@ internal sealed class CancelMeetingHandler(MeetingAccess access, IMeetingNotifie
     : ICommandHandler<CancelMeeting, MeetingView>
 {
     public Task<Result<MeetingView>> HandleAsync(CancelMeeting request, CancellationToken cancellationToken) =>
-        access.ChangeAsync(request.MeetingId, advisorOnly: false, meeting =>
+        access.ChangeAsync(request.MeetingId, advisorOnly: false, async (meeting, token) =>
         {
             if (!meeting.IsOpen)
             {
@@ -92,9 +94,9 @@ internal sealed class CancelMeetingHandler(MeetingAccess access, IMeetingNotifie
 
             var refused = !access.IsStudent && meeting.Status == MeetingStatus.Requested;
             meeting.Cancel(request.Reason!);
-            notifier.Notify(
+            await notifier.NotifyAsync(
                 access.IsStudent ? meeting.Advisor.UserId : meeting.Student.UserId,
-                refused ? MeetingEvent.Rejected : MeetingEvent.Cancelled, meeting);
+                refused ? MeetingEvent.Rejected : MeetingEvent.Cancelled, meeting, token);
             return null;
         }, cancellationToken);
 }
@@ -119,21 +121,23 @@ internal static class MeetingClosing
     public static Task<Result<MeetingView>> CloseAsync(
         this MeetingAccess access, int meetingId, TimeProvider clock, Action<AdvisingMeeting, DateTime> close,
         CancellationToken cancellationToken) =>
-        access.ChangeAsync(meetingId, advisorOnly: true, meeting =>
+        access.ChangeAsync(meetingId, advisorOnly: true,
+            (meeting, _) => Task.FromResult(Close(meeting, clock.GetUtcNow().UtcDateTime, close)), cancellationToken);
+
+    private static Error? Close(AdvisingMeeting meeting, DateTime now, Action<AdvisingMeeting, DateTime> close)
+    {
+        if (meeting.Status != MeetingStatus.Scheduled)
         {
-            var now = clock.GetUtcNow().UtcDateTime;
-            if (meeting.Status != MeetingStatus.Scheduled)
-            {
-                return MeetingErrors.NotScheduled;
-            }
+            return MeetingErrors.NotScheduled;
+        }
 
-            if (meeting.ScheduledAt > now)
-            {
-                return Error.RuleViolation("لا يمكن إنهاء اللقاء الآن",
-                    [new("MEETING_NOT_STARTED", ValidationSeverity.Fail, "موعد اللقاء لم يأتِ بعد")]);
-            }
+        if (meeting.ScheduledAt > now)
+        {
+            return Error.RuleViolation("لا يمكن إنهاء اللقاء الآن",
+                [new("MEETING_NOT_STARTED", ValidationSeverity.Fail, "موعد اللقاء لم يأتِ بعد")]);
+        }
 
-            close(meeting, now);
-            return null;
-        }, cancellationToken);
+        close(meeting, now);
+        return null;
+    }
 }

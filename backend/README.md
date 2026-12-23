@@ -169,7 +169,8 @@ Every line of a request carries the id that the response returns in `X-Correlati
 
 Times carry a zone (`2026-12-24T10:00:00Z`). An advisor reaches only the meetings addressed to them, while the student is
 still theirs. 409 `MEETING_CLOSED` or `MEETING_NOT_SCHEDULED` means the page is out of date.
-The other side gets an in-app notification. Email comes with the notification service (T10).
+The other side is told through `INotifier`, in the application and by email.
+
 ## Risks and notifications
 
 | Endpoint under `/api/v1` | For |

@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using AcademicAdvising.Domain.Identity;
+using AcademicAdvising.Domain.Notifications;
 using AcademicAdvising.Domain.People;
 using AcademicAdvising.Infrastructure.Tests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -80,7 +81,8 @@ public abstract class MeetingTest(SqlServerFixture sql) : AuthTest(sql)
     protected static string[] Fields(JsonElement problem) =>
         [.. problem.GetProperty("errors").EnumerateArray().Select(e => e.GetProperty("field").GetString()!).Distinct()];
 
-    /// <summary>The types of the notifications a user received, oldest first.</summary>
+    /// <summary>The types of the in-app notifications a user received, oldest first.</summary>
     protected Task<List<string>> NotificationsAsync(User user) => DbAsync(db => db.Notifications
-        .Where(n => n.UserId == user.UserId).OrderBy(n => n.NotificationId).Select(n => n.Type).ToListAsync(Token));
+        .Where(n => n.UserId == user.UserId && n.Channel == NotificationChannel.InApp)
+        .OrderBy(n => n.NotificationId).Select(n => n.Type).ToListAsync(Token));
 }

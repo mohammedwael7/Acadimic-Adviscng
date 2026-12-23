@@ -1,17 +1,18 @@
 using AcademicAdvising.Application.Advising;
+using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Domain.Advising;
 using AcademicAdvising.Domain.Notifications;
-using AcademicAdvising.Infrastructure.Persistence;
 
 namespace AcademicAdvising.Infrastructure.Advising;
 
 /// <summary>
-/// Writes the in-app notification. Email and preferences belong to the notification service (T10), which takes
-/// over the inside of this class. The text names no time, because only the client knows the reader's time zone.
+/// Words the message and hands it to the shared <see cref="INotifier"/>, which also decides about the email.
+/// The text names no time, because only the client knows the reader's time zone.
 /// </summary>
-internal sealed class MeetingNotifier(AppDbContext context, TimeProvider clock) : IMeetingNotifier
+internal sealed class MeetingNotifier(INotifier notifier) : IMeetingNotifier
 {
-    public void Notify(int userId, MeetingEvent meetingEvent, AdvisingMeeting meeting)
+    public Task NotifyAsync(
+        int userId, MeetingEvent meetingEvent, AdvisingMeeting meeting, CancellationToken cancellationToken = default)
     {
         var (type, title, body) = meetingEvent switch
         {
@@ -27,9 +28,9 @@ internal sealed class MeetingNotifier(AppDbContext context, TimeProvider clock) 
                 $"أُلغي اللقاء بموضوع: {meeting.Topic}. السبب: {meeting.CancelReason}"),
             _ => throw new ArgumentOutOfRangeException(nameof(meetingEvent), meetingEvent, null),
         };
-        context.Notifications.Add(Notification.InApp(userId,
+        return notifier.NotifyAsync(userId,
             new(type, NotificationCategory.Meeting, title, body, RiskId: meeting.RiskId,
                 RelatedEntity: nameof(AdvisingMeeting), RelatedEntityId: meeting.MeetingId),
-            clock.GetUtcNow().UtcDateTime));
+            cancellationToken);
     }
 }

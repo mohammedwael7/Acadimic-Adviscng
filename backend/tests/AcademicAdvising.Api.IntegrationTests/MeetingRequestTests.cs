@@ -1,5 +1,6 @@
 using AcademicAdvising.Api.IntegrationTests.Support;
 using AcademicAdvising.Domain.Identity;
+using AcademicAdvising.Domain.Notifications;
 using AcademicAdvising.Domain.Risk;
 using AcademicAdvising.Infrastructure.Tests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,21 @@ public sealed class MeetingRequestTests(SqlServerFixture sql) : MeetingTest(sql)
             response.Headers.Location!.ToString());
         Assert.Equal(["MEETING_REQUESTED"], await NotificationsAsync(pair.Advisor.User));
         Assert.Empty(await NotificationsAsync(pair.Student.User));
+    }
+
+    [Fact]
+    public async Task The_other_side_is_told_by_email_too()
+    {
+        var pair = await PairAsync();
+
+        await ScheduledAsync(pair);
+
+        Assert.Equal(["MEETING_REQUESTED"], await EmailsAsync(pair.Advisor.User));
+        Assert.Equal(["MEETING_SCHEDULED"], await EmailsAsync(pair.Student.User));
+
+        Task<List<string>> EmailsAsync(User user) => DbAsync(db => db.Notifications
+            .Where(n => n.UserId == user.UserId && n.Channel == NotificationChannel.Email)
+            .Select(n => n.Type).ToListAsync(Token));
     }
 
     [Theory]
