@@ -11,6 +11,9 @@ public abstract class ApiControllerBase : ControllerBase
     protected ActionResult<T> Respond<T>(Result<T> result) =>
         result.IsSuccess ? Ok(result.Value) : Problem(result.Error!);
 
+    protected ActionResult Respond(Result<Done> result) =>
+        result.IsSuccess ? NoContent() : Problem(result.Error!);
+
     protected ActionResult Problem(Error error)
     {
         var problem = ApiProblem.From(HttpContext, error);

@@ -21,11 +21,14 @@ public sealed class SqlServerFixture : IAsyncLifetime
     private string _server = "";
     private ServiceProvider _services = null!;
 
+    /// <summary>A migrated database that the tests of one project share.</summary>
+    public string ConnectionString { get; private set; } = "";
+
     public async ValueTask InitializeAsync()
     {
         _server = Environment.GetEnvironmentVariable("TEST_SQL_CONNECTION") ?? await StartContainerAsync();
-        var connection = NewDatabase();
-        _services = BuildServices(connection);
+        ConnectionString = NewDatabase();
+        _services = BuildServices(ConnectionString);
         await using var scope = _services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
     }

@@ -1,5 +1,7 @@
 using System.Net;
+using AcademicAdvising.Api.IntegrationTests.Support;
 using AcademicAdvising.Application.Common.Persistence;
+using AcademicAdvising.Application.Common.Security;
 using AcademicAdvising.Infrastructure;
 using AcademicAdvising.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -17,6 +19,7 @@ public sealed class StartupTests : IDisposable
     private WebApplicationFactory<Program> Host(string environment, string connection) =>
         _factory.WithWebHostBuilder(builder => builder
             .UseEnvironment(environment)
+            .UseSetting("Jwt:SigningKey", ApiHost.SigningKey)
             .UseSetting($"ConnectionStrings:{DependencyInjection.ConnectionStringName}", connection));
 
     [Fact]
@@ -46,6 +49,12 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IRegistrationRequestRepository))]
     [InlineData(typeof(IEnrollmentRepository))]
     [InlineData(typeof(IAcademicRuleRepository))]
+    [InlineData(typeof(IRefreshTokenRepository))]
+    [InlineData(typeof(IPasswordHasher))]
+    [InlineData(typeof(ITokenIssuer))]
+    [InlineData(typeof(IAuditTrail))]
+    [InlineData(typeof(IRequestContext))]
+    [InlineData(typeof(IStudentScope))]
     public void Every_port_has_an_implementation(Type port)
     {
         using var scope = Host("Development", "Server=unused").Services.CreateScope();

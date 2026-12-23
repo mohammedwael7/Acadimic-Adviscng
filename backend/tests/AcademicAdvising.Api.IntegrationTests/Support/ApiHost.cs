@@ -17,13 +17,19 @@ public sealed class ApiHost : WebApplicationFactory<Program>, ILogEventSink
     // Nothing listens on this port, so a test that needs no database cannot reach one by accident.
     public const string NoDatabase = "Server=localhost,1;Connect Timeout=1;Encrypt=false";
 
+    public const string SigningKey = "a-key-that-exists-only-in-the-tests";
+
     private readonly Dictionary<string, string> _settings = new()
     {
         [$"ConnectionStrings:{DependencyInjection.ConnectionStringName}"] = NoDatabase,
+        ["Jwt:SigningKey"] = SigningKey,
         ["Cors:AllowedOrigins:0"] = "https://app.test",
     };
 
     public string EnvironmentName { get; init; } = "Production";
+
+    /// <summary>Set it to move the time in a test.</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
 
     public ConcurrentQueue<LogEvent> Logs { get; } = [];
 
@@ -49,6 +55,7 @@ public sealed class ApiHost : WebApplicationFactory<Program>, ILogEventSink
         builder.ConfigureServices(services =>
         {
             services.AddSingleton<ILogEventSink>(this);
+            services.AddSingleton(Clock);
             services.AddHandlersFrom(typeof(ApiHost).Assembly);
             services.AddControllers().AddApplicationPart(typeof(ApiHost).Assembly);
         });

@@ -9,6 +9,11 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Testcontainers.MsSql" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\SqlServerFixture.cs" Link="Support\SqlServerFixture.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

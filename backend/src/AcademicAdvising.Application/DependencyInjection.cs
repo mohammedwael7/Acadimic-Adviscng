@@ -1,5 +1,7 @@
 using System.Globalization;
+using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Common.Messaging;
+using AcademicAdvising.Application.Common.Security;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +14,9 @@ public static class DependencyInjection
     {
         // The people who read these messages are students and advisors, whatever the server's language is.
         ValidatorOptions.Global.LanguageManager.Culture = CultureInfo.GetCultureInfo("ar");
+        services.AddScoped<IStudentScope, StudentScope>();
+        services.AddScoped<SessionStarter>();
+        services.AddScoped<CredentialCheck>();
         return services.AddHandlersFrom(typeof(DependencyInjection).Assembly);
     }
 }

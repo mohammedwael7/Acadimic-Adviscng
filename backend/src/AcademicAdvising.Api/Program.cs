@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using AcademicAdvising.Api.Auth;
 using AcademicAdvising.Api.Configuration;
 using AcademicAdvising.Api.ErrorHandling;
 using AcademicAdvising.Api.Observability;
@@ -15,6 +16,7 @@ builder.Services.AddApiErrors();
 builder.Services.AddApiVersions();
 builder.Services.AddApiCors();
 builder.Services.AddApiRateLimiting();
+builder.Services.AddApiAuth();
 builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -36,9 +38,10 @@ else
 app.UseHttpsRedirection();
 app.UseCors();
 app.UseRateLimiter();
-app.UseAuthorization();
+app.UseApiAuth();
 
-app.MapControllers();
+// Closed by default: an endpoint is public only when it says [AllowAnonymous].
+app.MapControllers().RequireAuthorization();
 app.MapApiHealth();
 
 app.Run();

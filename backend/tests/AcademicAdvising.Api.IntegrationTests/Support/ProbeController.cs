@@ -3,10 +3,12 @@ using AcademicAdvising.Api.Configuration;
 using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Results;
+using AcademicAdvising.Application.Common.Security;
 using AcademicAdvising.Domain.Common;
 using AcademicAdvising.Domain.Registration;
 using Asp.Versioning;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Logging;
@@ -34,6 +36,7 @@ public sealed class ProbeHandler : ICommandHandler<ProbeCommand, ProbeResponse>
 /// <summary>Endpoints that exist only in the tests. They go through the same pipeline as the real ones will.</summary>
 [ApiVersion(1)]
 [Route("api/v{version:apiVersion}/probe")]
+[AllowAnonymous]
 public sealed class ProbeController(ILogger<ProbeController> logger) : ApiControllerBase
 {
     public const string Secret = "secret-from-the-exception";
@@ -75,4 +78,14 @@ public sealed class ProbeController(ILogger<ProbeController> logger) : ApiContro
     [HttpGet("limited")]
     [EnableRateLimiting(RateLimitPolicies.Login)]
     public IActionResult Limited() => Ok();
+}
+
+/// <summary>Stands for every endpoint about one student, until the real ones exist.</summary>
+[ApiVersion(1)]
+[Route("api/v{version:apiVersion}/probe-students")]
+public sealed class StudentProbeController(IStudentScope scope) : ApiControllerBase
+{
+    [HttpGet("{student}")]
+    public async Task<ActionResult<int>> Get(string student, CancellationToken cancellationToken) =>
+        Respond(await scope.ResolveAsync(student, cancellationToken));
 }

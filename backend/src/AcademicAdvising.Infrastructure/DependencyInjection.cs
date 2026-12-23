@@ -1,3 +1,4 @@
+using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
 using AcademicAdvising.Infrastructure.DataLoading;
@@ -9,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 
 namespace AcademicAdvising.Infrastructure;
 
@@ -41,10 +43,26 @@ public static class DependencyInjection
         services.AddScoped<ICurriculumRepository, CurriculumRepository>();
         services.AddScoped<IStudentSummaryRepository, StudentSummaryRepository>();
 
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
+        services.AddOptions<JwtSettings>().Bind(configuration.GetSection(JwtSettings.Section))
+            .ValidateDataAnnotations()
+            .Validate(s => s.HasStrongKey(), "Jwt:SigningKey is missing or shorter than 32 bytes. See backend/README.md.")
+            .ValidateOnStart();
+        services.AddOptions<LoginSettings>().Bind(configuration.GetSection(LoginSettings.Section))
+            .ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton(provider => ToPolicy(provider.GetRequiredService<IOptions<LoginSettings>>().Value));
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<ITokenIssuer, TokenIssuer>();
+        services.AddScoped<IAuditTrail, AuditTrail>();
+        services.TryAddScoped<IRequestContext, NoRequestContext>();
         services.AddScoped<DataImporter>();
         return services;
     }
+
+    private static AuthPolicy ToPolicy(LoginSettings settings) => new(
+        settings.MaxFailedAttempts, TimeSpan.FromMinutes(settings.LockMinutes),
+        TimeSpan.FromDays(settings.SessionDays), settings.MinPasswordLength);
 
     private static string RequiredConnectionString(IConfiguration configuration)
     {

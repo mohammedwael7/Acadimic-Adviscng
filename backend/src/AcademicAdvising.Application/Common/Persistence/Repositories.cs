@@ -14,15 +14,41 @@ public interface IUserRepository
     /// <summary>Loads the user with their roles. The email comparison ignores case.</summary>
     Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
 
+    /// <summary>Loads the user with their roles.</summary>
+    Task<User?> GetByIdAsync(int userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Loads the user with their roles and keeps other requests from changing the row until the transaction
+    /// ends. Call it inside <see cref="IUnitOfWork.ExecuteInTransactionAsync"/>.
+    /// </summary>
+    Task<User> GetForUpdateAsync(int userId, CancellationToken cancellationToken = default);
+
     void Add(User user);
+}
+
+public interface IRefreshTokenRepository
+{
+    /// <summary>Finds a token whether or not it still works.</summary>
+    Task<RefreshToken?> GetByHashAsync(string tokenHash, CancellationToken cancellationToken = default);
+
+    /// <summary>The user's tokens that were not revoked. Some may have expired.</summary>
+    Task<IReadOnlyList<RefreshToken>> GetUnrevokedAsync(int userId, CancellationToken cancellationToken = default);
+
+    void Add(RefreshToken refreshToken);
 }
 
 public interface IStudentRepository
 {
     Task<Student?> GetByIdAsync(int studentId, CancellationToken cancellationToken = default);
 
-    /// <summary>Loads the student with the login account and its roles.</summary>
+    /// <summary>Loads the student with the login account and its roles, the division and the program.</summary>
     Task<Student?> GetByNationalIdAsync(string nationalId, CancellationToken cancellationToken = default);
+
+    Task<int?> GetIdByUserIdAsync(int userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Whether the user is the student's advisor now. A former advisor has no access.</summary>
+    Task<bool> IsCurrentAdvisorAsync(
+        int advisorUserId, int studentId, CancellationToken cancellationToken = default);
 
     void Add(Student student);
 }

@@ -10,9 +10,14 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next)
 {
     public const string HeaderName = "X-Correlation-Id";
 
+    /// <summary>The id of the request, for the audit entries it writes.</summary>
+    public static Guid? Of(HttpContext context) => context.Items[HeaderName] as Guid?;
+
     public async Task InvokeAsync(HttpContext context)
     {
         var id = Guid.TryParse(context.Request.Headers[HeaderName], out var sent) ? sent : Guid.NewGuid();
+        context.Items[HeaderName] = id;
+
         // The error handler clears the headers, so this one is added at the last moment.
         context.Response.OnStarting(() =>
         {
