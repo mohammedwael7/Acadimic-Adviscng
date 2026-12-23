@@ -99,10 +99,10 @@ public sealed class RecalculateSummariesTests(SqlServerFixture fixture) : Databa
         var student = await StudentAsync(semester);
         var (divisionCourse, programCourse) = (await CourseAsync(), await CourseAsync());
         var division = StudyPlan.ForDivision(1, "خطة الشعبة", 1, semester.SemesterId, 30);
-        division.AddRequiredCourse(divisionCourse.CourseId, CollegeCategory, 1, 1);
+        division.AddRequiredCourse(divisionCourse.CourseId, CollegeCategory, 3, 1, 1);
         division.SetRequirement(CollegeCategory, 30);
         var program = StudyPlan.ForProgram(1, "خطة البرنامج", 1, semester.SemesterId, 108);
-        program.AddElectiveCourse(programCourse.CourseId, 3, program.AddElectiveGroup("اختياري", 3, 1), 2, 1);
+        program.AddElectiveCourse(programCourse.CourseId, 3, program.AddElectiveGroup("اختياري", 3, 1), 2, 2, 1);
         program.SetRequirement(3, 108);
         await SaveAsync(division);
         await SaveAsync(program);
@@ -113,8 +113,9 @@ public sealed class RecalculateSummariesTests(SqlServerFixture fixture) : Databa
 
         var map = await Get<ICurriculumRepository>().GetForStudentAsync(student.StudentId, Token);
 
-        Assert.Equal([(divisionCourse.CourseId, (byte?)1, "COLL"), (programCourse.CourseId, (byte?)2, "MAJOR")],
-            map.Courses.OrderBy(c => c.Level).Select(c => (c.CourseId, c.Level, c.Category)));
+        // The catalog gives both courses 3 hours, and the program's plan gives its course 2.
+        Assert.Equal([(divisionCourse.CourseId, (byte?)1, 3, "COLL"), (programCourse.CourseId, (byte?)2, 2, "MAJOR")],
+            map.Courses.OrderBy(c => c.Level).Select(c => (c.CourseId, c.Level, (int)c.CreditHours, c.Category)));
         Assert.Equal((3, 1), (map.Groups.Single().RequiredCredits, map.Groups.Single().RequiredCourses!.Value));
         Assert.Equal((30, 108), (map.RequiredCredits["COLL"], map.RequiredCredits["MAJOR"]));
     }
@@ -136,7 +137,7 @@ public sealed class RecalculateSummariesTests(SqlServerFixture fixture) : Databa
         for (var i = 0; i < 10; i++)
         {
             courses.Add(await CourseAsync());
-            plan.AddRequiredCourse(courses[i].CourseId, CollegeCategory, 1, 1);
+            plan.AddRequiredCourse(courses[i].CourseId, CollegeCategory, 3, 1, 1);
         }
 
         await SaveAsync(plan);

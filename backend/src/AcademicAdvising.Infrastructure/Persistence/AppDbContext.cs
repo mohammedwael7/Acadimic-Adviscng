@@ -46,6 +46,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<CoursePrerequisite> CoursePrerequisites => Set<CoursePrerequisite>();
     public DbSet<StudyPlan> StudyPlans => Set<StudyPlan>();
     public DbSet<StudyPlanCourse> StudyPlanCourses => Set<StudyPlanCourse>();
+    public DbSet<StudyPlanCoursePrerequisite> StudyPlanCoursePrerequisites => Set<StudyPlanCoursePrerequisite>();
     public DbSet<PlanElectiveGroup> PlanElectiveGroups => Set<PlanElectiveGroup>();
     public DbSet<RequirementCategory> RequirementCategories => Set<RequirementCategory>();
     public DbSet<GraduationRequirement> GraduationRequirements => Set<GraduationRequirement>();

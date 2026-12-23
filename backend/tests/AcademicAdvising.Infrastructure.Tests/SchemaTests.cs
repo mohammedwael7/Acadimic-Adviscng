@@ -20,12 +20,12 @@ public sealed class SchemaTests(SqlServerFixture fixture) : DatabaseTest(fixture
     private sealed record ForeignKeyColumn(string TableName, string ColumnName, string Target);
 
     [Fact]
-    public async Task Database_has_exactly_the_43_documented_tables_and_the_technical_ones()
+    public async Task Database_has_exactly_the_44_documented_tables_and_the_technical_ones()
     {
         var actual = await Db.Database.SqlQuery<string>($"SELECT name AS Value FROM sys.tables").ToListAsync(Token);
         var documented = Documented().Select(c => c.Table).Distinct().ToList();
 
-        Assert.Equal(43, documented.Count);
+        Assert.Equal(44, documented.Count);
         Assert.Equal(documented.Concat(TechnicalTables).Order(), actual.Order());
     }
 
@@ -196,6 +196,26 @@ public sealed class SchemaTests(SqlServerFixture fixture) : DatabaseTest(fixture
 [Trait("Task", "T03.12")]
 public sealed class MigrationTests(SqlServerFixture fixture)
 {
+    [Fact]
+    [Trait("Task", "T04.7")]
+    public async Task Plans_that_already_exist_get_the_hours_of_their_courses()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using AppDbContext context = fixture.CreateContextForEmptyDatabase();
+        await context.Database.MigrateAsync("AddFinalExamMarks", token);
+        await context.Database.ExecuteSqlAsync($"""
+            INSERT Semesters (AcademicYear, Term, StartDate, EndDate) VALUES ('2025/2026', 'First', '2025-09-20', '2026-01-10');
+            INSERT Courses (CourseCode, TitleAr, CreditHours, CourseLevel, DepartmentId) VALUES ('A', 'A', 2, 2, 1), ('B', 'B', 3, 2, 1);
+            INSERT StudyPlans (ProgramId, PlanName, EffectiveFromSemesterId) SELECT 1, 'P', SemesterId FROM Semesters;
+            INSERT StudyPlanCourses (StudyPlanId, CourseId, CategoryId) SELECT StudyPlanId, CourseId, 1 FROM StudyPlans, Courses;
+            """, token);
+
+        await context.Database.MigrateAsync(token);
+
+        Assert.Equal(["A 2", "B 3"], await context.StudyPlanCourses.OrderBy(c => c.Course.CourseCode)
+            .Select(c => c.Course.CourseCode + " " + c.CreditHours).ToListAsync(token));
+    }
+
     [Fact]
     public async Task Migration_applies_to_an_empty_database_and_can_be_reversed()
     {

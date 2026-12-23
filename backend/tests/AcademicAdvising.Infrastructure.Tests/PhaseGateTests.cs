@@ -36,9 +36,10 @@ public sealed class PhaseGateTests(SqlServerFixture fixture) : DatabaseTest(fixt
         var (course, prerequisite, elective) = (await CourseAsync(), await CourseAsync(), await CourseAsync());
         await SaveAsync(new CoursePrerequisite(course.CourseId, prerequisite.CourseId, semester.SemesterId));
         var plan = StudyPlan.ForProgram(1, "خطة", 1, semester.SemesterId, 146);
-        plan.AddRequiredCourse(course.CourseId, 1, 2, 1);
-        plan.AddRequiredCourse(prerequisite.CourseId, 1, 1, 1);
-        plan.AddElectiveCourse(elective.CourseId, 1, plan.AddElectiveGroup("اختياري", 3));
+        plan.AddRequiredCourse(course.CourseId, 1, 3, 2, 1);
+        plan.AddRequiredCourse(prerequisite.CourseId, 1, 3, 1, 1);
+        plan.AddPrerequisite(course.CourseId, [prerequisite.CourseId]);
+        plan.AddElectiveCourse(elective.CourseId, 1, plan.AddElectiveGroup("اختياري", 3), 3, null, null);
         plan.SetRequirement(1, 30);
         plan.Activate();
         await SaveAsync(plan);
@@ -120,7 +121,7 @@ public sealed class PhaseGateTests(SqlServerFixture fixture) : DatabaseTest(fixt
     private async Task<List<string>> EmptyTablesAsync()
     {
         var tables = Db.Model.GetEntityTypes().Select(t => t.GetTableName()!).Distinct().ToList();
-        Assert.Equal(44, tables.Count);
+        Assert.Equal(45, tables.Count);
         var empty = new List<string>();
         foreach (var table in tables)
         {
