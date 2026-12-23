@@ -51,11 +51,23 @@ internal sealed class StudyPlanCourseConfiguration : IEntityTypeConfiguration<St
     {
         builder.HasKey(c => new { c.StudyPlanId, c.CourseId });
         builder.Property(c => c.IsRequired).HasFixedDefault(true);
+        builder.Property(c => c.UnknownPrerequisites).HasMaxLength(100);
         builder.Check("RecommendedLevel", "[RecommendedLevel] BETWEEN 1 AND 4");
         builder.Check("RecommendedTerm", "[RecommendedTerm] IN (1, 2)");
         builder.HasOne(c => c.Course).WithMany().HasForeignKey(c => c.CourseId);
         builder.HasOne(c => c.Category).WithMany().HasForeignKey(c => c.CategoryId);
         builder.HasOne(c => c.ElectiveGroup).WithMany().HasForeignKey(c => c.ElectiveGroupId);
+        builder.HasMany(c => c.Prerequisites).WithOne().HasForeignKey(p => new { p.StudyPlanId, p.CourseId });
+    }
+}
+
+internal sealed class StudyPlanCoursePrerequisiteConfiguration : IEntityTypeConfiguration<StudyPlanCoursePrerequisite>
+{
+    public void Configure(EntityTypeBuilder<StudyPlanCoursePrerequisite> builder)
+    {
+        builder.HasKey(p => new { p.StudyPlanId, p.CourseId, p.GroupNo, p.PrerequisiteCourseId });
+        builder.Check("NotSelf", "[CourseId] <> [PrerequisiteCourseId]");
+        builder.HasOne(p => p.PrerequisiteCourse).WithMany().HasForeignKey(p => p.PrerequisiteCourseId);
     }
 }
 

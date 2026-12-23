@@ -102,7 +102,7 @@ internal sealed class OfferingStep : IImportStep
     private static async Task ApplyAsync(ImportSession session, List<Row> rows, CancellationToken cancellationToken)
     {
         var semesters = await session.SemestersAsync(cancellationToken);
-        var courses = await session.Db.Courses.ToDictionaryAsync(c => c.CourseCode, cancellationToken);
+        var courses = await session.Db.Courses.ToDictionaryAsync(c => c.CourseKey, cancellationToken);
         var existing = await session.Db.CourseOfferings
             .ToDictionaryAsync(o => (o.CourseId, o.SemesterId), cancellationToken);
         foreach (var row in Unique(rows, r => (r.Course, r.Semester), r => r.Csv))

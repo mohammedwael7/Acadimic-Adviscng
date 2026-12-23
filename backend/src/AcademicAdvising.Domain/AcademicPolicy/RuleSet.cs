@@ -16,6 +16,8 @@ public sealed class RuleSet(IEnumerable<AcademicRule> rules)
 
     public decimal Decimal(string ruleCode) => Find(ruleCode).AsDecimal();
 
+    public bool Bool(string ruleCode) => Find(ruleCode).AsBool();
+
     public string Text(string ruleCode) => Find(ruleCode).RuleValue;
 
     private AcademicRule Find(string ruleCode) => _rules.TryGetValue(ruleCode, out var rule)

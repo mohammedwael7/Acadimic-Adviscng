@@ -71,6 +71,24 @@ public sealed class ImportPeopleTests(SqlServerFixture fixture) : ImportTest(fix
     }
 
     [Fact]
+    [Trait("Task", "T10.4")]
+    public async Task The_college_gives_the_emails_so_loading_verifies_them_once()
+    {
+        await LoadLevel1AndDemoAsync();
+        Assert.False(await ReadAsync(db => db.Users.AnyAsync(u => u.EmailVerifiedAt == null, Token)));
+
+        // Accounts that were loaded before this rule are completed, and the others keep their date.
+        var old = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        await ReadAsync(db => db.Users.ExecuteUpdateAsync(u => u.SetProperty(
+            x => x.EmailVerifiedAt, x => x.Email == Admin || x.Email == "student1@demo.example.edu" ? null : old), Token));
+        await LoadLevel1AndDemoAsync();
+
+        var users = await ReadAsync(db => db.Users.ToListAsync(Token));
+        Assert.All(users, u => Assert.NotNull(u.EmailVerifiedAt));
+        Assert.Equal(2, users.Count(u => u.EmailVerifiedAt != old));
+    }
+
+    [Fact]
     public async Task Errors_about_students_do_not_repeat_their_personal_data()
     {
         await LoadLevel1AndDemoAsync();

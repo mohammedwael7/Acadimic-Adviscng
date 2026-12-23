@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, ChevronLeft, ChevronsLeft, ChevronsRight, Check, Clock } from "lucide-react";
 import { Badge } from "../components/common/Shared";
-import { val } from "../utils/val";
+import { val } from "../utils/format";
 import {
   getRegistration, addCourse, removeCourse, addFullPlan, submitRegistration,
 } from "../services/registrationService";

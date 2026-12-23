@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AcademicAdvising.Domain.UnitTests/AcademicAdvising.Domain.UnitTests.csproj" />
+    <Project Path="tests/AcademicAdvising.SeedData.Tests/AcademicAdvising.SeedData.Tests.csproj" />
     <Project Path="tests/AcademicAdvising.Application.Tests/AcademicAdvising.Application.Tests.csproj" />
     <Project Path="tests/AcademicAdvising.Infrastructure.Tests/AcademicAdvising.Infrastructure.Tests.csproj" />
     <Project Path="tests/AcademicAdvising.Api.IntegrationTests/AcademicAdvising.Api.IntegrationTests.csproj" />
