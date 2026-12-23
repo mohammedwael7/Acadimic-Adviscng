@@ -2,6 +2,7 @@ using System.Globalization;
 using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<RegistrationContext>();
         services.AddScoped<RequestEditor>();
         services.AddScoped<RegistrationJournal>();
+        services.AddScoped<SystemPlan>();
         return services.AddHandlersFrom(typeof(DependencyInjection).Assembly);
     }
 }

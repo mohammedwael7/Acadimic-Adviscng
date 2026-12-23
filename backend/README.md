@@ -130,6 +130,19 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
   other one gets 409 `DRAFT_HELD_BY_OTHER`.
 - To change a draft from another feature, use `RequestEditor.ChangeAsync`. It checks the scope, the owner and the version.
 
+## Recommended courses
+
+| Endpoint | What it does |
+|---|---|
+| `GET students/{me or id}/recommendations/system?semesterId=` | The system's plan with a reason for every course. Without a semester: the one whose registration is open, or else the next one |
+| `POST registration-requests/{id}/items/from-recommendation` | Adds the plan to the draft and confirms nothing: `{ recommendationSetId, rowVersion }`. 409 `PLAN_CHANGED` when a newer plan replaced it |
+
+- `RecommendationPlanner` in the Domain orders what `RegistrationRules` allow: retakes, then what holds other required
+  courses back, then late and current required courses, then electives, up to the student's own maximum.
+- `SystemPlan` compares the stored plan with the rules on every read. Only a difference stores a new set, and the old one
+  becomes `Superseded`. Nothing has to be scheduled. A running semester without an open period keeps its last plan.
+- Unpublished results are ignored, because a suggestion to repeat a course would reveal them.
+
 ## Errors and logs
 
 Every error is a ProblemDetails with `type`, `title`, `status`, `traceId`, `code` and, when there is a list, `errors`:

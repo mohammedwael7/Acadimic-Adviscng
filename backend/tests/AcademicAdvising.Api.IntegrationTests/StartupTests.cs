@@ -2,6 +2,7 @@ using System.Net;
 using AcademicAdvising.Api.IntegrationTests.Support;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
 using AcademicAdvising.Infrastructure;
 using AcademicAdvising.Infrastructure.Persistence;
@@ -53,6 +54,7 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IRefreshTokenRepository))]
     [InlineData(typeof(IRegistrationReader))]
     [InlineData(typeof(IRegistrationStore))]
+    [InlineData(typeof(IRecommendationRepository))]
     [InlineData(typeof(IPasswordHasher))]
     [InlineData(typeof(ITokenIssuer))]
     [InlineData(typeof(IAuditTrail))]

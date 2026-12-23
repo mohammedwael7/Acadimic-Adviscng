@@ -1,6 +1,7 @@
 using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
 using AcademicAdvising.Infrastructure.DataLoading;
 using AcademicAdvising.Infrastructure.Persistence;
@@ -47,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IRegistrationReader, RegistrationReader>();
         services.AddScoped<IRegistrationStore, RegistrationStore>();
+        services.AddScoped<IRecommendationRepository, RecommendationRepository>();
 
         services.AddOptions<JwtSettings>().Bind(configuration.GetSection(JwtSettings.Section))
             .ValidateDataAnnotations()
