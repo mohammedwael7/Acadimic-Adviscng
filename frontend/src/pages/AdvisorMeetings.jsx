@@ -4,7 +4,7 @@ import { Plus, Search } from "lucide-react";
 import { Badge } from "../components/common/Shared";
 import MeetingBadge from "../components/advisor/MeetingBadge";
 import { ScheduleDialog } from "../components/advisor/MeetingDialogs";
-import { getAdvisorMeetings, scheduleMeeting } from "../services/advisorService";
+import { getAdvisorMeetings, scheduleMeeting } from "../services/advisorMeetingsService";
 import "./Dashboard.css";
 import "./AdvisorMeetings.css";
 

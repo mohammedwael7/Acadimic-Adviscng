@@ -8,7 +8,7 @@ import {
   getAdvisorStudentTranscript,
   getAdvisorStudentStudyPlan,
   getAdvisorStudentRegistration,
-} from "../services/advisorService";
+} from "../services/advisorStudentsService";
 import { TermCard } from "./Transcript";
 import { TermTable } from "./StudyPlan";
 import "./Dashboard.css";

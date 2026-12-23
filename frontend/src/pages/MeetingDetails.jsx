@@ -5,7 +5,7 @@ import MeetingBadge from "../components/advisor/MeetingBadge";
 import { ConfirmDialog, ProposeDialog, NoteDialog } from "../components/advisor/MeetingDialogs";
 import {
   getAdvisorMeeting, acceptMeeting, rejectMeeting, proposeMeeting, addMeetingNote,
-} from "../services/advisorService";
+} from "../services/advisorMeetingsService";
 import "./Dashboard.css";
 import "./AdvisorMeetings.css";
 

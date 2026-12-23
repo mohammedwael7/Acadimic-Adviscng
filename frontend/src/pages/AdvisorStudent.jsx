@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import { val } from "../utils/format";
-import { getAdvisorStudent } from "../services/advisorService";
+import { getAdvisorStudent } from "../services/advisorStudentsService";
 import defaultAvatar from "../assets/default-avatar.svg";
 import "./Dashboard.css";
 import "./AdvisorStudent.css";

@@ -8,8 +8,8 @@ import {
   saveImprovementPlan,
   closeImprovementPlan,
   updateClosedImprovementPlan,
-  scheduleMeeting,
-} from "../services/advisorService";
+} from "../services/advisorStudentsService";
+import { scheduleMeeting } from "../services/advisorMeetingsService";
 import { ScheduleDialog } from "../components/advisor/MeetingDialogs";
 import "../components/common/LogoutModal.css";
 import "../components/advisor/MeetingDialogs.css";

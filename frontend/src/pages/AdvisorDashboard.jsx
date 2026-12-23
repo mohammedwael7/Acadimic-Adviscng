@@ -4,7 +4,7 @@ import { Users, FileText, AlertTriangle, CalendarDays, Info, ChevronLeft } from 
 import { Badge } from "../components/common/Shared";
 import { val } from "../utils/format";
 import { useAuth } from "../context/AuthContext";
-import { getAdvisorDashboard } from "../services/advisorService";
+import { getAdvisorDashboard } from "../services/advisorDashboardService";
 import "./Dashboard.css";
 import "./AdvisorDashboard.css";
 

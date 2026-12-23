@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronsLeft, ChevronsRight, Search } from "lucide-react";
 import { Badge } from "../components/common/Shared";
 import { MobileCards } from "../components/common/MobileCards";
-import { getAdvisorStudents } from "../services/advisorService";
+import { getAdvisorStudents } from "../services/advisorStudentsService";
 import "./Dashboard.css";
 import "./AdvisorStudent.css";
 
