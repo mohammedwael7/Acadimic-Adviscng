@@ -2,6 +2,7 @@ using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Common.Jobs;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.FollowUp;
 using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Infrastructure.DataLoading;
 using AcademicAdvising.Infrastructure.Email;
@@ -64,10 +65,11 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>Notifications, email and the background jobs behind them (T10).</summary>
+    /// <summary>Risks, notifications, email and the background jobs behind them (T10).</summary>
     private static void AddFollowUp(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<IJobLock, JobLock>();
+        services.AddScoped<IRiskRepository, RiskRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddOptions<EmailSettings>().Bind(configuration.GetSection(EmailSettings.Section))
             .ValidateDataAnnotations()

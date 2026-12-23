@@ -74,6 +74,9 @@ publish them to students. Never load `data/demo` into a real database.
 | `Login:MaxFailedAttempts`, `LockMinutes`, `SessionDays`, `MinPasswordLength` | 5 attempts, 15 minutes, 7 days, 8 characters. All temporary, because the documents give no number (OQ-13). |
 | `Cors:AllowedOrigins` | The addresses of the frontend, without a slash at the end. Development allows `http://localhost:5173`. Set it on every deployment, or browsers are refused. |
 | `RateLimiting:Login:PermitLimit`, `WindowSeconds` | Login attempts per address. The documents give no number, so 10 per 60 seconds is temporary (OQ-13). |
+| `Email:Host`, `Port`, `Security`, `UserName`, `Password`, `FromAddress`, `FromName`, `TimeoutSeconds` | The mail server. Without a host nothing is sent and every email is recorded as skipped. `Password` is a secret. |
+| `Email:MaxAttempts`, `FirstRetryMinutes` | 5 attempts, the first retry after 5 minutes, then twice as long each time. Temporary (OQ-13). |
+| `Jobs:Enabled`, `RiskDetectionAt`, `RiskDetectionPollMinutes`, `EmailPollMinutes` | Background jobs. The risk check is due once a day at 00:00 UTC. `Enabled: false` stops all jobs of this process. |
 
 Academic numbers never go here. They are rows in `AcademicRules`.
 
@@ -109,6 +112,23 @@ Every error is a ProblemDetails with `type`, `title`, `status`, `traceId`, `code
 
 Logs hide the values of properties such as `Password`, `Token`, `NationalId` and `StudentCode`, and any number of 14 digits.
 Every line of a request carries the id that the response returns in `X-Correlation-Id`.
+
+## Risks and notifications
+
+| Endpoint under `/api/v1` | For |
+| --- | --- |
+| `GET risks?studentId=&isOpen=`, `GET warnings?studentId=` | The student (`me`) and the current advisor. |
+| `GET notifications`, `POST notifications/{id}/mark-read`, `POST notifications/mark-all-read` | The user's own. |
+| `GET notifications/preferences`, `PUT notifications/preferences` | The user's own. Turning email off does not touch the notifications in the application. |
+
+- The risk check reads published results only (BR-PUB-02), so a risk never reveals a hidden grade. Data that was only
+  loaded gives no risk until its results are published.
+- `DetectRisks` checks every active student. Running it twice adds nothing. It commits by itself, so call it after the
+  publication or the closing of the semester is saved. 409 `RISK_RUN_IN_PROGRESS` means another check is running.
+- To notify somebody, call `INotifier.NotifyAsync` before your own save. It adds the rows to the same unit of work, and
+  the same `DedupKey` never reaches a user twice. Never put the student code in the text: it is also the password.
+- An email goes only to an address with `Users.EmailVerifiedAt`. Nothing sets that yet, so real emails are all skipped.
+- `LOW_MIDTERM` and `HIGH_ABSENCE` are Phase 2. The check neither creates nor resolves them.
 
 ## Tests
 

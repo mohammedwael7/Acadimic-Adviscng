@@ -3,6 +3,7 @@ using AcademicAdvising.Api.IntegrationTests.Support;
 using AcademicAdvising.Application.Common.Jobs;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.FollowUp;
 using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Infrastructure;
 using AcademicAdvising.Infrastructure.Persistence;
@@ -58,6 +59,7 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IRequestContext))]
     [InlineData(typeof(IStudentScope))]
     [InlineData(typeof(IJobLock))]
+    [InlineData(typeof(IRiskRepository))]
     [InlineData(typeof(INotifier))]
     [InlineData(typeof(INotificationRepository))]
     [InlineData(typeof(IEmailSender))]
