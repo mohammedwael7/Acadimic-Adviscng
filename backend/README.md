@@ -120,6 +120,7 @@ dotnet test --project tests/AcademicAdvising.Domain.UnitTests                   
 dotnet test --project tests/AcademicAdvising.Domain.UnitTests --filter-trait "Task=T03.08"       # one task
 dotnet test --project tests/AcademicAdvising.Infrastructure.Tests --filter-trait "Gate=T03"      # phase gate
 dotnet test --project tests/AcademicAdvising.Api.IntegrationTests --filter-trait "Gate=T05"      # phase gate
+dotnet test --project tests/AcademicAdvising.SeedData.Tests                                       # curriculum files, no database
 dotnet test                                                                                      # everything
 ```
 

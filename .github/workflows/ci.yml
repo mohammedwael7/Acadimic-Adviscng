@@ -46,6 +46,8 @@ jobs:
       # One step per layer, inner layer first, so a red step names the layer that broke.
       - name: Domain layer
         run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Domain.UnitTests
+      - name: Curriculum seed data
+        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.SeedData.Tests
       - name: Application layer
         run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Application.Tests
       # Testcontainers starts a real SQL Server in Docker.
