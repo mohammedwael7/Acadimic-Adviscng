@@ -2,6 +2,7 @@ import {
   DEMO_STUDENTS,
   DEMO_YEAR,
   DEMO_TERM,
+  DEMO_PLAN_TERMS,
   DEMO_OVERVIEW,
   DEMO_TRANSCRIPT,
   DEMO_STUDY_PLAN,
@@ -565,13 +566,13 @@ export function addMeetingNoteMock(id, text) {
   return wait({ ok: true });
 }
 
-export function scheduleMeetingMock({ student, date, time, type, topic }) {
+export function scheduleMeetingMock({ student, studentCode, date, time, type, topic }) {
   if (!student?.trim()) return fail("اسم الطالب مطلوب");
   if (!date || !time || !type) return fail("أكمل التاريخ والوقت ونوع اللقاء");
   meetings.push({
     id: Date.now(),
     student: student.trim(),
-    studentCode: "",
+    studentCode: studentCode ?? "",
     program: "",
     iso: `${date}T${time}:00`,
     type,
@@ -638,10 +639,7 @@ const notAssigned = () => fail("الطالب غير موجود ضمن طلاب �
 // بيانات تاب معين للطالب، أو null لو ملهوش بيانات تجريبية
 const byStudent = (map, id) => (findDemoStudent(id) ? wait(map[String(id)] ?? null) : notAssigned());
 
-const initialsOf = (name) =>
-  name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join(" ");
-
-export function advisorStudentsMock({ q = "", program = "", level = "", standing = "", page = 1, pageSize = 9 } = {}) {
+export function advisorStudentsMock({ q = "", program = "", level = "", standing = "", page = 1, pageSize = 10 } = {}) {
   const term = q.trim();
   const rows = DEMO_STUDENTS.filter(
     (s) =>
@@ -671,8 +669,6 @@ export function advisorStudentMock(id) {
   return wait({
     id: s.id,
     name: s.name,
-    initials: initialsOf(s.name),
-    avatarUrl: null,
     studentCode: s.id,
     program: s.program,
     level: s.level ? `المستوى ${s.level}` : "",
@@ -689,11 +685,15 @@ export const advisorStudentRegistrationMock = (id) => byStudent(DEMO_REGISTRATIO
 
 // خطة التحسين بتتحفظ في الذاكرة طول ما الصفحة مفتوحة (Mock بس)
 const improvementStore = {};
-const emptyImprovement = { warning: null, plan: null, suggestions: [], risks: [], warnings: [] };
+const emptyImprovement = { warning: null, plan: null, suggestions: [], risks: [], warnings: [], closedPlans: [] };
 
 function improvementOf(id) {
   if (!improvementStore[id]) {
-    improvementStore[id] = structuredClone(DEMO_IMPROVEMENT[id] ?? emptyImprovement);
+    improvementStore[id] = {
+      planTerms: DEMO_PLAN_TERMS,
+      closedPlans: [],
+      ...structuredClone(DEMO_IMPROVEMENT[id] ?? emptyImprovement),
+    };
   }
   return improvementStore[id];
 }
@@ -718,8 +718,21 @@ export function closeImprovementPlanMock(id, { outcome, note }) {
   if (!findDemoStudent(id)) return notAssigned();
   const data = improvementOf(String(id));
   if (!data.plan) return fail("لا توجد خطة نشطة");
-  // الخطة المغلقة بتتشال من العرض، وسجل الخطط القديمة مش في التصميم
-  data.closedPlans = [...(data.closedPlans ?? []), { ...data.plan, outcome, note }];
+  // الخطة المغلقة بتروح لسجل الخطط السابقة (الأحدث الأول)
+  const closedAt = new Date().toISOString().slice(0, 10);
+  data.closedPlans = [{ ...data.plan, outcome, note, closedAt }, ...(data.closedPlans ?? [])];
   data.plan = null;
+  return wait(structuredClone(data));
+}
+
+// تعديل خطة سابقة: الهدف والفترة والنتيجة والملاحظة
+export function updateClosedPlanMock(id, planId, { goal, startDate, reviewDate, outcome, note }) {
+  if (!findDemoStudent(id)) return notAssigned();
+  const data = improvementOf(String(id));
+  const plan = (data.closedPlans ?? []).find((p) => p.id === planId);
+  if (!plan) return fail("الخطة غير موجودة");
+  if (!goal?.trim() || !startDate || !reviewDate) return fail("أكمل الحقول المطلوبة");
+  if (reviewDate <= startDate) return fail("تاريخ المراجعة لازم يكون بعد تاريخ البدء");
+  Object.assign(plan, { goal: goal.trim(), startDate, reviewDate, outcome, note: note ?? "" });
   return wait(structuredClone(data));
 }

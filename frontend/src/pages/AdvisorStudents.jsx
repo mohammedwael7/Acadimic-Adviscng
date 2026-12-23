@@ -18,7 +18,7 @@ import "./AdvisorStudent.css";
 }
 */
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 10;
 
 function FilterSelect({ label, value, options, onChange }) {
   return (

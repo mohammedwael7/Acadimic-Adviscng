@@ -18,6 +18,7 @@ import {
   improvementPlanMock,
   saveImprovementPlanMock,
   closeImprovementPlanMock,
+  updateClosedPlanMock,
 } from "./mockApi";
 
 export async function getAdvisorDashboard() {
@@ -120,6 +121,13 @@ export async function getImprovementPlan(id) {
 export async function saveImprovementPlan(id, body) {
   if (USE_MOCK) return saveImprovementPlanMock(id, body);
   const res = await api.put(`/advisor/students/${id}/improvement-plan`, body);
+  return res.data;
+}
+
+// تعديل خطة سابقة (مغلقة). body: { goal, startDate, reviewDate, outcome, note }
+export async function updateClosedImprovementPlan(id, planId, body) {
+  if (USE_MOCK) return updateClosedPlanMock(id, planId, body);
+  const res = await api.put(`/advisor/students/${id}/improvement-plans/${planId}`, body);
   return res.data;
 }
 

@@ -106,3 +106,21 @@
   .ip-risk-head { flex-direction: column-reverse; align-items: flex-start; }
   .ip-warn-cards { display: flex; }
 }
+
+/* سجل الخطط السابقة */
+.ip-history { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-16); }
+.ip-history li { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-20); }
+.ip-history-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-12); margin-bottom: var(--space-8); }
+.ip-history-head strong { font-size: 15px; font-weight: 700; color: var(--primary); }
+.ip-history .ip-actions { margin-top: var(--space-12); }
+.ip-success {
+  margin-top: var(--space-12); padding: var(--space-12) var(--space-16);
+  background: var(--success-tint); color: var(--success);
+  border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+}
+.md-box .md-field select { width: 100%; }
+
+@media (max-width: 576px) {
+  .ip-history li { padding: var(--space-12); }
+  .ip-history-head { flex-direction: column-reverse; align-items: flex-start; }
+}

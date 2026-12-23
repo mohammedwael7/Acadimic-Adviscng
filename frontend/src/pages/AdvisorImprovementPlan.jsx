@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 import { AlertTriangle, CalendarDays, ChevronLeft, PencilLine, Target, Users } from "lucide-react";
 import { Badge } from "../components/common/Shared";
 import { val } from "../utils/format";
@@ -7,7 +7,10 @@ import {
   getImprovementPlan,
   saveImprovementPlan,
   closeImprovementPlan,
+  updateClosedImprovementPlan,
+  scheduleMeeting,
 } from "../services/advisorService";
+import { ScheduleDialog } from "../components/advisor/MeetingDialogs";
 import "../components/common/LogoutModal.css";
 import "../components/advisor/MeetingDialogs.css";
 import "./Dashboard.css";
@@ -20,6 +23,7 @@ import "./AdvisorImprovementPlan.css";
   07b: إنشاء / تعديل الخطة (بنود مقترحة من النظام + فورم الخطة)
   07c: الخطة النشطة
   07d: نافذة إغلاق الخطة
+  + نافذة إضافة بند، ونافذة جدولة لقاء، وسجل الخطط السابقة مع تعديلها
 
 الإنذار والمخاطر والبنود المقترحة وحد العبء جاية جاهزة من الباك (الفرونت مبيحسبش حاجة).
 شكل البيانات في data/advisorStudentsDemo.js (DEMO_IMPROVEMENT)
@@ -126,6 +130,74 @@ function WarningsLog({ warnings, note }) {
   );
 }
 
+function Modal({ title, desc, onClose, children }) {
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-box md-box" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <h3>{title}</h3>
+        {desc && <p className="md-desc">{desc}</p>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- نافذة إضافة بند ---------- */
+const ITEM_KINDS = [
+  { kind: "retake", label: "إعادة مقرر" },
+  { kind: "load", label: "تعديل العبء الدراسي" },
+  { kind: "summer", label: "مقرر صيفي" },
+  { kind: "meeting", label: "لقاء مع المرشد" },
+];
+
+function AddItemDialog({ terms, onAdd, onClose }) {
+  const [form, setForm] = useState({ kind: "retake", title: "", reason: "", term: terms[0] ?? "" });
+  const [error, setError] = useState("");
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+    setError("");
+  };
+
+  const add = () => {
+    if (!form.title.trim() || !form.term) return setError("أكمل الحقول المطلوبة (*)");
+    onAdd({ ...form, title: form.title.trim(), reason: form.reason.trim(), id: `custom-${Date.now()}` });
+  };
+
+  return (
+    <Modal title="إضافة بند للخطة" desc="البند يظهر للطالب ضمن الخطة بعد حفظها." onClose={onClose}>
+      <div className="md-field">
+        <label htmlFor="ip-kind">نوع البند *</label>
+        <select id="ip-kind" value={form.kind} onChange={set("kind")}>
+          {ITEM_KINDS.map((k) => (
+            <option key={k.kind} value={k.kind}>{k.label}</option>
+          ))}
+        </select>
+      </div>
+      <div className="md-field">
+        <label htmlFor="ip-title">عنوان البند *</label>
+        <input id="ip-title" value={form.title} onChange={set("title")} placeholder="مثال: إعادة مقرر نظرية الاحتمالات (1) ر242" />
+      </div>
+      <div className="md-field">
+        <label htmlFor="ip-reason">السبب أو التفاصيل</label>
+        <input id="ip-reason" value={form.reason} onChange={set("reason")} />
+      </div>
+      <div className="md-field">
+        <label htmlFor="ip-term">الفصل الدراسي *</label>
+        <select id="ip-term" value={form.term} onChange={set("term")}>
+          {terms.map((t) => (
+            <option key={t} value={t}>{t}</option>
+          ))}
+        </select>
+      </div>
+      {error && <div className="alert-error">{error}</div>}
+      <div className="md-actions">
+        <button type="button" className="app-btn app-btn-dark" onClick={add}>إضافة البند</button>
+        <button type="button" className="app-btn app-btn-outline" onClick={onClose}>إلغاء</button>
+      </div>
+    </Modal>
+  );
+}
+
 /* ---------- 07b · إنشاء / تعديل الخطة ---------- */
 const EMPTY_FORM = { goal: "", startDate: "", reviewDate: "", justification: "" };
 
@@ -147,6 +219,7 @@ function PlanForm({ data, onSaved }) {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [adding, setAdding] = useState(false);
 
   const inPlan = (itemId) => items.some((i) => i.id === itemId);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -241,8 +314,7 @@ function PlanForm({ data, onSaved }) {
         {serverError && <p className="alert-error">{serverError}</p>}
 
         <div className="ip-actions">
-          {/* نافذة إضافة بند يدوي مش موجودة في التصميم لسه */}
-          <button type="button" className="app-btn app-btn-outline" disabled title="بانتظار تصميم إضافة بند">
+          <button type="button" className="app-btn app-btn-outline" onClick={() => setAdding(true)}>
             إضافة بند <ChevronLeft size={16} />
           </button>
           <button type="submit" className="app-btn app-btn-accent" disabled={busy}>
@@ -250,6 +322,18 @@ function PlanForm({ data, onSaved }) {
           </button>
         </div>
       </form>
+
+      {adding && (
+        <AddItemDialog
+          terms={data.planTerms ?? []}
+          onClose={() => setAdding(false)}
+          onAdd={(item) => {
+            setItems((l) => [...l, item]);
+            setErrors((e) => ({ ...e, items: undefined }));
+            setAdding(false);
+          }}
+        />
+      )}
     </>
   );
 }
@@ -273,10 +357,7 @@ function ClosePlanDialog({ student, plan, onClose, onClosed }) {
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box md-box" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <h3>إغلاق خطة التحسين</h3>
-        <p className="md-desc">اختر النتيجة، وتُحفظ الملاحظة مع الخطة.</p>
+    <Modal title="إغلاق خطة التحسين" desc="اختر النتيجة، وتُحفظ الملاحظة مع الخطة." onClose={onClose}>
         <div className="md-info">
           <strong>{val(student?.name)}</strong>
           <small>خطة نشطة منذ {fmtDate(plan.startDate)}</small>
@@ -294,18 +375,120 @@ function ClosePlanDialog({ student, plan, onClose, onClosed }) {
             {busy === "cancelled" ? "..." : "إلغاء الخطة"}
           </button>
         </div>
+    </Modal>
+  );
+}
+
+/* ---------- سجل الخطط السابقة ---------- */
+const OUTCOMES = {
+  completed: { label: "اكتملت", type: "success" },
+  cancelled: { label: "أُلغيت", type: "muted" },
+};
+
+function ClosedPlansCard({ plans, onEdit }) {
+  return (
+    <section className="card">
+      <h3 className="dash-head-solo">سجل الخطط السابقة</h3>
+      <p className="stu-lead">الخطط المغلقة لهذا الطالب، ويمكن تعديل بياناتها إذا تغيّر شيء.</p>
+      <ul className="ip-history">
+        {plans.map((p) => {
+          const o = OUTCOMES[p.outcome];
+          return (
+            <li key={p.id}>
+              <div className="ip-history-head">
+                <strong>{p.goal}</strong>
+                {o && <Badge type={o.type}>{o.label}</Badge>}
+              </div>
+              <dl className="ip-rows">
+                <div><dt>الفترة</dt><dd>{fmtDate(p.startDate)} – {fmtDate(p.reviewDate)}</dd></div>
+                <div><dt>تاريخ الإغلاق</dt><dd>{fmtDate(p.closedAt)}</dd></div>
+                <div><dt>عدد البنود</dt><dd>{(p.items ?? []).length}</dd></div>
+                <div><dt>ملاحظة النتيجة</dt><dd>{p.note || "—"}</dd></div>
+              </dl>
+              <div className="ip-actions">
+                <button type="button" className="ip-btn-sm" onClick={() => onEdit(p)}>تعديل</button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function EditClosedPlanDialog({ plan, onClose, onSaved }) {
+  const { id } = useOutletContext();
+  const [form, setForm] = useState({
+    goal: plan.goal,
+    startDate: plan.startDate,
+    reviewDate: plan.reviewDate,
+    outcome: plan.outcome,
+    note: plan.note ?? "",
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+    setError("");
+  };
+
+  async function save() {
+    if (!form.goal.trim() || !form.startDate || !form.reviewDate) return setError("أكمل الحقول المطلوبة (*)");
+    if (form.reviewDate <= form.startDate) return setError("تاريخ المراجعة لازم يكون بعد تاريخ البدء");
+    setBusy(true);
+    try {
+      onSaved(await updateClosedImprovementPlan(id, plan.id, form));
+    } catch (err) {
+      setError(err.response?.data?.message || "تعذر حفظ التعديل");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal title="تعديل خطة سابقة" desc={`أُغلقت في ${fmtDate(plan.closedAt)}`} onClose={onClose}>
+      <div className="md-field">
+        <label htmlFor="cp-goal">الهدف *</label>
+        <input id="cp-goal" value={form.goal} onChange={set("goal")} />
       </div>
-    </div>
+      <div className="md-field">
+        <label htmlFor="cp-start">تاريخ البدء *</label>
+        <input id="cp-start" type="date" value={form.startDate} onChange={set("startDate")} />
+      </div>
+      <div className="md-field">
+        <label htmlFor="cp-review">تاريخ المراجعة *</label>
+        <input id="cp-review" type="date" value={form.reviewDate} onChange={set("reviewDate")} />
+      </div>
+      <div className="md-field">
+        <label htmlFor="cp-outcome">النتيجة *</label>
+        <select id="cp-outcome" value={form.outcome} onChange={set("outcome")}>
+          <option value="completed">اكتملت الخطة</option>
+          <option value="cancelled">أُلغيت الخطة</option>
+        </select>
+      </div>
+      <div className="md-field">
+        <label htmlFor="cp-note">ملاحظة النتيجة</label>
+        <input id="cp-note" value={form.note} onChange={set("note")} />
+      </div>
+      {error && <div className="alert-error">{error}</div>}
+      <div className="md-actions">
+        <button type="button" className="app-btn app-btn-dark" onClick={save} disabled={busy}>
+          {busy ? "..." : "حفظ التعديل"}
+        </button>
+        <button type="button" className="app-btn app-btn-outline" onClick={onClose} disabled={busy}>إلغاء</button>
+      </div>
+    </Modal>
   );
 }
 
 /* ---------- التاب ---------- */
 function AdvisorImprovementPlan() {
   const { id, student } = useOutletContext();
-  const navigate = useNavigate();
   const [state, setState] = useState({ id: null, data: undefined });
   const [editing, setEditing] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [editingClosed, setEditingClosed] = useState(null);
+  const [scheduling, setScheduling] = useState(false);
+  const [scheduleState, setScheduleState] = useState({ busy: false, error: "", done: false });
 
   useEffect(() => {
     let alive = true;
@@ -332,7 +515,19 @@ function AdvisorImprovementPlan() {
     setState({ id, data: d });
     setEditing(false);
     setClosing(false);
+    setEditingClosed(null);
   };
+
+  async function handleSchedule(payload) {
+    setScheduleState({ busy: true, error: "", done: false });
+    try {
+      await scheduleMeeting({ ...payload, student: student?.name ?? payload.student, studentCode: id });
+      setScheduling(false);
+      setScheduleState({ busy: false, error: "", done: true });
+    } catch (err) {
+      setScheduleState({ busy: false, error: err.response?.data?.message || "تعذر جدولة اللقاء", done: false });
+    }
+  }
 
   // 07b
   if (editing) {
@@ -368,13 +563,21 @@ function AdvisorImprovementPlan() {
             <button type="button" className="app-btn app-btn-outline" onClick={() => setClosing(true)}>
               إغلاق الخطة <ChevronLeft size={16} />
             </button>
-            <button type="button" className="app-btn app-btn-outline" onClick={() => navigate("/advisor/meetings")}>
+            <button
+              type="button"
+              className="app-btn app-btn-outline"
+              onClick={() => {
+                setScheduleState({ busy: false, error: "", done: false });
+                setScheduling(true);
+              }}
+            >
               جدولة لقاء <ChevronLeft size={16} />
             </button>
             <button type="button" className="app-btn app-btn-accent" onClick={() => setEditing(true)}>
               تعديل الخطة <ChevronLeft size={16} />
             </button>
           </div>
+          {scheduleState.done && <p className="ip-success">تمت جدولة اللقاء، ويظهر في صفحة اللقاءات.</p>}
         </section>
       ) : (
         // 07a
@@ -395,6 +598,21 @@ function AdvisorImprovementPlan() {
 
       {data.risks?.length > 0 && <RisksCard risks={data.risks} />}
       {data.warnings?.length > 0 && <WarningsLog warnings={data.warnings} note={data.warningsNote} />}
+      {data.closedPlans?.length > 0 && <ClosedPlansCard plans={data.closedPlans} onEdit={setEditingClosed} />}
+
+      {scheduling && (
+        <ScheduleDialog
+          student={student?.name}
+          onSave={handleSchedule}
+          onClose={() => setScheduling(false)}
+          busy={scheduleState.busy}
+          error={scheduleState.error}
+        />
+      )}
+
+      {editingClosed && (
+        <EditClosedPlanDialog plan={editingClosed} onClose={() => setEditingClosed(null)} onSaved={update} />
+      )}
 
       {closing && plan && (
         <ClosePlanDialog student={student} plan={plan} onClose={() => setClosing(false)} onClosed={update} />

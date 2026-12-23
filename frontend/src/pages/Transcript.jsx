@@ -223,7 +223,7 @@ function StatsRow({ title, s }) {
 export function TermCard({ t, mobileCards = false }) {
   return (
     <section className="card">
-      <h3 className="dash-head-solo">العام الأكاديمي: <bdi dir="ltr">{t.academicYear}</bdi></h3>
+      <h3 className="dash-head-solo">العام الأكاديمي: {t.academicYear}</h3>
 
       <div className="tr-meta">
         <div><small>المستوى الدراسي</small><span>{val(t.level)}</span></div>

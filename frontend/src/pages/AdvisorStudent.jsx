@@ -3,13 +3,15 @@ import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom"
 import { ChevronLeft } from "lucide-react";
 import { val } from "../utils/format";
 import { getAdvisorStudent } from "../services/advisorService";
+import defaultAvatar from "../assets/default-avatar.svg";
 import "./Dashboard.css";
 import "./AdvisorStudent.css";
 
 /* ملف الطالب عند المرشد (تصميم 03–07): هيدر الطالب + 5 تابات، وكل تاب صفحة لوحدها جوه الـ Outlet
 
 شكل البيانات المتوقعة من الباك (أسماء افتراضية):
-{ id, name, initials, avatarUrl, studentCode, program, level, year, term }
+{ id, name, studentCode, program, level, year, term }
+(الصورة صورة افتراضية ثابتة، مش جاية من الباك)
 */
 
 const TABS = [
@@ -89,11 +91,7 @@ function AdvisorStudent() {
           <section className="card stu-card">
             <div className="stu-head">
               <div className="stu-who">
-                {student?.avatarUrl ? (
-                  <img className="stu-avatar" src={student.avatarUrl} alt="" />
-                ) : (
-                  <span className="stu-avatar">{val(student?.initials)}</span>
-                )}
+                <img className="stu-avatar" src={defaultAvatar} alt="" />
                 <div>
                   <h2>{val(student?.name)}</h2>
                   <p>
