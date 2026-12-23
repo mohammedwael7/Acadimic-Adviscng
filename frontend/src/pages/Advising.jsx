@@ -1,72 +1,84 @@
-import { Link } from "react-router-dom";
-import { CalendarDays, ChevronLeft } from "lucide-react";
-import { Badge, InfoRow } from "../components/common/Shared";
-import { ADVISOR, UPCOMING, PAST, HAS_MEETINGS } from "./advisorData";
-import "./Dashboard.css";
-import "./Advising.css";
+import { CalendarDays } from "lucide-react";
+import { Actions, Button, Card, Details, Empty, Loaded, Page } from "../components/ui";
+import { useApi } from "../hooks/useApi";
+import { getMeetings } from "../services/followUp";
+import { getMyAdvisor } from "../services/students";
+import { dateText, timeText } from "../utils/format";
+import { MEETING_MODE, MEETING_STATUS } from "../utils/labels";
+
+function Meeting({ meeting: m }) {
+  return (
+    <article className="stack">
+      <div className="card-head">
+        <h3>{m.topic}</h3>
+        <Button small arrow to={`/advising/${m.meetingId}`}>
+          عرض
+        </Button>
+      </div>
+      <Details
+        rows={[
+          ["الحالة", MEETING_STATUS[m.status].text],
+          ["التاريخ", dateText(m.scheduledAt)],
+          ["الوقت", timeText(m.scheduledAt)],
+          ["المكان", m.location && `${MEETING_MODE[m.mode]} · ${m.location}`],
+          ["ملاحظة المرشد", m.advisorNote],
+          ["السبب", m.cancelReason],
+        ]}
+      />
+    </article>
+  );
+}
+
+const Group = ({ title, meetings }) =>
+  meetings.length > 0 && (
+    <Card title={title}>
+      {meetings.map((m) => (
+        <Meeting key={m.meetingId} meeting={m} />
+      ))}
+    </Card>
+  );
 
 function Advising() {
+  const advisor = useApi(getMyAdvisor);
+  const meetings = useApi(getMeetings);
   return (
-    <div className="dash">
-      <div>
-        <h1 className="dash-title">المرشد الاكاديمي</h1>
-        <p className="dash-sub">
-          {HAS_MEETINGS ? "تواصل مع مرشدك وخطط لخطواتك القادمة" : "لا توجد اجتماعات قادمة"}
-        </p>
-      </div>
-
-      <section className="card">
-        <h3 className="dash-head-solo">مرشدك الأكاديمي</h3>
-        <h2 className="adv-name">{ADVISOR.name}</h2>
-        <p className="adv-role">{ADVISOR.role}</p>
-        <InfoRow label="البريد الجامعي" value={ADVISOR.email} />
-        <InfoRow label="الساعات المكتبية" value={ADVISOR.officeHours} />
-        <InfoRow label="المكتب" value={ADVISOR.office} />
-        <div className="card-btn-row adv-left">
-          <Link to="/advising/request" className="app-btn app-btn-accent">
-            طلب اجتماع إرشادي <ChevronLeft size={14} />
-          </Link>
-        </div>
-      </section>
-
-      {HAS_MEETINGS ? (
-        <>
-          <section className="card">
-            <h3 className="dash-head-solo">الاجتماعات القادمة</h3>
-            <div className="adv-badge"><Badge type="success">{UPCOMING.status}</Badge></div>
-            <InfoRow label="موضوع الاجتماع" value={UPCOMING.subject} />
-            <InfoRow label="التاريخ" value={UPCOMING.date} />
-            <InfoRow label="الوقت" value={UPCOMING.time} />
-            <InfoRow label="طريقة الاجتماع" value={UPCOMING.type} />
-            <p className="note">{UPCOMING.note}</p>
-            <div className="card-btn-row adv-left">
-              <Link to="/advising/request" className="app-btn app-btn-outline">
-                طلب موعد بديل <ChevronLeft size={14} />
-              </Link>
-            </div>
-          </section>
-
-          <section className="card">
-            <h3 className="dash-head-solo">الاجتماعات السابقة</h3>
-            <div className="adv-badge"><Badge type="muted">{PAST.status}</Badge></div>
-            <InfoRow label="التاريخ" value={PAST.date} />
-            <InfoRow label="الموضوع" value={PAST.subject} />
-            <p className="note">{PAST.note}</p>
-          </section>
-        </>
-      ) : (
-        <div className="empty-box adv-empty">
-          <span className="empty-icon"><CalendarDays size={22} /></span>
-          <strong>لا توجد اجتماعات مجدولة</strong>
-          <p>يمكنك طلب موعد مناسب مع مرشدك الأكاديمي.</p>
-          <Link to="/advising/request" className="app-btn app-btn-outline">
-            طلب اجتماع <ChevronLeft size={14} />
-          </Link>
-        </div>
-      )}
-
-      <p className="dash-footer">جامعة الزقازيق · نظام الإرشاد الأكاديمي</p>
-    </div>
+    <Page title="المرشد الأكاديمي" subtitle="تواصل مع مرشدك وخطط لخطواتك القادمة">
+      <Loaded query={[advisor, meetings]}>
+        {(a, all) => {
+          const of = (...states) => all.filter((m) => states.includes(m.status));
+          return (
+            <>
+              <Card title="مرشدك الأكاديمي">
+                <p className="big-line">{a.fullName}</p>
+                <Details
+                  rows={[
+                    ["القسم", a.department],
+                    ["البريد الجامعي", a.email],
+                    ["الساعات المكتبية", a.officeHours],
+                    ["المكتب", a.officeLocation],
+                  ]}
+                />
+                <Actions>
+                  <Button variant="accent" arrow to="/advising/request">
+                    طلب اجتماع إرشادي
+                  </Button>
+                </Actions>
+              </Card>
+              {of("Scheduled", "Requested").length === 0 && (
+                <Empty
+                  icon={CalendarDays}
+                  title="لا توجد اجتماعات مجدولة"
+                  text="يمكنك طلب اجتماع مع مرشدك الأكاديمي."
+                />
+              )}
+              <Group title="الاجتماعات القادمة" meetings={of("Scheduled")} />
+              <Group title="طلبات بانتظار رد المرشد" meetings={of("Requested")} />
+              <Group title="الاجتماعات السابقة" meetings={of("Completed", "NoShow", "Cancelled")} />
+            </>
+          );
+        }}
+      </Loaded>
+    </Page>
   );
 }
 

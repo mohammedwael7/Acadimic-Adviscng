@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AcademicAdvising.Api\AcademicAdvising.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Testcontainers.MsSql" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\SqlServerFixture.cs" Link="Support\SqlServerFixture.cs" />
+    <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\StreamingWorld.cs" Link="Support\StreamingWorld.cs" />
+    <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\RegistrationScenario.cs" Link="Support\RegistrationScenario.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\data\**\*.csv" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

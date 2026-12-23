@@ -1,161 +1,244 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { User, Search } from "lucide-react";
-import MeetingBadge from "../components/advisor/MeetingBadge";
-import { ConfirmDialog, ProposeDialog, NoteDialog } from "../components/advisor/MeetingDialogs";
+import { useState } from "react";
+import { User } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import MeetingDialog from "../components/advisor/MeetingDialog";
+import CancelMeetingDialog from "../components/common/CancelMeetingDialog";
 import {
-  getAdvisorMeeting, acceptMeeting, rejectMeeting, proposeMeeting, addMeetingNote,
-} from "../services/advisorService";
-import "./Dashboard.css";
-import "./AdvisorMeetings.css";
+  Actions,
+  Button,
+  Card,
+  Details,
+  Empty,
+  ErrorAlert,
+  Field,
+  Loaded,
+  Modal,
+  Page,
+} from "../components/ui";
+import { useAction } from "../hooks/useAction";
+import { useApi } from "../hooks/useApi";
+import { addNote, completeMeeting, getMeeting, getNotes, markNoShow } from "../services/followUp";
+import { dateText, dateTimeText } from "../utils/format";
+import { MEETING_MODE, MEETING_STATUS } from "../utils/labels";
 
-/* شكل البيانات المتوقعة من الباك (أسماء افتراضية):
-{
-  id, student, studentCode, program, isoDate, date, time, type,
-  status: "scheduled" | "pending" | "completed" | "cancelled", statusLabel,
-  notes: [{ id, text, date }],
-  previousNotes: [{ id, date, type, text }]
+function NoteDialog({ meeting, onClose, onDone }) {
+  const [text, setText] = useState("");
+  const [textError, setTextError] = useState();
+  const { run, busy, error } = useAction();
+  const save = async () => {
+    if (!text.trim()) return setTextError("اكتب الملاحظة");
+    if (
+      await run(() =>
+        addNote({ studentId: meeting.studentId, meetingId: meeting.meetingId, text: text.trim() }),
+      )
+    )
+      onDone();
+  };
+  return (
+    <Modal
+      title="إضافة ملاحظة للقاء"
+      text="هذه ملاحظة داخلية مرتبطة بهذا الطالب وهذا اللقاء."
+      onClose={onClose}
+      onSubmit={save}
+      actions={
+        <>
+          <Button type="submit" variant="accent" busy={busy}>
+            حفظ الملاحظة
+          </Button>
+          <Button onClick={onClose}>إلغاء</Button>
+        </>
+      }
+    >
+      <p className="note-box">
+        <strong>{meeting.studentName}</strong>
+        <small>{meeting.topic}</small>
+      </p>
+      <ErrorAlert error={error} />
+      <Field
+        label="الملاحظة · مطلوبة"
+        as="textarea"
+        placeholder="أضف ملاحظة اللقاء"
+        value={text}
+        error={textError}
+        onChange={(e) => {
+          setText(e.target.value);
+          setTextError();
+        }}
+      />
+    </Modal>
+  );
 }
-*/
+
+const NoteList = ({ notes }) => (
+  <ul className="rows">
+    {notes.map((n) => (
+      <li key={n.noteId}>
+        <div className="grow">
+          <strong>{n.text}</strong>
+          <small>{dateText(n.createdAt)}</small>
+        </div>
+      </li>
+    ))}
+  </ul>
+);
+
+function Notes({ meeting, onAdd, query }) {
+  return (
+    <Loaded query={query}>
+      {(all) => {
+        const here = all.filter((n) => n.meetingId === meeting.meetingId);
+        const others = all.filter((n) => n.meetingId !== meeting.meetingId);
+        return (
+          <>
+            <Card
+              title="ملاحظات هذا اللقاء"
+              actions={
+                <Button small onClick={onAdd}>
+                  إضافة ملاحظة
+                </Button>
+              }
+            >
+              {here.length ? (
+                <NoteList notes={here} />
+              ) : (
+                <Empty title="لا توجد ملاحظات لهذا اللقاء" text="تظهر ملاحظات المرشد هنا بعد حفظها." />
+              )}
+            </Card>
+            <Card title="ملاحظات اللقاءات السابقة للطالب">
+              {others.length ? (
+                <NoteList notes={others} />
+              ) : (
+                <p className="muted">لا توجد ملاحظات أقدم ضمن سجل هذا الطالب.</p>
+              )}
+            </Card>
+          </>
+        );
+      }}
+    </Loaded>
+  );
+}
+
+function Meeting({ meeting: m, query }) {
+  const [dialog, setDialog] = useState(null); // place, cancel or note
+  const notes = useApi(() => getNotes(m.studentId), m.studentId);
+  const { run, busy, error } = useAction();
+  const isRequest = m.status === "Requested";
+  const isScheduled = m.status === "Scheduled";
+  const close = () => setDialog(null);
+
+  const finish = (change) =>
+    run(async () => {
+      try {
+        query.setData(await change(m));
+      } catch (e) {
+        if (e.status === 409) query.reload();
+        throw e;
+      }
+    });
+
+  return (
+    <>
+      <Card title={m.studentName} badge={MEETING_STATUS[m.status]}>
+        <div className="person">
+          <span className="tile-icon">
+            <User size={24} />
+          </span>
+          <p className="muted">
+            {m.programName && `${m.programName} · `}
+            <Link className="text-link" to={`/advisor/students/${m.studentId}`}>
+              عرض الملف
+            </Link>
+          </p>
+        </div>
+        <Details
+          rows={[
+            ["الموضوع", m.topic],
+            ["ملاحظة الطالب", m.studentNote],
+            ["تاريخ الطلب", dateText(m.requestedAt)],
+            ["الموعد", m.scheduledAt ? dateTimeText(m.scheduledAt) : isRequest && "يحدده المرشد"],
+            ["المكان", m.location ? `${m.location} · ${MEETING_MODE[m.mode]}` : isRequest && "يحدده المرشد"],
+            ["سبب الإلغاء", m.cancelReason],
+          ].filter(([, v]) => v)}
+        />
+        <ErrorAlert error={error} />
+        {isRequest && (
+          <Actions>
+            <Button onClick={() => setDialog("cancel")}>رفض</Button>
+            <Button variant="accent" onClick={() => setDialog("place")}>
+              تحديد الموعد والمكان
+            </Button>
+          </Actions>
+        )}
+        {isScheduled && (
+          <Actions>
+            <Button busy={busy} onClick={() => setDialog("cancel")}>
+              إلغاء اللقاء
+            </Button>
+            <Button busy={busy} onClick={() => finish(markNoShow)}>
+              لم يحضر الطالب
+            </Button>
+            <Button busy={busy} onClick={() => setDialog("place")}>
+              إعادة الجدولة
+            </Button>
+            <Button variant="accent" busy={busy} onClick={() => finish(completeMeeting)}>
+              تم عقد اللقاء
+            </Button>
+          </Actions>
+        )}
+      </Card>
+      <Notes meeting={m} query={notes} onAdd={() => setDialog("note")} />
+      {dialog === "place" && (
+        <MeetingDialog meeting={m} onClose={close} onDone={query.setData} onStale={query.reload} />
+      )}
+      {dialog === "cancel" && (
+        <CancelMeetingDialog
+          meeting={m}
+          onClose={close}
+          onDone={query.setData}
+          onStale={query.reload}
+          {...(isRequest
+            ? {
+                title: "رفض طلب اللقاء",
+                text: "يُسجَّل الطلب «ملغي» ويصل السبب إلى الطالب في إشعار.",
+                label: "سبب الرفض · إلزامي",
+                confirmText: "تأكيد الرفض",
+              }
+            : {
+                title: "إلغاء اللقاء",
+                text: "يصل السبب إلى الطالب في إشعار.",
+                label: "سبب الإلغاء · إلزامي",
+                confirmText: "تأكيد الإلغاء",
+              })}
+        />
+      )}
+      {dialog === "note" && (
+        <NoteDialog
+          meeting={m}
+          onClose={close}
+          onDone={() => {
+            close();
+            notes.reload();
+          }}
+        />
+      )}
+    </>
+  );
+}
 
 function MeetingDetails() {
   const { id } = useParams();
-  const [m, setM] = useState(null);
-  const [dialog, setDialog] = useState(null); // accept | reject | propose | note
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const load = () =>
-    getAdvisorMeeting(id)
-      .then(setM)
-      .catch(() => setM(null));
-
- useEffect(() => {
-  load();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [id]);
-
-  const run = async (fn) => {
-    try {
-      setBusy(true);
-      setError("");
-      await fn();
-      await load();
-    } catch (err) {
-      setError(err.response?.data?.message || "تعذر تنفيذ الطلب");
-    } finally {
-      setBusy(false);
-      setDialog(null);
-    }
-  };
-
-  const notes = m?.notes ?? [];
-  const previous = m?.previousNotes ?? [];
-
+  const query = useApi(() => getMeeting(id), id);
   return (
-    <div className="dash">
-      <div>
-        <h1 className="dash-title">تفاصيل اللقاء</h1>
-        <p className="dash-sub">البيانات والملاحظات المرتبطة بالموعد والطالب</p>
-      </div>
-
-      {error && <div className="alert-error">{error}</div>}
-
-      {/* بيانات اللقاء */}
-      <section className="card">
-        <div className="md-person">
-          <div className="md-person-main">
-            <span className="md-avatar"><User size={26} /></span>
-            <div>
-              <h2 className="md-name">{m?.student ?? ""}</h2>
-              <span className="md-sub">{m?.studentCode ?? ""}</span>
-              <span className="md-sub">{m?.program ?? ""}</span>
-            </div>
-          </div>
-          {m && <MeetingBadge status={m.status} label={m.statusLabel} />}
-        </div>
-
-        <div className="md-facts">
-          <div><small>تاريخ اللقاء</small><strong>{m?.date ?? ""}</strong></div>
-          <div><small>الوقت</small><strong>{m?.time ?? ""}</strong></div>
-          <div><small>نوع اللقاء</small><strong>{m?.type ?? ""}</strong></div>
-        </div>
-
-        {m?.status === "pending" && (
-          <div className="md-actions-row">
-            <button className="app-btn app-btn-dark" onClick={() => setDialog("accept")}>قبول</button>
-            <button className="app-btn app-btn-outline" onClick={() => setDialog("reject")}>رفض</button>
-            <button className="app-btn app-btn-outline" onClick={() => setDialog("propose")}>اقتراح وقت آخر</button>
-          </div>
-        )}
-      </section>
-
-      {/* ملاحظات هذا اللقاء */}
-      <section className="card">
-        <div className="dash-head">
-          <h3>ملاحظات هذا اللقاء</h3>
-          <button className="app-btn app-btn-outline am-note-btn" onClick={() => setDialog("note")} disabled={!m}>
-            إضافة ملاحظة
-          </button>
-        </div>
-        {notes.length === 0 ? (
-          <div className="md-empty">
-            <span className="empty-icon"><Search size={20} /></span>
-            <strong>لا توجد ملاحظات لهذا اللقاء</strong>
-            <small>تظهر ملاحظات المرشد هنا بعد حفظها.</small>
-          </div>
-        ) : (
-          notes.map((n) => (
-            <div className="md-note" key={n.id}>
-              <p>{n.text}</p>
-              <small>{n.date}</small>
-            </div>
-          ))
-        )}
-      </section>
-
-      {/* ملاحظات اللقاءات السابقة */}
-      <section className="card">
-        <h3 className="dash-head-solo">ملاحظات اللقاءات السابقة للطالب</h3>
-        {previous.length === 0 ? (
-          <p className="note">لا توجد ملاحظات أقدم ضمن سجل هذا الطالب.</p>
-        ) : (
-          previous.map((n) => (
-            <div className="md-note" key={n.id}>
-              <strong>{n.date} · لقاء {n.type}</strong>
-              <p>{n.text}</p>
-            </div>
-          ))
-        )}
-      </section>
-
-      {/* النوافذ */}
-      {(dialog === "accept" || dialog === "reject") && m && (
-        <ConfirmDialog
-          mode={dialog}
-          meeting={m}
-          busy={busy}
-          onClose={() => setDialog(null)}
-          onConfirm={() => run(() => (dialog === "accept" ? acceptMeeting(id) : rejectMeeting(id)))}
-        />
-      )}
-      {dialog === "propose" && m && (
-        <ProposeDialog
-          meeting={m}
-          busy={busy}
-          onClose={() => setDialog(null)}
-          onConfirm={(date) => run(() => proposeMeeting(id, date))}
-        />
-      )}
-      {dialog === "note" && m && (
-        <NoteDialog
-          meeting={m}
-          busy={busy}
-          onClose={() => setDialog(null)}
-          onSave={(text) => run(() => addMeetingNote(id, text))}
-        />
-      )}
-    </div>
+    <Page
+      title="تفاصيل اللقاء"
+      subtitle={
+        <Link className="text-link" to="/advisor/meetings">
+          اللقاءات والملاحظات
+        </Link>
+      }
+    >
+      <Loaded query={query}>{(m) => <Meeting meeting={m} query={query} />}</Loaded>
+    </Page>
   );
 }
 

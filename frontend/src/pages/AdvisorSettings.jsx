@@ -1,157 +1,115 @@
-import { useEffect, useState } from "react";
-import { User, ShieldCheck, Bell, SlidersHorizontal } from "lucide-react";
-import { getAdvisorProfile, saveAdvisorProfile } from "../services/advisorSettingsService";
-import "./Dashboard.css";
-import "./AdvisorSettings.css";
+import { useState } from "react";
+import { Bell, ShieldCheck, User } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import ChangePasswordForm from "../components/common/ChangePasswordForm";
+import NotificationPreferences from "../components/common/NotificationPreferences";
+import SettingsLayout from "../components/common/SettingsLayout";
+import { Actions, Alert, Button, Card, Details, ErrorAlert, Field, Loaded, Page } from "../components/ui";
+import { useAction } from "../hooks/useAction";
+import { useApi } from "../hooks/useApi";
+import { getAdvisorProfile, saveAdvisorProfile } from "../services/advisor";
 
-/* شكل البيانات المتوقعة من الباك (أسماء افتراضية):
-{ name, title, faculty, department, email, phone }
-*/
+function ContactForm({ profile, onSaved }) {
+  const saved = profile.phoneNumber ?? "";
+  const [phoneNumber, setPhoneNumber] = useState(saved);
+  const [isSaved, setIsSaved] = useState(false);
+  const { run, busy, error } = useAction();
 
-const SECTIONS = [
-  { key: "profile", label: "الحساب الشخصي", icon: User },
-  { key: "security", label: "الأمان وتسجيل الدخول", icon: ShieldCheck },
-  { key: "notifications", label: "الإشعارات", icon: Bell },
-  { key: "preferences", label: "التفضيلات", icon: SlidersHorizontal },
-];
+  const submit = async (e) => {
+    e.preventDefault();
+    const answer = await run(() => saveAdvisorProfile({ phoneNumber }));
+    if (!answer) return;
+    onSaved(answer);
+    setIsSaved(true);
+  };
 
-function ReadField({ id, label, value }) {
   return (
-    <div className="as-field">
-      <label htmlFor={id}>{label}</label>
-      <input id={id} readOnly tabIndex={-1} value={value ?? ""} />
-    </div>
+    <form className="stack" onSubmit={submit}>
+      <h3>معلومات التواصل</h3>
+      <ErrorAlert error={error} />
+      <Field
+        label="رقم التواصل"
+        type="text"
+        inputMode="tel"
+        placeholder="أدخل رقم الهاتف"
+        value={phoneNumber}
+        hint={saved ? "اختياري." : "اختياري. لم تتم إضافة رقم تواصل بعد."}
+        onChange={(e) => {
+          setPhoneNumber(e.target.value.replace(/[^\d+]/g, ""));
+          setIsSaved(false);
+        }}
+      />
+      {isSaved && <Alert type="success" title="تم حفظ التغييرات" />}
+      <Actions>
+        <Button busy={busy} disabled={phoneNumber === saved} onClick={() => setPhoneNumber(saved)}>
+          إلغاء
+        </Button>
+        <Button type="submit" variant="accent" busy={busy} disabled={phoneNumber === saved}>
+          حفظ التغييرات
+        </Button>
+      </Actions>
+    </form>
+  );
+}
+
+function Account() {
+  const query = useApi(getAdvisorProfile);
+  return (
+    <Card title="الحساب الشخصي" note="راجع بيانات ملفك الجامعي ومعلومات التواصل.">
+      <Loaded query={query}>
+        {(p) => (
+          <>
+            <h3>البيانات الجامعية · للقراءة فقط</h3>
+            <Details
+              rows={[
+                ["الاسم الكامل", p.fullName],
+                ["الدرجة الأكاديمية", p.title],
+                ["الكلية", p.faculty],
+                ["القسم", p.department],
+                ["البريد الجامعي", p.email],
+              ]}
+            />
+            <ContactForm profile={p} onSaved={query.setData} />
+          </>
+        )}
+      </Loaded>
+    </Card>
+  );
+}
+
+function Security() {
+  const [isDone, setIsDone] = useState(false);
+  return (
+    <Card title="الأمان وتسجيل الدخول" note="بعد التغيير تنتهي الجلسات المفتوحة على الأجهزة الأخرى.">
+      {isDone && <Alert type="success" title="تم تغيير كلمة المرور" />}
+      <ChangePasswordForm onDone={() => setIsDone(true)} />
+    </Card>
   );
 }
 
 function AdvisorSettings() {
-  const [section, setSection] = useState("profile");
-  const [data, setData] = useState(null);
-  const [phone, setPhone] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState(null);
-
-  useEffect(() => {
-    getAdvisorProfile()
-      .then((d) => {
-        setData(d);
-        setPhone(d.phone ?? "");
-      })
-      .catch(() => setData(null));
-  }, []);
-
-  const saved = data?.phone ?? "";
-  const changed = phone !== saved;
-  const initial = (data?.name ?? "").replace(/^د\.\s*/, "").charAt(0);
-
-  const save = async (e) => {
-    e.preventDefault();
-    try {
-      setSaving(true);
-      setMsg(null);
-      await saveAdvisorProfile({ phone });
-      setData({ ...data, phone });
-      setMsg({ type: "success", text: "تم حفظ التغييرات." });
-    } catch (err) {
-      setMsg({ type: "error", text: err.response?.data?.message || "تعذر حفظ التغييرات" });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const cancel = () => {
-    setPhone(saved);
-    setMsg(null);
-  };
-
-  const current = SECTIONS.find((s) => s.key === section);
-
+  const [params, setParams] = useSearchParams();
   return (
-    <div className="dash">
-      <div>
-        <h1 className="dash-title">الإعدادات</h1>
-        <p className="dash-sub">إدارة حسابك وتفضيلات استخدام النظام</p>
-      </div>
-
-      <div className="as-layout">
-        <aside className="card as-side">
-          <h4>أقسام الإعدادات</h4>
-          <nav className="as-nav">
-            {SECTIONS.map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                className={section === key ? "active" : ""}
-                onClick={() => setSection(key)}
-              >
-                <Icon size={16} /> {label}
-              </button>
-            ))}
-          </nav>
-        </aside>
-
-        <section className="card as-content">
-          {section !== "profile" ? (
-            <h2 className="as-title">{current.label}</h2>
-          ) : (
-            <form onSubmit={save} noValidate>
-              <h2 className="as-title">الحساب الشخصي</h2>
-              <p className="as-sub">راجع بيانات ملفك الجامعي ومعلومات التواصل.</p>
-
-              <div className="as-who">
-                <span className="as-avatar">{initial}</span>
-                <strong>{data?.name ?? ""}</strong>
-              </div>
-
-              <div className="as-group-head">
-                <h3>البيانات الجامعية</h3>
-                <span className="as-readonly-badge">للقراءة فقط</span>
-              </div>
-
-              <div className="as-grid">
-                <ReadField id="as-name" label="الاسم الكامل" value={data?.name} />
-                <ReadField id="as-title" label="الدرجة الأكاديمية" value={data?.title} />
-                <ReadField id="as-faculty" label="الكلية" value={data?.faculty} />
-                <ReadField id="as-dept" label="القسم" value={data?.department} />
-                <ReadField id="as-email" label="البريد الجامعي" value={data?.email} />
-              </div>
-
-              <div className="as-divider" />
-
-              <h3 className="as-group-title">معلومات التواصل</h3>
-              <div className="as-field as-phone">
-                <label htmlFor="as-phone">رقم التواصل</label>
-                <input
-                  id="as-phone"
-                  inputMode="numeric"
-                  placeholder="أدخل رقم الهاتف"
-                  value={phone}
-                  onChange={(e) => {
-                    setPhone(e.target.value.replace(/\D/g, ""));
-                    setMsg(null);
-                  }}
-                />
-                <small>{saved ? "اختياري." : "اختياري، لم يتم إضافة رقم تواصل بعد."}</small>
-              </div>
-
-              <div className="as-divider" />
-
-              {msg && (
-                <div className={msg.type === "error" ? "alert-error" : "alert-success"}>{msg.text}</div>
-              )}
-
-              <div className="as-actions">
-                <button type="submit" className="app-btn app-btn-accent" disabled={saving || !data || !changed}>
-                  {saving ? "جاري الحفظ..." : "حفظ التغييرات"}
-                </button>
-                <button type="button" className="app-btn app-btn-outline" onClick={cancel} disabled={saving || !changed}>
-                  إلغاء
-                </button>
-              </div>
-            </form>
-          )}
-        </section>
-      </div>
-    </div>
+    <Page title="الإعدادات" subtitle="إدارة حسابك وتفضيلات استخدام النظام">
+      <SettingsLayout
+        value={params.get("section")}
+        onChange={(section) => setParams({ section })}
+        sections={[
+          { key: "account", label: "الحساب الشخصي", icon: User, content: <Account /> },
+          { key: "security", label: "الأمان وتسجيل الدخول", icon: ShieldCheck, content: <Security /> },
+          {
+            key: "notifications",
+            label: "الإشعارات",
+            icon: Bell,
+            content: (
+              <Card title="تفضيلات الإشعارات">
+                <NotificationPreferences />
+              </Card>
+            ),
+          },
+        ]}
+      />
+    </Page>
   );
 }
 

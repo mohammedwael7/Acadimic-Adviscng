@@ -2,19 +2,19 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Lock, Search, ArrowRight } from "lucide-react";
 import Footer from "../components/Footer";
-import { getStudentByNationalId } from "../services/studentService";
+import { getStudentCode } from "../services/auth";
+import { levelName } from "../utils/format";
 import logo from "../assets/logo.jpg";
 import "./GetCode.css";
 
-// باك
 const ROWS = [
   { label: "الاسم", key: "name" },
   { label: "الرقم القومي", key: "nationalId" },
   { label: "الكود", key: "studentCode" },
   { label: "الكلية", key: "faculty" },
-  { label: "الفرقة", key: "level" },
+  { label: "المستوى", key: "level", show: levelName },
   { label: "القسم / الشعبة", key: "department" },
-  { label: "النوع", key: "gender" },
+  { label: "النوع", key: "gender", show: (g) => ({ Male: "ذكر", Female: "أنثى" })[g] },
   { label: "الجنسية", key: "nationality" },
 ];
 
@@ -36,23 +36,12 @@ function GetCode() {
       return;
     }
 
-    // // بحث تجريبي مؤقت 
-    // if (import.meta.env.DEV) {
-    //   setStudent({});
-    //   return;
-    // }
-
-    
-
-
-
     try {
       setLoading(true);
-      const data = await getStudentByNationalId(nationalId);
-      setStudent(data);
+      setStudent(await getStudentCode(nationalId));
     } catch (err) {
       setStudent(null);
-      setError(err.response?.data?.message || "لم يتم العثور على بيانات");
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -71,7 +60,9 @@ function GetCode() {
         <section className="getcode-card">
           <h3 className="getcode-title">الحصول على الكود الجامعي</h3>
           <form className="getcode-form" onSubmit={handleSearch} noValidate>
-            <label htmlFor="searchId" className="getcode-label">ابحث بالرقم القومي</label>
+            <label htmlFor="searchId" className="getcode-label">
+              ابحث بالرقم القومي
+            </label>
             <div className="getcode-input-wrap">
               <div className="field-box">
                 <Lock size={16} className="field-icon" />
@@ -87,23 +78,25 @@ function GetCode() {
               </div>
               {error && <span className="field-error">{error}</span>}
             </div>
-            <button type="submit" className="app-btn app-btn-accent getcode-btn" disabled={loading}>
+            <button type="submit" className="btn btn-accent getcode-btn" disabled={loading}>
               <Search size={16} /> {loading ? "..." : "بحث"}
             </button>
           </form>
         </section>
 
         {student && (
-  <section className="student-table">
-    <div className="student-table-head">بيانات الطالب</div>
-    {ROWS.map((row) => (
-      <div className="student-row" key={row.key}>
-        <div className="student-row-label">{row.label}</div>
-        <div className="student-row-value">{student[row.key]}</div>
-      </div>
-    ))}
-  </section>
-)}
+          <section className="student-table">
+            <div className="student-table-head">بيانات الطالب</div>
+            {ROWS.filter((row) => student[row.key] != null).map((row) => (
+              <div className="student-row" key={row.key}>
+                <div className="student-row-label">{row.label}</div>
+                <div className="student-row-value">
+                  {row.show ? row.show(student[row.key]) : student[row.key]}
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
       </div>
       <Footer />
     </div>

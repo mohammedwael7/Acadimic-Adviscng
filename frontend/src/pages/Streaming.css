@@ -1,0 +1,61 @@
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  list-style: none;
+}
+.choices li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 52px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.choices li[draggable="true"] {
+  cursor: grab;
+}
+.choices li.is-dragged {
+  opacity: 0.5;
+}
+.choices strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.choices i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  font-style: normal;
+  font-weight: 700;
+  color: var(--primary);
+}
+ol.choices li:first-child i {
+  background: var(--accent);
+}
+.choices li > button:not(.btn) {
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+}
+.choices li > button:disabled {
+  opacity: 0.3;
+}
+.choices-empty {
+  padding: var(--space-16);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  text-align: center;
+  color: var(--text-muted);
+}

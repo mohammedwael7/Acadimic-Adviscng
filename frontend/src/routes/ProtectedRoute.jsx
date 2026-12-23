@@ -1,14 +1,23 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { homeOf } from "./portals";
 
-// role: "student" أو "advisor". بيمنع كل نوع من دخول صفحات التاني
+/** Only hides screens. The server checks the role on every request. */
 function ProtectedRoute({ children, role }) {
-  const { token, role: current } = useAuth();
+  const { user } = useAuth();
+  const { pathname, search } = useLocation();
 
-  if (!token) return <Navigate to={role === "advisor" ? "/advisor/login" : "/"} replace />;
-  if (role && current !== role) {
-    return <Navigate to={current === "advisor" ? "/advisor/dashboard" : "/dashboard"} replace />;
-  }
+  if (!user)
+    return (
+      <Navigate
+        to={role === "Student" ? "/" : "/advisor/login"}
+        state={{ from: pathname + search }}
+        replace
+      />
+    );
+  if (user.mustChangePassword && pathname !== "/change-password")
+    return <Navigate to="/change-password" replace />;
+  if (role && user.role !== role) return <Navigate to={homeOf(user.role)} replace />;
   return children;
 }
 

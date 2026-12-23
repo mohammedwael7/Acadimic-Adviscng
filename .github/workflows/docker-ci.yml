@@ -36,10 +36,13 @@ jobs:
       - name: Create .env for CI
         run: |
           cp .env.example .env
-          # باسورد عشوائي لكل run بدل الباسورد اللي في المثال
+          # أسرار عشوائية لكل run بدل القيم اللي في المثال
           PASS="Ci_$(openssl rand -hex 12)!Aa1"
+          JWT="$(openssl rand -base64 48 | tr -d '\n/+=')"
           echo "::add-mask::$PASS"
+          echo "::add-mask::$JWT"
           sed -i "s|^MSSQL_SA_PASSWORD=.*|MSSQL_SA_PASSWORD=$PASS|" .env
+          sed -i "s|^JWT_SIGNING_KEY=.*|JWT_SIGNING_KEY=$JWT|" .env
 
       - name: Validate compose file
         run: docker compose config --quiet
@@ -48,7 +51,20 @@ jobs:
         run: docker compose build
 
       - name: Start stack
-        run: docker compose up -d --wait --wait-timeout 300
+        run: docker compose up -d
+
+      - name: Migrations applied
+        run: |
+          # migrate بيشتغل مرة وبيقفل: لازم يكون خلص بـ exit code 0
+          for i in $(seq 1 60); do
+            STATE=$(docker compose ps -a --format '{{.State}} {{.ExitCode}}' migrate)
+            case "$STATE" in
+              "exited 0") echo "migrations applied"; exit 0 ;;
+              exited*) echo "::error::migrate failed: $STATE"; exit 1 ;;
+            esac
+            sleep 5
+          done
+          echo "::error::migrate did not finish in time"; exit 1
 
       - name: Smoke test
         run: |
@@ -56,8 +72,11 @@ jobs:
           FRONT=http://localhost:3000
           BACK=http://localhost:5084
 
-          echo "-> Backend /health"
-          curl -fsS --retry 20 --retry-delay 3 --retry-all-errors "$BACK/health"; echo
+          echo "-> Backend /health/live"
+          curl -fsS --retry 30 --retry-delay 3 --retry-all-errors "$BACK/health/live"; echo
+
+          echo "-> Backend /health/ready (database reachable and every migration applied)"
+          curl -fsS --retry 30 --retry-delay 3 --retry-all-errors "$BACK/health/ready"; echo
 
           echo "-> Frontend serves the React app"
           curl -fsS "$FRONT/" | grep -q 'id="root"'
@@ -66,15 +85,12 @@ jobs:
           curl -fsS "$FRONT/student/transcript" | grep -q 'id="root"'
 
           echo "-> nginx forwards /api/ to the Backend"
-          # مفيش endpoints تحت /api لسه، فالمطلوب إن الرد ييجي من الباك (مش 502/504 من nginx)
-          CODE=$(curl -s -o /dev/null -w '%{http_code}' "$FRONT/api/health-check-proxy")
+          # GET /api/v1/auth/me من غير token: الباك لازم يرد 401 (لو nginx مش واصل للباك هيرد 502)
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' "$FRONT/api/v1/auth/me")
           echo "status: $CODE"
-          if [ "$CODE" = "502" ] || [ "$CODE" = "503" ] || [ "$CODE" = "504" ]; then
-            echo "::error::nginx could not reach the backend container"; exit 1
+          if [ "$CODE" != "401" ]; then
+            echo "::error::expected 401 from the backend through nginx, got $CODE"; exit 1
           fi
-
-          echo "-> SQL Server is reachable from inside the db container"
-          docker compose exec -T db sh -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -b -Q "SELECT @@VERSION"' > /dev/null
 
           echo "All checks passed"
 

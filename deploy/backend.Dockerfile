@@ -2,21 +2,34 @@
 
 # ---------- Build ----------
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-# لما تقسّموا المشروع (Api / Domain / Infrastructure) غيّروا دول لمسار مشروع الـ API واسم الـ dll بتاعه
-ARG API_PROJECT=AcademicAdvisingProject.csproj
+ARG API_PROJECT=src/AcademicAdvising.Api/AcademicAdvising.Api.csproj
 WORKDIR /src
 COPY . .
 RUN dotnet restore "$API_PROJECT"
 RUN dotnet publish "$API_PROJECT" -c Release -o /app/publish --no-restore /p:UseAppHost=false
 
-# ---------- Runtime ----------
+# ---------- EF Core migrations bundle ----------
+# ملف تنفيذي واحد بيطبّق كل الـ migrations على الداتابيز (بدل dotnet ef database update)
+FROM build AS migrations-build
+RUN dotnet tool restore
+RUN dotnet ef migrations bundle \
+      -p src/AcademicAdvising.Infrastructure \
+      -s src/AcademicAdvising.Api \
+      -c Release -o /app/efbundle
+
+# ---------- Migrator (بيشتغل مرة واحدة قبل الـ API) ----------
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS migrator
+WORKDIR /app
+COPY --from=migrations-build /app/efbundle .
+USER $APP_UID
+ENTRYPOINT ["sh", "-c", "exec ./efbundle --connection \"$ConnectionStrings__AcademicAdvising\""]
+
+# ---------- API runtime ----------
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
-ARG API_DLL=AcademicAdvisingProject.dll
-ENV API_DLL=${API_DLL} \
-    ASPNETCORE_HTTP_PORTS=8080
+ENV ASPNETCORE_HTTP_PORTS=8080
 WORKDIR /app
 COPY --from=build /app/publish .
 # مستخدم غير root موجود جاهز في images بتاعة .NET
 USER $APP_UID
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "exec dotnet \"$API_DLL\""]
+ENTRYPOINT ["dotnet", "AcademicAdvising.Api.dll"]

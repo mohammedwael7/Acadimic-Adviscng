@@ -1,43 +1,17 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
+import * as session from "../api/session";
+import { logout } from "../services/auth";
 
 const AuthContext = createContext(null);
 
+/** The session lives in api/session, so a renewal, another tab and a sign-out all reach the screens. */
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(localStorage.getItem("token"));
-  const [role, setRole] = useState(
-    () => localStorage.getItem("role") || (localStorage.getItem("token") ? "student" : null)
+  const current = useSyncExternalStore(session.subscribe, session.read);
+  const value = useMemo(
+    () => ({ user: current?.user ?? null, signIn: session.save, signOut: logout }),
+    [current],
   );
-  const [student, setStudent] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("student"));
-    } catch {
-      return null;
-    }
-  });
-
-  const loginUser = (newToken, userData = null, newRole = "student") => {
-    localStorage.setItem("token", newToken);
-    localStorage.setItem("student", JSON.stringify(userData));
-    localStorage.setItem("role", newRole);
-    setToken(newToken);
-    setStudent(userData);
-    setRole(newRole);
-  };
-
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("student");
-    localStorage.removeItem("role");
-    setToken(null);
-    setStudent(null);
-    setRole(null);
-  };
-
-  return (
-    <AuthContext.Provider value={{ token, role, student, setStudent, loginUser, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

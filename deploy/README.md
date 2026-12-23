@@ -8,14 +8,14 @@
 ## التشغيل
 ```bash
 cd deploy
-cp .env.example .env        # أول مرة بس، وغيّري MSSQL_SA_PASSWORD
+cp .env.example .env        # أول مرة بس، وغيّري MSSQL_SA_PASSWORD و JWT_SIGNING_KEY
 docker compose up -d --build
 ```
 
 | الخدمة | العنوان |
 |---|---|
 | Frontend | http://localhost:3000 |
-| Backend | http://localhost:5084 (فحص: `/health`) |
+| Backend | http://localhost:5084 (فحص: `/health/live` و `/health/ready`) |
 | SQL Server | `localhost,1433` — user `sa` والباسورد من `.env` |
 
 ## أوامر مفيدة
@@ -27,13 +27,15 @@ docker compose down -v             # إيقاف ومسح الداتابيز
 ```
 
 ## إزاي الأجزاء مربوطة ببعض
-- الفرونت بيتبني بـ `VITE_API_URL=/api`، و nginx بيبعت أي request بيبدأ بـ `/api/` للباك **من غير ما يشيل `/api`**.
-  يعني `api.get("/student/transcript")` بيوصل للباك على `/api/student/transcript`، فالـ controllers لازم يكون الـ route بتاعها بيبدأ بـ `api/` (مثلاً `[Route("api/student")]`).
-- الباك بياخد الـ connection string من `ConnectionStrings:DefaultConnection`، والـ compose بيحطه أوتوماتيك على السيرفر `db`.
-- `VITE_USE_MOCK=true` في `.env` معناه إن الفرونت شغال على الـ mock data. لما الـ endpoints تبقى جاهزة خليها `false` واعملي build تاني للفرونت.
+- **`db`**: SQL Server. الداتابيز محفوظة في volume اسمه `sqldata`.
+- **`migrate`**: بيطبّق الـ EF Core migrations (من `AcademicAdvising.Infrastructure`) وبيقفل. الـ API مش بيبدأ غير لما يخلص بنجاح، فمش محتاجة `dotnet ef database update`.
+- **`backend`**: مشروع `src/AcademicAdvising.Api`. بياخد `ConnectionStrings:AcademicAdvising` و `Jwt:SigningKey` من `.env`، فمش محتاجة User Secrets جوه Docker.
+- **`frontend`**: الفرونت بيطلب `/api/v1/...` على نفس العنوان (`src/api/client.js`)، و nginx بيبعته للباك زي ما هو.
+- `VITE_USE_MOCK=true` في `.env` معناه إن الفرونت شغال على الـ mock data. خليها `false` عشان يكلم الباك الحقيقي، وبعدها اعملي build تاني: `docker compose up -d --build frontend`.
 
-## لما تقسّموا الباك لمشاريع (Api / Domain / Infrastructure)
-في `backend.Dockerfile` غيّري `API_PROJECT` و `API_DLL` لمسار واسم مشروع الـ API. باقي المشاريع بتتبني معاه أوتوماتيك لأنها references.
+## تحميل الداتا
+الداتابيز بتبدأ فاضية (الجداول بس). عشان تحمّلي الداتا شغّلي الـ DataLoader من فولدر `backend` على SQL Server اللي جوه Docker، زي ما هو مكتوب في `backend/README.md`. الـ connection string بيبقى:
+`Server=localhost,1433;Database=AcademicAdvising;User Id=sa;Password=<الباسورد اللي في .env>;TrustServerCertificate=True`
 
 ## CI
 `.github/workflows/docker-ci.yml` بيبني الـ images ويشغّل الـ stack كامل ويختبره مع كل push أو PR بيعدّل في `backend/` أو `frontend/` أو `deploy/`.

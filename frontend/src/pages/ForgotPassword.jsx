@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, User } from "lucide-react";
 import Footer from "../components/Footer";
 import PasswordInput from "../components/common/PasswordInput";
-import { requestResetCode, verifyResetCode, resetPassword } from "../services/advisorAuthService";
+import { requestResetCode, verifyResetCode, resetPassword } from "../services/auth";
 import logo from "../assets/logo.jpg";
 import "./ForgotPassword.css";
 
@@ -27,7 +27,7 @@ function ForgotPassword() {
       setInfo("");
       await fn();
     } catch (err) {
-      setError(err.response?.data?.message || "حدث خطأ، حاول مرة أخرى");
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -116,7 +116,9 @@ function ForgotPassword() {
               <form onSubmit={submitEmail} noValidate>
                 <h3 className="fp-title">نسيت كلمة السر ؟</h3>
                 <div className="field">
-                  <label className="field-label" htmlFor="fp-email">البريد الالكتروني الجامعي</label>
+                  <label className="field-label" htmlFor="fp-email">
+                    البريد الالكتروني الجامعي
+                  </label>
                   <div className="field-box">
                     <User size={18} className="field-icon" />
                     <input
@@ -125,11 +127,14 @@ function ForgotPassword() {
                       placeholder="ادخل البريد الالكتروني"
                       className="field-input"
                       value={email}
-                      onChange={(e) => { setEmail(e.target.value); setError(""); }}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setError("");
+                      }}
                     />
                   </div>
                 </div>
-                <button type="submit" className="app-btn app-btn-dark fp-submit" disabled={loading}>
+                <button type="submit" className="btn btn-dark fp-submit" disabled={loading}>
                   {loading ? "جاري الإرسال..." : "ارسال كود التأكيد"}
                 </button>
               </form>
@@ -152,7 +157,7 @@ function ForgotPassword() {
                     />
                   ))}
                 </div>
-                <button type="submit" className="app-btn app-btn-dark fp-submit" disabled={loading}>
+                <button type="submit" className="btn btn-dark fp-submit" disabled={loading}>
                   {loading ? "جاري التحقق..." : "تأكيد"}
                 </button>
                 <button type="button" className="fp-resend" onClick={resend} disabled={loading}>
@@ -165,22 +170,32 @@ function ForgotPassword() {
               <form onSubmit={submitReset} noValidate>
                 <h3 className="fp-title">تعيين كلمة مرور جديدة</h3>
                 <div className="field">
-                  <label className="field-label" htmlFor="fp-new">كلمة المرور الجديدة</label>
+                  <label className="field-label" htmlFor="fp-new">
+                    كلمة المرور الجديدة
+                  </label>
                   <PasswordInput
                     id="fp-new"
                     value={pw.next}
-                    onChange={(e) => { setPw({ ...pw, next: e.target.value }); setError(""); }}
+                    onChange={(e) => {
+                      setPw({ ...pw, next: e.target.value });
+                      setError("");
+                    }}
                   />
                 </div>
                 <div className="field">
-                  <label className="field-label" htmlFor="fp-confirm">تأكيد كلمة المرور</label>
+                  <label className="field-label" htmlFor="fp-confirm">
+                    تأكيد كلمة المرور
+                  </label>
                   <PasswordInput
                     id="fp-confirm"
                     value={pw.confirm}
-                    onChange={(e) => { setPw({ ...pw, confirm: e.target.value }); setError(""); }}
+                    onChange={(e) => {
+                      setPw({ ...pw, confirm: e.target.value });
+                      setError("");
+                    }}
                   />
                 </div>
-                <button type="submit" className="app-btn app-btn-dark fp-submit" disabled={loading}>
+                <button type="submit" className="btn btn-dark fp-submit" disabled={loading}>
                   {loading ? "جاري الحفظ..." : "حفظ"}
                 </button>
               </form>

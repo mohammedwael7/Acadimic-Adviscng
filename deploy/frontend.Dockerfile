@@ -7,7 +7,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
 # قيم Vite بتتحط وقت الـ build، مش وقت التشغيل
-ARG VITE_API_URL=/api
+# فاضية = نفس الـ origin، و src/api/client.js بيضيف /api/v1 بنفسه
+ARG VITE_API_URL=
 ARG VITE_USE_MOCK=true
 ENV VITE_API_URL=${VITE_API_URL} \
     VITE_USE_MOCK=${VITE_USE_MOCK}

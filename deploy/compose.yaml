@@ -4,7 +4,7 @@
 #   docker compose up -d --build
 #
 # Frontend: http://localhost:3000
-# Backend:  http://localhost:5084   (health: /health)
+# Backend:  http://localhost:5084   (health: /health/live و /health/ready)
 # SQL Server: localhost,1433  (user: sa)
 
 name: academic-advising
@@ -27,17 +27,32 @@ services:
       retries: 12
       start_period: 30s
 
+  # بيطبّق الـ EF Core migrations وبيقفل، والـ API مش بيبدأ غير لما يخلص بنجاح
+  migrate:
+    build:
+      context: ../backend
+      dockerfile: ../deploy/backend.Dockerfile
+      target: migrator
+    environment:
+      ConnectionStrings__AcademicAdvising: &connection "Server=db,1433;Database=${DB_NAME:-AcademicAdvising};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   backend:
     build:
       context: ../backend
       dockerfile: ../deploy/backend.Dockerfile
+      target: runtime
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
-      # الاسم ده هو اللي الـ Infrastructure هتقراه بـ GetConnectionString("DefaultConnection")
-      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=${DB_NAME:-AcademicAdvisingDb};User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      # نفس الأسماء اللي في backend/README.md (ConnectionStrings:AcademicAdvising و Jwt:SigningKey)
+      ConnectionStrings__AcademicAdvising: *connection
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?حطي JWT_SIGNING_KEY في deploy/.env (32 حرف على الأقل)}
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "${BACKEND_PORT:-5084}:8080"
 
@@ -48,7 +63,7 @@ services:
       additional_contexts:
         deploy: .
       args:
-        VITE_API_URL: /api
+        VITE_API_URL: ""
         VITE_USE_MOCK: ${VITE_USE_MOCK:-true}
     depends_on:
       - backend
