@@ -21,14 +21,15 @@ public class PlanCheckTests
 
     private static IReadOnlyList<string> Check(
         IReadOnlyList<PlannedCourse> courses, int expectedHours = 108, PlannedGroup[]? groups = null,
-        Dictionary<string, int>? requirements = null, (string, string)[]? prerequisites = null) =>
+        Dictionary<string, int>? requirements = null, PlannedPrerequisite[]? prerequisites = null) =>
         PlanCheck.Problems(
-            new PlanContent(courses, groups ?? [], requirements ?? new() { ["MAJOR"] = 108 }, expectedHours),
-            expectedHours, MaxLoad, prerequisites ?? []);
+            new PlanContent(
+                courses, groups ?? [], requirements ?? new() { ["MAJOR"] = 108 }, expectedHours, prerequisites ?? []),
+            expectedHours, MaxLoad);
 
     [Fact]
     public void A_complete_plan_has_no_problems() =>
-        Assert.Empty(Check(Program(), prerequisites: [("221", "211"), ("311", "221")]));
+        Assert.Empty(Check(Program(), prerequisites: [new("221", ["211"]), new("311", ["221"])]));
 
     [Fact]
     public void A_missing_course_is_found_by_the_hours() =>
@@ -38,7 +39,7 @@ public class PlanCheckTests
     public void The_plan_total_is_the_number_of_the_regulations()
     {
         var problems = PlanCheck.Problems(
-            new PlanContent(Program(), [], new Dictionary<string, int> { ["MAJOR"] = 108 }, 110), 108, MaxLoad, []);
+            new PlanContent(Program(), [], new Dictionary<string, int> { ["MAJOR"] = 108 }, 110, []), 108, MaxLoad);
 
         Assert.Equal(["The plan says 110 hours, and the regulations say 108."], problems);
     }
@@ -115,8 +116,8 @@ public class PlanCheckTests
 
         Assert.Contains("Course 211 needs a level and a term.", Check(courses));
         Assert.Empty(PlanCheck.Problems(
-            new PlanContent([new("ع1", 8, "UNIV", null, null, null)], [], new Dictionary<string, int> { ["UNIV"] = 8 }, 8),
-            8, MaxLoad, []));
+            new PlanContent([new("ع1", 8, "UNIV", null, null, null)], [], new Dictionary<string, int> { ["UNIV"] = 8 }, 8, []),
+            8, MaxLoad));
     }
 
     [Theory]
@@ -124,7 +125,22 @@ public class PlanCheckTests
     [InlineData("211", "212")]
     public void A_prerequisite_comes_in_an_earlier_term(string course, string prerequisite) => Assert.Contains(
         $"Course {course} comes before or together with its prerequisite {prerequisite}.",
-        Check(Program(), prerequisites: [(course, prerequisite)]));
+        Check(Program(), prerequisites: [new(course, [prerequisite])]));
+
+    [Fact]
+    [Trait("Task", "T04.7")]
+    public void One_earlier_alternative_is_enough()
+    {
+        Assert.Empty(Check(Program(), prerequisites: [new("221", ["222", "211"])]));
+        Assert.Empty(Check(Program(), prerequisites: [new("221", ["outside", "222"])]));
+        Assert.Equal(["Course 221 comes before or together with its prerequisite 222|311."],
+            Check(Program(), prerequisites: [new("221", ["222", "311"])]));
+    }
+
+    [Fact]
+    [Trait("Task", "T04.7")]
+    public void A_prerequisite_outside_the_plan_has_no_order() =>
+        Assert.Empty(Check(Program(), prerequisites: [new("221", ["outside"])]));
 
     [Fact]
     public void A_course_is_in_the_plan_once() => Assert.Contains("Course 211 appears more than once.",

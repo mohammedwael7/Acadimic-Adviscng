@@ -8,19 +8,11 @@ internal sealed class CurriculumRepository(AppDbContext context) : ICurriculumRe
 {
     public async Task<CurriculumMap> GetForStudentAsync(int studentId, CancellationToken cancellationToken = default)
     {
-        // Streaming ends the division plan and starts the program plan, but Level 1 still has to be completed.
-        // So the latest plan of each kind counts, whether or not it has ended.
-        var assigned = await context.StudentStudyPlans.AsNoTracking()
-            .Where(p => p.StudentId == studentId)
-            .OrderByDescending(p => p.EffectiveFrom).ThenByDescending(p => p.StudentStudyPlanId)
-            .Select(p => new { p.StudyPlanId, IsProgramPlan = p.StudyPlan.ProgramId != null })
-            .ToListAsync(cancellationToken);
-        var planIds = assigned.DistinctBy(p => p.IsProgramPlan).Select(p => p.StudyPlanId).ToList();
-
+        var planIds = (await CurrentPlans.OfAsync(context, [studentId], cancellationToken))[studentId].ToList();
         var courses = await context.StudyPlanCourses.AsNoTracking()
             .Where(c => planIds.Contains(c.StudyPlanId))
             .Select(c => new CurriculumCourse(
-                c.CourseId, c.RecommendedLevel, c.Course.CreditHours, c.Category.Code, c.ElectiveGroupId))
+                c.CourseId, c.RecommendedLevel, c.CreditHours, c.Category.Code, c.ElectiveGroupId))
             .ToListAsync(cancellationToken);
         var groups = await context.PlanElectiveGroups.AsNoTracking()
             .Where(g => planIds.Contains(g.StudyPlanId))
