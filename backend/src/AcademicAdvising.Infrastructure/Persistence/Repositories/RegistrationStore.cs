@@ -40,7 +40,7 @@ internal sealed class RegistrationStore(AppDbContext context) : IRegistrationSto
             .SingleOrDefaultAsync(cancellationToken);
 
     public Task<RegistrationRequest?> GetAsync(int requestId, CancellationToken cancellationToken = default) =>
-        context.RegistrationRequests.Include(r => r.Items).ThenInclude(i => i.Course).Include(r => r.ValidationResults)
+        context.RegistrationRequests.Include(r => r.Items).Include(r => r.ValidationResults)
             .Include(r => r.Semester).Include(r => r.Period).AsSplitQuery()
             .SingleOrDefaultAsync(r => r.RequestId == requestId, cancellationToken);
 

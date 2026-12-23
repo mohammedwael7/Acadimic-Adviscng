@@ -59,13 +59,42 @@ internal sealed class AlreadyPassedRule() : RegistrationRule(RegistrationRuleCod
 /// </summary>
 internal sealed class PrerequisiteRule() : RegistrationRule(RegistrationRuleCodes.Prereq)
 {
-    public override IEnumerable<RuleFinding> Check(RegistrationChange change) =>
-        from id in change.Requested
-        let missing = change.MissingPrerequisites(id).Except(change.Semester).ToList()
-        where missing.Count > 0
-        select Fail(
-            $"المقرر {change.Facts.CodeOf(id)} يتطلب اجتياز: {string.Join("، ", missing.Select(change.Facts.CodeOf))}",
-            id);
+    public override IEnumerable<RuleFinding> Check(RegistrationChange change)
+    {
+        var facts = change.Facts;
+        foreach (var id in change.Requested)
+        {
+            var missing = change.MissingPrerequisites(id).Where(oneOf => !oneOf.Intersect(change.Semester).Any())
+                .ToList();
+            if (missing.Count > 0)
+            {
+                yield return Fail(
+                    $"المقرر {facts.CodeOf(id)} يتطلب اجتياز: {facts.CodesOf(missing)}{Unreachable(facts, missing)}", id);
+            }
+        }
+
+        // The regulations do not say what these codes mean. Blocking or silence would both be an invented answer.
+        foreach (var id in change.Added)
+        {
+            if (facts.Courses.GetValueOrDefault(id)?.UnknownPrerequisites is { } codes)
+            {
+                yield return new(Code, ValidationSeverity.Warning,
+                    $"المقرر {facts.CodeOf(id)} له متطلب غير معرف في اللائحة ({codes})، ولم يتم التحقق منه", id);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Names the prerequisites that the student's own plan does not offer, because the student cannot solve that
+    /// alone.
+    /// </summary>
+    private static string Unreachable(RegistrationFacts facts, IEnumerable<IReadOnlyList<int>> missing)
+    {
+        var plan = facts.Curriculum.Courses.Select(c => c.CourseId).ToHashSet();
+        var outside = missing.Where(oneOf => !oneOf.Any(plan.Contains)).SelectMany(oneOf => oneOf).Distinct()
+            .Select(id => $"{facts.CodeOf(id)} ({facts.Courses.GetValueOrDefault(id)?.Title})").ToList();
+        return outside.Count == 0 ? "" : $". هذا المتطلب ليس في خطتك الدراسية: {string.Join("، ", outside)}";
+    }
 }
 
 /// <summary>Art. 13-4. The college council can allow it for a graduating student.</summary>
@@ -82,7 +111,7 @@ internal sealed class PrerequisiteSameTermRule() : RegistrationRule(Registration
 
     /// <summary>The unpassed prerequisites that the student takes in the same semester.</summary>
     public static IReadOnlyList<int> Beside(RegistrationChange change, int courseId) =>
-        [.. change.MissingPrerequisites(courseId).Intersect(change.Semester)];
+        [.. change.MissingPrerequisites(courseId).SelectMany(oneOf => oneOf).Intersect(change.Semester)];
 }
 
 /// <summary>

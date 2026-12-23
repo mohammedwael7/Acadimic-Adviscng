@@ -30,9 +30,12 @@ public interface IRegistrationReader
     Task<StudentStandingFacts> GetStandingAsync(
         int studentId, Semester semester, CancellationToken cancellationToken = default);
 
-    /// <summary>These courses and their prerequisites, as they are in the semester. Unknown ids are left out.</summary>
+    /// <summary>
+    /// These courses and their prerequisites, with the hours of the student's plan and the offers of the semester.
+    /// Unknown ids are left out.
+    /// </summary>
     Task<IReadOnlyDictionary<int, CourseFacts>> GetCoursesAsync(
-        Semester semester, IReadOnlyCollection<int> courseIds, CancellationToken cancellationToken = default);
+        int studentId, Semester semester, IReadOnlyCollection<int> courseIds, CancellationToken cancellationToken = default);
 
     Task<IReadOnlySet<int>> GetFailedCourseIdsAsync(int studentId, CancellationToken cancellationToken = default);
 

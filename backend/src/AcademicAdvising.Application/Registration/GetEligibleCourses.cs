@@ -2,6 +2,7 @@ using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Results;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Domain.Registration;
 using AcademicAdvising.Domain.Registration.Rules;
 
 namespace AcademicAdvising.Application.Registration;
@@ -12,7 +13,7 @@ namespace AcademicAdvising.Application.Registration;
 public sealed record GetEligibleCourses(string Student, int? SemesterId);
 
 /// <param name="SeatsLeft">Null when the course is not offered or has no limit.</param>
-/// <param name="Reasons">Why it is not eligible. Empty when it is.</param>
+/// <param name="Reasons">Why it is not eligible. An eligible course can still have a Warning.</param>
 public sealed record EligibleCourseView(
     int CourseId, string CourseCode, string TitleAr, byte CreditHours, byte? Level, string Category,
     int? ElectiveGroupId, bool IsOffered, int? SeatsLeft, bool IsRegistered, bool IsEligible,
@@ -70,7 +71,7 @@ internal sealed class GetEligibleCoursesHandler(
         return new(
             course.CourseId, course.Code, course.Title, course.CreditHours, planned.Level, planned.Category,
             planned.ElectiveGroupId, course.Offer is not null, course.Offer?.SeatsLeft,
-            facts.RegisteredCredits.ContainsKey(course.CourseId), reasons.Count == 0,
+            facts.RegisteredCredits.ContainsKey(course.CourseId), reasons.All(r => r.Severity != ValidationSeverity.Fail),
             [.. reasons.Select(r => RuleResultView.From(r, facts))]);
     }
 }

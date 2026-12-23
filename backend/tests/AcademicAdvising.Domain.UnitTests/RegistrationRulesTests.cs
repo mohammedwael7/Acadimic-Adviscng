@@ -111,7 +111,7 @@ public sealed class CourseEligibilityTests : RegistrationRulesTest
     [Fact]
     public void Every_prerequisite_must_be_passed()
     {
-        var facts = With(Facts(), 201, c => c with { Prerequisites = [101, 102] });
+        var facts = With(Facts(), 201, c => c with { Prerequisites = [[101], [102]] });
 
         Assert.Empty(Reasons(facts, 201));
         var reason = Assert.Single(RegistrationRules.CheckCourse(
@@ -119,6 +119,42 @@ public sealed class CourseEligibilityTests : RegistrationRulesTest
         Assert.Equal("PREREQ", reason.RuleCode);
         Assert.Contains("C102", reason.Message);
         Assert.DoesNotContain("C101", reason.Message);
+    }
+
+    [Fact]
+    public void One_course_of_a_prerequisite_group_is_enough()
+    {
+        var facts = With(Facts(), 201, c => c with { Prerequisites = [[101, 102], [103]] });
+
+        Assert.Empty(Reasons(facts with { PassedCourseIds = new HashSet<int> { 102, 103 } }, 201));
+        var reason = Assert.Single(RegistrationRules.CheckCourse(
+            facts with { PassedCourseIds = new HashSet<int> { 103 } }, 201));
+        Assert.Contains("C101 أو C102", reason.Message);
+        Assert.DoesNotContain("خطتك", reason.Message);
+    }
+
+    [Fact]
+    public void A_prerequisite_outside_the_plan_is_named_in_the_reason()
+    {
+        var facts = With(With(Facts(), 555, c => c with { Title = "كيمياء" }),
+            201, c => c with { Prerequisites = [[555]] });
+
+        var reason = Assert.Single(RegistrationRules.CheckCourse(facts, 201));
+
+        Assert.Equal(ValidationSeverity.Fail, reason.Severity);
+        Assert.Contains("ليس في خطتك الدراسية: C555 (كيمياء)", reason.Message);
+    }
+
+    [Fact]
+    public void A_prerequisite_that_the_regulations_never_define_is_a_warning()
+    {
+        var facts = With(Facts(), 201, c => c with { UnknownPrerequisites = "ف999" });
+
+        var reason = Assert.Single(RegistrationRules.CheckCourse(facts, 201));
+
+        Assert.Equal(("PREREQ", ValidationSeverity.Warning), (reason.RuleCode, reason.Severity));
+        Assert.Contains("ف999", reason.Message);
+        Assert.True(RegistrationRules.Check(facts, FifteenHours).CanConfirm);
     }
 
     [Fact]
@@ -285,7 +321,7 @@ public sealed class WholeRequestTests : RegistrationRulesTest
     [Fact]
     public void A_course_and_its_prerequisite_need_the_councils_exception()
     {
-        var facts = With(Facts(), 205, c => c with { Prerequisites = [204] });
+        var facts = With(Facts(), 205, c => c with { Prerequisites = [[204]] });
 
         Assert.Equal([("PREREQ_SAME_TERM", 205)], Refusals(facts, FifteenHours));
         Assert.Equal([("PREREQ", 205)], Refusals(facts, 201, 202, 203, 205, 206));
@@ -294,11 +330,21 @@ public sealed class WholeRequestTests : RegistrationRulesTest
     }
 
     [Fact]
+    public void An_alternative_that_is_passed_needs_no_exception_beside_the_other_one()
+    {
+        var facts = With(Facts(), 205, c => c with { Prerequisites = [[204, 101]] });
+
+        Assert.Empty(Refusals(facts, FifteenHours));
+        Assert.Equal([("PREREQ_SAME_TERM", 205)],
+            Refusals(facts with { PassedCourseIds = new HashSet<int>() }, FifteenHours));
+    }
+
+    [Fact]
     public void Only_an_exception_that_was_needed_is_reported_as_used()
     {
         var (extraHours, sameTerm) = (Exception(RegistrationRuleCodes.CreditMax),
             Exception(RegistrationRuleCodes.PrereqSameTerm));
-        var facts = With(Facts(), 205, c => c with { Prerequisites = [204] }) with
+        var facts = With(Facts(), 205, c => c with { Prerequisites = [[204]] }) with
         {
             Overrides = [extraHours, sameTerm],
         };
@@ -349,7 +395,7 @@ public sealed class WholeRequestTests : RegistrationRulesTest
     [Fact]
     public void A_course_kept_with_the_exception_cannot_lose_its_prerequisite()
     {
-        var facts = With(Facts(period: PeriodType.AddDrop), 205, c => c with { Prerequisites = [204] }) with
+        var facts = With(Facts(period: PeriodType.AddDrop), 205, c => c with { Prerequisites = [[204]] }) with
         {
             RegisteredCredits = FifteenHours.ToDictionary(c => c, _ => (byte)3),
             Overrides = [Exception(RegistrationRuleCodes.PrereqSameTerm)],

@@ -45,8 +45,8 @@ internal sealed class RegistrationChange
         where course is not null
         select course;
 
-    /// <summary>The prerequisites of a course that the student has not passed.</summary>
-    public IReadOnlyList<int> MissingPrerequisites(int courseId) =>
+    /// <summary>The prerequisite groups of a course of which the student has passed no course.</summary>
+    public IReadOnlyList<IReadOnlyList<int>> MissingPrerequisites(int courseId) =>
         [.. (Facts.Courses.GetValueOrDefault(courseId)?.Prerequisites ?? [])
-            .Where(p => !Facts.PassedCourseIds.Contains(p))];
+            .Where(oneOf => !oneOf.Any(Facts.PassedCourseIds.Contains))];
 }

@@ -128,6 +128,9 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
   semester, so a course that is missing from the list is dropped.
 - When the advisor and the student work on one draft, whoever called `POST registration-requests` last holds it. The
   other one gets 409 `DRAFT_HELD_BY_OTHER`.
+- Hours and prerequisites come from the student's own plan. One course of each prerequisite group is enough. A code that
+  the regulations never define gives a `PREREQ` warning, which does not block. A prerequisite outside the plan blocks, and
+  the message names it.
 - To change a draft from another feature, use `RequestEditor.ChangeAsync`. It checks the scope, the owner and the version.
 
 ## Recommended courses

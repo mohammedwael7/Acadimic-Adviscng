@@ -69,7 +69,8 @@ internal sealed class RegistrationContext(
             Rules = active,
             Curriculum = curriculum,
             Courses = await reader.GetCoursesAsync(
-                semester, [.. curriculum.Courses.Select(c => c.CourseId).Union(requestedCourseIds)], cancellationToken),
+                id, semester, [.. curriculum.Courses.Select(c => c.CourseId).Union(requestedCourseIds)],
+                cancellationToken),
             PassedCourseIds = await enrollments.GetPassedCourseIdsAsync(id, cancellationToken),
             FailedCourseIds = await reader.GetFailedCourseIdsAsync(id, cancellationToken),
             RegisteredCredits = await reader.GetRegisteredCreditsAsync(id, semesterId, cancellationToken),

@@ -40,20 +40,19 @@ internal sealed class RegistrationReader(AppDbContext context) : IRegistrationRe
     }
 
     public async Task<IReadOnlyDictionary<int, CourseFacts>> GetCoursesAsync(
-        Semester semester, IReadOnlyCollection<int> courseIds, CancellationToken cancellationToken = default)
+        int studentId, Semester semester, IReadOnlyCollection<int> courseIds,
+        CancellationToken cancellationToken = default)
     {
-        // The dates decide, because an ended prerequisite still applies up to its last semester.
-        var prerequisites = await (
-            from required in context.CoursePrerequisites
-            join start in context.Semesters on required.EffectiveFromSemesterId equals start.SemesterId
-            join end in context.Semesters on required.EffectiveToSemesterId equals end.SemesterId into ends
-            from last in ends.DefaultIfEmpty()
-            where courseIds.Contains(required.CourseId) && start.StartDate <= semester.StartDate
-                && (last == null || last.StartDate >= semester.StartDate)
-            select new { required.CourseId, required.PrerequisiteCourseId }).ToListAsync(cancellationToken);
-        var requires = prerequisites.ToLookup(p => p.CourseId, p => p.PrerequisiteCourseId);
+        // The catalog is only a reference: the regulations give the same course other hours and prerequisites in
+        // other plans.
+        var planIds = (await CurrentPlans.OfAsync(context, [studentId], cancellationToken))[studentId].ToList();
+        var planned = (await context.StudyPlanCourses.AsNoTracking().Include(c => c.Prerequisites)
+            .Where(c => planIds.Contains(c.StudyPlanId) && courseIds.Contains(c.CourseId))
+            .ToListAsync(cancellationToken)).ToLookup(c => c.CourseId);
 
-        var known = courseIds.Union(prerequisites.Select(p => p.PrerequisiteCourseId)).ToList();
+        var known = courseIds
+            .Union(planned.SelectMany(p => p).SelectMany(c => c.Prerequisites).Select(p => p.PrerequisiteCourseId))
+            .ToList();
         var courses = await context.Courses.AsNoTracking().Where(c => known.Contains(c.CourseId))
             .Select(c => new { c.CourseId, c.CourseCode, c.TitleAr, c.CreditHours }).ToListAsync(cancellationToken);
         var offers = await context.CourseOfferings.AsNoTracking()
@@ -69,12 +68,16 @@ internal sealed class RegistrationReader(AppDbContext context) : IRegistrationRe
             })
             .ToDictionaryAsync(o => o.CourseId, cancellationToken);
         return courses.ToDictionary(c => c.CourseId, c => new CourseFacts(
-            c.CourseId, c.CourseCode, c.TitleAr, c.CreditHours,
+            c.CourseId, c.CourseCode, c.TitleAr, planned[c.CourseId].FirstOrDefault()?.CreditHours ?? c.CreditHours,
             offers.TryGetValue(c.CourseId, out var offer)
                 ? new(offer.OfferingId, offer.Capacity is { } seats ? Math.Max(0, seats - offer.Taken) : null,
                     offer.SummerOnlyForRetake)
                 : null,
-            [.. requires[c.CourseId].Distinct()]));
+            [
+                .. planned[c.CourseId].SelectMany(p => p.Prerequisites.GroupBy(r => r.GroupNo))
+                    .Select(oneOf => oneOf.Select(r => r.PrerequisiteCourseId).ToList()),
+            ],
+            planned[c.CourseId].Select(p => p.UnknownPrerequisites).FirstOrDefault(codes => codes is not null)));
     }
 
     public async Task<IReadOnlySet<int>> GetFailedCourseIdsAsync(
