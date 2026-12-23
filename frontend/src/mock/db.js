@@ -1,7 +1,7 @@
 // "داتا بيز" تجريبية للـ Mock: جداول backendData.json في الذاكرة
 // بتتحفظ في localStorage عشان بوابة الطالب وبوابة المرشد يشوفوا نفس التغييرات
 // (خطة تحسين من المرشد تظهر للطالب، طلب لقاء من الطالب يظهر للمرشد...)
-import seed from "../data/backendData.json";
+import seed from "./data/backendData.json";
 
 const KEY = `aams-mock-db-${seed.meta.version}`;
 

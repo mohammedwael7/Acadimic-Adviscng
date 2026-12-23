@@ -1,5 +1,5 @@
 """
-يبني src/data/backendData.json: بيانات تجريبية على شكل جداول زي الداتا بيز.
+يبني src/mock/data/backendData.json: بيانات تجريبية على شكل جداول زي الداتا بيز.
 
 ليه سكربت؟ عشان الدرجات تتكتب مرة واحدة والباقي (المعدلات، الإنذارات، المستوى) يتحسب
 بقواعد اللايحة، فالأرقام تفضل متسقة. السكربت بيتأكد إن كل طالب بيمثل الحالة المطلوبة.
@@ -16,7 +16,7 @@ import json
 import random
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "src" / "data" / "backendData.json"
+OUT = Path(__file__).resolve().parent.parent / "src" / "mock" / "data" / "backendData.json"
 
 # ---------------------------------------------------------------- اللايحة
 REGULATIONS = {
