@@ -5,6 +5,7 @@
     <Project Path="src/AcademicAdvising.Infrastructure/AcademicAdvising.Infrastructure.csproj" />
     <Project Path="src/AcademicAdvising.DataLoader/AcademicAdvising.DataLoader.csproj" />
     <Project Path="src/AcademicAdvising.StreamingCommand/AcademicAdvising.StreamingCommand.csproj" />
+    <Project Path="src/AcademicAdvising.ResultsCommand/AcademicAdvising.ResultsCommand.csproj" />
     <Project Path="src/AcademicAdvising.Api/AcademicAdvising.Api.csproj" />
   </Folder>
   <Folder Name="/tests/">

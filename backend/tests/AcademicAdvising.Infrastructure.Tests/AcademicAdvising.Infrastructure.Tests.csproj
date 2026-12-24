@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\AcademicAdvising.DataLoader\AcademicAdvising.DataLoader.csproj" />
+    <ProjectReference Include="..\..\src\AcademicAdvising.ResultsCommand\AcademicAdvising.ResultsCommand.csproj" />
     <ProjectReference Include="..\..\src\AcademicAdvising.StreamingCommand\AcademicAdvising.StreamingCommand.csproj" />
     <ProjectReference Include="..\..\src\AcademicAdvising.Infrastructure\AcademicAdvising.Infrastructure.csproj" />
   </ItemGroup>

@@ -15,4 +15,11 @@ public interface IUnitOfWork
     /// </summary>
     Task ExecuteInTransactionAsync(
         Func<CancellationToken, Task> work, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The same, but the work decides at its end: true keeps everything it saved, and false undoes it. The objects
+    /// in memory still show the undone changes, so do not save again after false.
+    /// </summary>
+    Task TryInTransactionAsync(
+        Func<CancellationToken, Task<bool>> work, CancellationToken cancellationToken = default);
 }

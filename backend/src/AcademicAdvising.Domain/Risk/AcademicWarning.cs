@@ -72,6 +72,14 @@ public sealed class AcademicWarning : IAuditable
         ResolutionNote = Guard.Optional(note, 500, nameof(ResolutionNote));
     }
 
+    /// <summary>Takes back the end of a warning, after a corrected grade or a withdrawn publication.</summary>
+    public void Reopen()
+    {
+        Guard.State(Status == WarningStatus.Resolved, Status, "reopen the warning");
+        Status = WarningStatus.Active;
+        (ResolvedSemesterId, ResolvedAt, ResolutionNote) = (null, null, null);
+    }
+
     public void Cancel(string note)
     {
         Guard.State(Status == WarningStatus.Active, Status, "cancel the warning");
