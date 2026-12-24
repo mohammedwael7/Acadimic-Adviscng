@@ -13,7 +13,7 @@ public sealed record RiskCandidate(
     StudentFacts Facts, int? ProgramId, int UserId, string FullNameAr, int? AdvisorUserId);
 
 /// <param name="Warning">The warning.</param>
-/// <param name="IsCgpaPublished">Whether the student may see the CGPA of its semester.</param>
+/// <param name="IsCgpaPublished">Whether the CGPA of its semester may be shown.</param>
 public sealed record WarningRow(AcademicWarning Warning, bool IsCgpaPublished);
 
 public interface IRiskRepository

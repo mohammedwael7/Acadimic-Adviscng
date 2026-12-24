@@ -1,7 +1,6 @@
 using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Common.Results;
 using AcademicAdvising.Application.Common.Security;
-using AcademicAdvising.Domain.Identity;
 using AcademicAdvising.Domain.Risk;
 using FluentValidation;
 
@@ -59,7 +58,7 @@ public sealed record GetWarnings(string StudentId);
 /// <param name="Number">1 or 2 (Art. 22).</param>
 /// <param name="SemesterId">The semester it was issued in.</param>
 /// <param name="Reason">LowCgpa or Other.</param>
-/// <param name="CgpaAtIssue">Null when there is none, or when the student may not see it yet.</param>
+/// <param name="CgpaAtIssue">Null when there is none, or when it is not published yet.</param>
 /// <param name="Status">Active, Resolved or Cancelled.</param>
 /// <param name="IssuedBySystem">False for a warning that a person issued.</param>
 /// <param name="IssuedAt">When it was issued.</param>
@@ -74,7 +73,7 @@ internal sealed class GetWarningsValidator : AbstractValidator<GetWarnings>
     public GetWarningsValidator() => RuleFor(q => q.StudentId).NotEmpty().WithName("رقم الطالب");
 }
 
-internal sealed class GetWarningsHandler(IStudentScope scope, IRequestContext context, IRiskRepository risks)
+internal sealed class GetWarningsHandler(IStudentScope scope, IRiskRepository risks)
     : IQueryHandler<GetWarnings, IReadOnlyList<WarningItem>>
 {
     public async Task<Result<IReadOnlyList<WarningItem>>> HandleAsync(
@@ -86,14 +85,14 @@ internal sealed class GetWarningsHandler(IStudentScope scope, IRequestContext co
             return student.Error!;
         }
 
-        // A low CGPA warning reveals the result of its semester, so a student sees it once that is published.
-        var isStudent = context.Roles.Contains(RoleName.Student);
+        // A low CGPA warning reveals the result of its semester, so the student and the advisor see it once
+        // that is published.
         var rows = await risks.GetWarningsAsync(student.Value, cancellationToken);
         return rows
-            .Where(r => !isStudent || r.IsCgpaPublished || r.Warning.ReasonCode != WarningReason.LowCgpa)
+            .Where(r => r.IsCgpaPublished || r.Warning.ReasonCode != WarningReason.LowCgpa)
             .Select(r => new WarningItem(
                 r.Warning.WarningId, r.Warning.WarningNumber, r.Warning.SemesterId, r.Warning.ReasonCode,
-                isStudent && !r.IsCgpaPublished ? null : r.Warning.CgpaAtIssue, r.Warning.Status,
+                r.IsCgpaPublished ? r.Warning.CgpaAtIssue : null, r.Warning.Status,
                 r.Warning.IssuedByUserId is null, r.Warning.IssuedAt, r.Warning.ResolvedAt, r.Warning.ResolutionNote))
             .ToList();
     }

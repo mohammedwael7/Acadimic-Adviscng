@@ -213,6 +213,28 @@ The other side is told through `INotifier`, in the application and by email.
   the addresses.
 - `LOW_MIDTERM` and `HIGH_ABSENCE` are Phase 2. The check neither creates nor resolves them.
 
+## Advisor portal
+
+| Endpoint under `/api/v1` | Answers |
+| --- | --- |
+| `GET advisor/dashboard` | The numbers, the meetings of the next seven days, the alerts, the students who need follow-up and the latest registrations. |
+| `GET advisor/students?search=&level=&programId=&isAtRisk=&page=&pageSize=` | The current students, by name. `programs` fills the program filter. `riskType`, `riskSeverity` and `riskStatus` look for one risk that matches all of them. |
+| `GET advisor/profile` | The advisor's own data. 404 `ADVISOR_PROFILE_NOT_FOUND` when the account has no advisor file. |
+| `PUT advisor/profile` | The profile with the new phone number and alternate email. |
+
+- For the role `AcademicAdvisor` only. A student's file is under `students/{id}`, as for the student. The settings page
+  also uses `notifications`, `notifications/preferences` and `auth/change-password`.
+- `stats` holds complete numbers, and the lists hold at most five rows. `alerts` is complete, up to 100 meeting requests:
+  an active warning without an active improvement plan, a streaming case nobody was told about, and a meeting request.
+
+- "Needs follow-up" (`isAtRisk`) is an active student with an open risk of any severity or an active warning, whose
+  number is in `activeWarning`. Decided on 2026-12-24 and written once, in `AdvisorRepository`.
+
+- The advisor sees published results only, like the student (decided on 2026-12-24). A low CGPA warning counts once the
+  CGPA of its semester is published, here and in `GET warnings`.
+- `PUT advisor/profile` replaces `phoneNumber` and `alternateEmail`, and an empty or missing one is removed, so send
+  both. Everything else belongs to the Admin (decided on 2026-12-24).
+
 ## Student records and catalog
 
 | Endpoint under `/api/v1` | Answers |
@@ -240,7 +262,8 @@ for the advisor: together with the student code it opens the student's account.
 A result that is not published looks like a course without a result. Only `StudentRecordReader` turns enrollments and
 summaries into an answer, and it removes what `GradePublications` does not show. Use it for every new endpoint about
 grades. `trainingCompleted` is always null, because the database has no place for the training yet, so
-`eligibleToGraduate` is `false` or null (unknown) and never true.
+`eligibleToGraduate` is `false` or null (unknown) and never true. The advisor's list is the
+exception: `StudentRowReader` applies the same `ResultVisibility` to a whole page of students at once.
 
 ## Tests
 

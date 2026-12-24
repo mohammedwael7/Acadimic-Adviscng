@@ -1,4 +1,5 @@
 using AcademicAdvising.Application.Advising;
+using AcademicAdvising.Application.Advisors;
 using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Catalog;
 using AcademicAdvising.Application.Common.Jobs;
@@ -78,6 +79,7 @@ public static class DependencyInjection
         services.TryAddScoped<IRequestContext, NoRequestContext>();
         services.AddScoped<DataImporter>();
         services.AddScoped<IStreamingRepository, StreamingRepository>();
+        services.AddScoped<IAdvisorRepository, AdvisorRepository>();
         services.AddFollowUp(configuration);
         return services;
     }
