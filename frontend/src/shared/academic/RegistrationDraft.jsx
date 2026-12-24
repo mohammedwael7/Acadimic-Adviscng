@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { ShieldCheck, TriangleAlert } from "lucide-react";
 import { creditsText } from "../utils/format";
-import { Alert, Button, Card, Progress, Table } from "../ui";
+import { Alert, Button, Card, Pager, Progress, Table } from "../ui";
 import {
   CODE,
   COURSE_WITH_REASON,
@@ -108,6 +109,62 @@ export function OtherCourses({
           أولًا.
         </p>
       )}
+    </Card>
+  );
+}
+
+const PAGE_SIZE = 5;
+
+/**
+ * The courses of this semester, five on a page. A chosen course stays in its place as added, and a course the student
+ * may not take stays visible with the reason.
+ */
+export function CourseList({ courses, registration: { addCourse, busy, chosenIds, request, isDraft, period } }) {
+  const [page, setPage] = useState(1);
+  if (!courses.length) return null;
+  const pages = Math.ceil(courses.length / PAGE_SIZE);
+  const shown = courses.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const left = period.maxCredits - (isDraft ? request.totalCredits : 0);
+  return (
+    <Card title="المقررات الدراسية">
+      <Table
+        label="المقررات الدراسية"
+        rows={shown}
+        rowKey={byCourse}
+        rowClass={blocked}
+        columns={[
+          COURSE_WITH_REASON,
+          CODE,
+          CREDITS,
+          PREREQUISITES,
+          action((c) =>
+            chosenIds.has(c.courseId) ? (
+              <Button small disabled>
+                تمت الإضافة
+              </Button>
+            ) : (
+              <Button
+                small
+                variant="accent"
+                busy={busy}
+                disabled={!c.isEligible || c.credits > left}
+                aria-label={c.isEligible ? `إضافة ${c.name}` : undefined}
+                onClick={() => addCourse(c.courseId)}
+              >
+                {c.isEligible ? "إضافة" : "غير متاح"}
+              </Button>
+            ),
+          ),
+        ]}
+      />
+      <Pager page={Math.min(page, pages)} pages={pages} onChange={setPage} label="صفحات المقررات" />
+      {courses.some((c) => !chosenIds.has(c.courseId) && c.isEligible) &&
+        courses.every((c) => chosenIds.has(c.courseId) || !c.isEligible || c.credits > left) && (
+          <p className="muted">
+            تم الوصول إلى الحد الأقصى {creditsText(period.maxCredits)}. لإضافة مقرر آخر، يلزم إزالة مقرر مختار
+            أولًا.
+          </p>
+        )}
     </Card>
   );
 }

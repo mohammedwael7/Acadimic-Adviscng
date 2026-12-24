@@ -1,13 +1,7 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { CalendarDays, CircleCheck, Lock } from "lucide-react";
 import { CODE, CREDITS, PREREQUISITES, byCourse, status } from "../../../shared/academic/courseColumns";
-import {
-  ChosenCourses,
-  CreditLoad,
-  OtherCourses,
-  Validation,
-} from "../../../shared/academic/RegistrationDraft";
-import SuggestedPlan from "../../../shared/academic/SuggestedPlan";
+import { ChosenCourses, CourseList, CreditLoad, Validation } from "../../../shared/academic/RegistrationDraft";
 import {
   Actions,
   Alert,
@@ -23,7 +17,7 @@ import {
 } from "../../../shared/ui";
 import { useApi } from "../../../shared/hooks/useApi";
 import { useRegistration } from "./useRegistration";
-import { getEligibleCourses, getSuggestedPlan } from "../../../shared/services/students";
+import { getEligibleCourses } from "../../../shared/services/students";
 import { creditsText, dateText, semesterName } from "../../../shared/utils/format";
 
 const NAME = { head: "اسم المقرر", main: true, cell: (c) => c.name };
@@ -66,7 +60,7 @@ function Registered({ registration: { request, period, startEditing, busy } }) {
   );
 }
 
-function Closed({ period, set }) {
+function Closed({ period }) {
   const isSummer = period.type === "Summer";
   return (
     <>
@@ -102,54 +96,18 @@ function Closed({ period, set }) {
           </Button>
         </Alert>
       )}
-      {!isSummer && set.items.length > 0 && (
-        <Card
-          title={`المقررات المقترحة · ${semesterName(period.semester)}`}
-          note="الخطة المقترحة للاطلاع فقط. هذه المقررات غير مسجلة."
-        >
-          <Table
-            label="المقررات المقترحة"
-            rows={set.items}
-            rowKey={byCourse}
-            columns={[NAME, CODE, CREDITS, PREREQUISITES, status("مقترح")]}
-          />
-        </Card>
-      )}
     </>
   );
 }
 
-function Draft({ registration, set, courses }) {
-  const { period, request, isDraft, isEditing, chosen, chosenIds, busy, error, addPlan, confirm, cancel } =
-    registration;
-  const [added, setAdded] = useState(null);
+function Draft({ registration, courses }) {
+  const { period, request, isDraft, isEditing, chosen, busy, error, confirm, cancel } = registration;
   const list = useRef(null);
   const credits = isDraft ? request.totalCredits : 0;
   const canConfirm = isDraft && request.validation.canConfirm;
-  const suggestedIds = new Set(set.items.map((c) => c.courseId));
-
-  // What was in the draft already is not a course left out.
-  const left = added?.skipped.filter((s) => !added.items.some((c) => c.code === s.courseCode)) ?? [];
-
-  const addAll = async (id) => setAdded(await addPlan(id));
 
   return (
     <>
-      {added && !error && (
-        <Alert
-          type={left.length ? "warning" : "success"}
-          title={left.length ? "تمت إضافة جزء من الخطة المقترحة" : "تمت إضافة الخطة المقترحة"}
-        >
-          <p>
-            الإجمالي {added.items.length} مقررات بواقع {creditsText(added.totalCredits)}.
-          </p>
-          {left.map((s) => (
-            <p key={s.courseCode}>
-              {s.courseCode}: {s.reason}
-            </p>
-          ))}
-        </Alert>
-      )}
       <Card
         title={isEditing ? "تعديل التسجيل" : "حالة التسجيل"}
         badge={
@@ -176,11 +134,7 @@ function Draft({ registration, set, courses }) {
       {chosen.length ? (
         <ChosenCourses registration={registration} />
       ) : (
-        <Empty
-          icon={CalendarDays}
-          title="لم تختر أي مقررات بعد"
-          text="استعرض الخطة المقترحة والمقررات المتاحة لك وابدأ الاختيار."
-        >
+        <Empty icon={CalendarDays} title="لم تختر أي مقررات بعد" text="اختر مقرراتك من قائمة المقررات الدراسية.">
           <Button arrow onClick={() => list.current.scrollIntoView({ behavior: "smooth" })}>
             استعرض المقررات
           </Button>
@@ -189,19 +143,7 @@ function Draft({ registration, set, courses }) {
       <ErrorAlert error={error} />
       {chosen.length > 0 && <Validation validation={request.validation} />}
       <div ref={list} className="page">
-        {set.items.length > 0 && (
-          <SuggestedPlan
-            set={set}
-            chosen={chosenIds}
-            registration={{ ...registration, addPlan: addAll }}
-            addAllText="إضافة الخطة كاملة"
-          />
-        )}
-        <OtherCourses
-          title="مقررات أخرى متاحة"
-          courses={courses.filter((c) => !suggestedIds.has(c.courseId))}
-          registration={registration}
-        />
+        <CourseList courses={courses} registration={registration} />
       </div>
       <Actions>
         {isEditing ? (
@@ -224,14 +166,13 @@ function Draft({ registration, set, courses }) {
 
 function Registration() {
   const registration = useRegistration();
-  const suggested = useApi(getSuggestedPlan);
   const eligible = useApi(getEligibleCourses);
   const { period, request } = registration;
   return (
     <Page title="تسجيل المقررات" subtitle={period && semesterName(period.semester)}>
-      <Loaded query={[registration.query, suggested, eligible]}>
-        {(_, set, courses) => {
-          if (period.type === "Summer") return <Closed period={period} set={set} />;
+      <Loaded query={[registration.query, eligible]}>
+        {(_, courses) => {
+          if (period.type === "Summer") return <Closed period={period} />;
           if (request?.status === "Confirmed")
             return (
               <>
@@ -240,8 +181,8 @@ function Registration() {
               </>
             );
           // An edit goes on after the main period, for as long as the server keeps it open.
-          if (period.state !== "Open" && !registration.isEditing) return <Closed period={period} set={set} />;
-          return <Draft registration={registration} set={set} courses={courses} />;
+          if (period.state !== "Open" && !registration.isEditing) return <Closed period={period} />;
+          return <Draft registration={registration} courses={courses} />;
         }}
       </Loaded>
     </Page>

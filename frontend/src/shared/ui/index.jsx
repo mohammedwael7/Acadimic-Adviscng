@@ -254,6 +254,32 @@ export function Steps({ steps }) {
   );
 }
 
+/** Numbered pages with first and last arrows, as in the course list of the registration. */
+export function Pager({ page, pages, onChange, label }) {
+  if (pages < 2) return null;
+  return (
+    <nav className="pager pager-numbers" aria-label={label}>
+      <button type="button" aria-label="الصفحة الأولى" disabled={page === 1} onClick={() => onChange(1)}>
+        »
+      </button>
+      {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-label={`الصفحة ${n}`}
+          aria-current={n === page ? "page" : undefined}
+          onClick={() => onChange(n)}
+        >
+          {n}
+        </button>
+      ))}
+      <button type="button" aria-label="الصفحة الأخيرة" disabled={page === pages} onClick={() => onChange(pages)}>
+        «
+      </button>
+    </nav>
+  );
+}
+
 export function Tabs({ items, value, onChange, label }) {
   return (
     <div className="tabs" role="tablist" aria-label={label}>
