@@ -6,6 +6,7 @@ import {
   dayOf,
   gpaText,
   levelName,
+  outOfFive,
   semesterName,
   timeText,
   timeOf,
@@ -46,4 +47,6 @@ test("names levels and semesters", () => {
 test("shows the average out of 5", () => {
   expect(gpaText(2.1)).toBe("2.10");
   expect(gpaText(null)).toBe("—");
+  expect(outOfFive(2.1)).toBe("2.10 / 5.00");
+  expect(outOfFive(null)).toBe("—");
 });

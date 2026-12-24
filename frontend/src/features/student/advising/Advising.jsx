@@ -52,6 +52,7 @@ function Advising() {
                 <p className="big-line">{a.fullName}</p>
                 <Details
                   rows={[
+                    ["الدرجة العلمية", a.academicTitle],
                     ["القسم", a.department],
                     ["البريد الجامعي", a.email],
                     ["الساعات المكتبية", a.officeHours],

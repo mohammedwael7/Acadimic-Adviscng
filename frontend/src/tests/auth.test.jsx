@@ -100,7 +100,16 @@ test("a page that does not exist says so", async () => {
   await heading("الصفحة غير موجودة");
 });
 
-test("staff reset a forgotten password with the emailed code (mock only)", async () => {
+test("a wrong reset code is named, not called wrong data", async () => {
+  const user = open("/forgot-password");
+  await user.type(screen.getByLabelText("البريد الالكتروني الجامعي"), DEMO.advisor.email);
+  await press(user, "ارسال كود التأكيد");
+  for (const i of [1, 2, 3, 4, 5]) await user.type(await screen.findByLabelText(`الرقم ${i}`), "0");
+  await press(user, "تأكيد");
+  expect(await screen.findByText("الكود غير صحيح")).toBeVisible();
+});
+
+test("staff reset a forgotten password with the emailed code", async () => {
   const user = open("/forgot-password");
   await user.type(screen.getByLabelText("البريد الالكتروني الجامعي"), DEMO.advisor.email);
   await press(user, "ارسال كود التأكيد");

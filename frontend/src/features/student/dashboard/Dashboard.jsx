@@ -8,7 +8,7 @@ import {
   PenLine,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CODE, CREDITS, byCourse, status } from "../../../shared/academic/courseColumns";
+import { CODE, CREDITS, byCourse } from "../../../shared/academic/courseColumns";
 import {
   Actions,
   Badge,
@@ -34,7 +34,7 @@ import {
   outOfFive,
   semesterName,
 } from "../../../shared/utils/format";
-import { CATEGORY_NAME, STANDING } from "../../../shared/utils/labels";
+import { standingBadge } from "../../../shared/utils/labels";
 import "./Dashboard.css";
 
 const QUICK = [
@@ -45,8 +45,8 @@ const QUICK = [
 ];
 
 function NextStep({ registration: r }) {
-  if (r.state !== "Open" || r.request?.status === "Confirmed") return null;
-  const started = Boolean(r.request);
+  const started = r?.state === "Draft";
+  if (!started && r?.state !== "NotStarted") return null;
   const to = r.type === "Summer" ? "/summer-registration" : "/course-registration";
   return (
     <section className="next-step">
@@ -72,34 +72,61 @@ function NextStep({ registration: r }) {
 }
 
 function RegistrationCard({ registration: r }) {
-  const credits = r.selected.reduce((sum, c) => sum + c.credits, 0);
-  const isConfirmed = r.request?.status === "Confirmed";
-  const isDraft = r.request?.status === "Draft";
+  const isDraft = r.state === "Draft";
+  const isRegistered = !isDraft && r.courses.length > 0;
   return (
     <Card title="تسجيل المقررات" to="/course-registration">
-      <Badge
-        {...(r.state === "Open" ? { text: "التسجيل مفتوح", type: "success" } : { text: "التسجيل مغلق" })}
-      />
+      <Badge {...(r.isOpen ? { text: "التسجيل مفتوح", type: "success" } : { text: "التسجيل مغلق" })} />
       <p className="big-line">
-        {isConfirmed
-          ? `تم التسجيل · ${creditsText(credits)}`
+        {isRegistered
+          ? `تم التسجيل · ${creditsText(r.credits)}`
           : isDraft
-            ? `مسودة التسجيل · ${credits} من ${r.maxCredits} ساعة مسموحة`
-            : "لم تبدأ التسجيل بعد"}
+            ? `مسودة التسجيل · ${r.credits} من ${r.maxCredits} ساعة مسموحة`
+            : r.isOpen
+              ? "لم تبدأ التسجيل بعد"
+              : "لا توجد مقررات مسجلة"}
       </p>
       <Steps
         steps={[
-          { title: "اختيار المقررات", state: isConfirmed ? "done" : isDraft ? "current" : "todo" },
-          { title: "تأكيد التسجيل", state: isConfirmed ? "done" : "todo" },
+          { title: "اختيار المقررات", state: isRegistered ? "done" : isDraft ? "current" : "todo" },
+          { title: "تأكيد التسجيل", state: isRegistered ? "done" : "todo" },
         ]}
       />
     </Card>
   );
 }
 
+const COURSE_STATE = {
+  head: "الحالة",
+  end: true,
+  cell: (c) => (
+    <Badge
+      {...(c.isRegistered ? { text: "قيد الدراسة", type: "info" } : { text: "مختارة", type: "success" })}
+    />
+  ),
+};
+
+function SemesterCourses({ registration: r }) {
+  const isDraft = r.state === "Draft";
+  return (
+    <Card title={isDraft ? "المقررات المختارة للفصل الحالي" : "مقررات الفصل الحالي"} to="/courses">
+      {r.courses.length ? (
+        <Table
+          label="المقررات"
+          rows={r.courses}
+          rowKey={byCourse}
+          columns={[{ head: "اسم المقرر", main: true, cell: (c) => c.name }, CODE, CREDITS, COURSE_STATE]}
+        />
+      ) : (
+        <Empty icon={CalendarDays} title="لم تسجل أي مقررات بعد" text="تظهر المقررات هنا بعد اختيارها." />
+      )}
+    </Card>
+  );
+}
+
 function Home({ data: d }) {
-  const { registration: r, progress, plan, nextMeeting: meeting, lastSemester: last } = d;
-  const isConfirmed = r.request?.status === "Confirmed";
+  const { registration: r, progress, nextMeeting: meeting, lastSemester: last } = d;
+  const standing = standingBadge(d.standing);
   return (
     <>
       <div>
@@ -108,8 +135,10 @@ function Home({ data: d }) {
           {[
             `المستوى ${levelName(d.level)}`,
             d.programName ?? `شعبة ${d.divisionName}`,
-            semesterName(r.semester),
-          ].join(" · ")}
+            semesterName(r?.semester),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </p>
       </div>
       <NextStep registration={r} />
@@ -120,8 +149,8 @@ function Home({ data: d }) {
           { label: "التقدم نحو التخرج", value: `${Math.round(progress.percent)}%` },
           {
             label: "الحالة الأكاديمية",
-            value: STANDING[d.standing].text,
-            color: `var(--${STANDING[d.standing].type})`,
+            value: standing.text,
+            color: standing.type === "muted" ? "var(--text-muted)" : `var(--${standing.type})`,
           },
         ]}
       />
@@ -133,45 +162,30 @@ function Home({ data: d }) {
           {progress.categories.map((c) => (
             <Progress
               key={c.code}
-              label={`${CATEGORY_NAME[c.code]} · ${c.earned} / ${c.required} ساعة`}
+              label={`${c.name} · ${c.earned} / ${c.required} ساعة`}
               percent={(c.earned / c.required) * 100}
             />
           ))}
-          <Progress
-            label={`بحث ومقال (ضمن التخصص) · ${progress.research.earned} / ${progress.research.required} ساعة`}
-            percent={(progress.research.earned / progress.research.required) * 100}
-          />
         </Card>
-        <RegistrationCard registration={r} />
+        {r && <RegistrationCard registration={r} />}
       </div>
       <Card title="نظرة على الخطة الدراسية" to="/study-plan">
         <Tiles
           items={[
-            { label: "مكتسبة", value: plan.earned, color: "var(--success)" },
-            { label: "قيد الدراسة", value: plan.inProgress },
-            { label: "متبقية دون تسجيل", value: plan.remaining, color: "var(--text-muted)" },
-            { label: "مخطط لها", value: plan.planned, color: "var(--accent)" },
+            { label: "مكتسبة", value: progress.totalEarned, color: "var(--success)" },
+            {
+              label: "المتبقي للتخرج",
+              value: progress.totalRequired - progress.totalEarned,
+              color: "var(--text-muted)",
+            },
+            ...(r
+              ? [{ label: r.state === "Draft" ? "في المسودة" : "مسجلة هذا الفصل", value: r.credits }]
+              : []),
           ]}
         />
         <p className="muted">الخطة توضح توزيع المقررات؛ السجل الأكاديمي يعرض النتائج المعتمدة فقط.</p>
       </Card>
-      <Card title={isConfirmed ? "مقررات الفصل الحالي" : "المقررات المختارة للفصل الحالي"} to="/courses">
-        {r.selected.length ? (
-          <Table
-            label="المقررات"
-            rows={r.selected}
-            rowKey={byCourse}
-            columns={[
-              { head: "اسم المقرر", main: true, cell: (c) => c.name },
-              CODE,
-              CREDITS,
-              isConfirmed ? status("قيد الدراسة", "info") : status("مختارة", "success"),
-            ]}
-          />
-        ) : (
-          <Empty icon={CalendarDays} title="لم تسجل أي مقررات بعد" text="تظهر المقررات هنا بعد اختيارها." />
-        )}
-      </Card>
+      {r && <SemesterCourses registration={r} />}
       {meeting && (
         <Card title="اجتماعك الإرشادي القادم" to="/advising">
           <Details
@@ -194,9 +208,8 @@ function Home({ data: d }) {
           <Details
             rows={[
               ["آخر فصل مكتمل", semesterName(last)],
-              ["معدل الفصل", outOfFive(last.semester.gpa)],
-              ["الساعات المكتسبة في الفصل", creditsText(last.semester.earnedCredits)],
-              ["ساعات المعدل", creditsText(d.gpaCredits)],
+              ["معدل الفصل", outOfFive(last.gpa)],
+              ["الساعات المكتسبة في الفصل", creditsText(last.earnedCredits)],
             ]}
           />
         </Card>

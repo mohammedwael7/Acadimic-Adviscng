@@ -13,7 +13,18 @@ import {
 import { dateText } from "../../../shared/utils/format";
 import { PLAN_STATE } from "../../../shared/utils/labels";
 import { ImprovementPlan, Risks, WarningAlert, Warnings } from "../../../shared/academic/followUp";
-import { Actions, Badge, Button, Card, Empty, ErrorAlert, Field, Loaded, Modal, Table } from "../../../shared/ui";
+import {
+  Actions,
+  Badge,
+  Button,
+  Card,
+  Empty,
+  ErrorAlert,
+  Field,
+  Loaded,
+  Modal,
+  Table,
+} from "../../../shared/ui";
 import MeetingDialog from "../meetings/MeetingDialog";
 import PlanForm from "./PlanForm";
 
@@ -132,7 +143,9 @@ function ImprovementTab({ profile }) {
               profile.semester,
               ...suggestions.map((s) => s.targetSemester),
               ...(plan?.items ?? []).map((i) => i.targetSemester),
-            ].map((s) => [s.semesterId, s]),
+            ]
+              .filter(Boolean)
+              .map((s) => [s.semesterId, s]),
           ).values(),
         ];
 

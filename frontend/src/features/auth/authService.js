@@ -17,10 +17,7 @@ export const getStudentCode = (nationalId) =>
 export const changePassword = ({ currentPassword, newPassword }) =>
   api.post("/auth/change-password", { currentPassword, newPassword }).then(data);
 
-/**
- * Proposed paths. The contract has one `/auth/password-reset`, and the backend has not built it, so these work only
- * with the mock today.
- */
+/** For staff only: a student gets the code instead. */
 export const requestResetCode = (email) => api.post("/auth/password-reset/request-code", { email }, PUBLIC);
 export const verifyResetCode = ({ email, code }) =>
   api.post("/auth/password-reset/verify-code", { email, code }, PUBLIC);

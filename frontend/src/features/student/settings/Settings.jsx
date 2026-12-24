@@ -23,7 +23,6 @@ function Account() {
               ["الاسم الكامل", p.fullName],
               ["الرقم القومي", p.nationalId],
               ["البريد الجامعي", p.universityEmail],
-              ["الكلية", p.faculty],
               ["القسم", p.department],
               ["البرنامج الدراسي", p.program ?? `شعبة ${p.division}`],
             ]}

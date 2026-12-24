@@ -104,7 +104,6 @@ const student = (studentId, fullName, demo, more) => ({
   level: 2,
   cgpa: 2.5,
   earned: { UNIV: 8, COLL: 30, MAJOR: 0 },
-  researchEarned: 0,
   isAtRisk: false,
   transcript: transcript([]),
   period: REGULAR,

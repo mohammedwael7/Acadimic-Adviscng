@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { api } from "../shared/api/client";
 import * as session from "../shared/api/session";
 import { AHMED_RESULTS, PLAN, course, transcript } from "./catalog";
+import answers from "../test/apiAnswers.json";
 import { DEMO, reset } from "./db";
 
 const get = async (url) => (await api.get(url)).data;
@@ -62,6 +63,32 @@ describe("auth", () => {
   });
 });
 
+describe("the student's file has the shape of the real API", () => {
+  /** The names of the fields, at every depth that both answers fill. */
+  function compare(mine, real, path = "") {
+    if (mine === null || real === null || typeof real !== "object") return;
+    if (Array.isArray(real)) {
+      if (mine.length && real.length) compare(mine[0], real[0], `${path}[]`);
+      return;
+    }
+    expect({ path, fields: Object.keys(mine).sort() }).toEqual({ path, fields: Object.keys(real).sort() });
+    for (const key of Object.keys(real)) compare(mine[key], real[key], `${path}.${key}`);
+  }
+
+  test.each([
+    ["profile", "profile"],
+    ["progress", "progress"],
+    ["transcript", "transcript"],
+    ["study-plan", "studyPlan"],
+    ["advisor", "advisor"],
+    ["dashboard", "newStudentDashboard"],
+    ["dashboard", "dashboard"],
+  ])("%s, like %s", async (path, name) => {
+    await signIn(DEMO.student);
+    compare(await get(`/students/me/${path}`), answers[name]);
+  });
+});
+
 describe("registration", () => {
   const draft = () => post("/registration-requests", { periodId: 1 });
   const ids = (...codes) => codes.map((c) => course(c).courseId);
@@ -114,7 +141,12 @@ describe("streaming", () => {
     const saved = await put("/streaming/me/choices", { programIds: order });
     expect(saved.choices.map((c) => c.programId)).toEqual(order);
     expect(saved.choices[0].rank).toBe(1);
-    for (const programIds of [[3, 1], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 1, 2, 3, 4, 5, 6, 7, 8, 9], [21]]) {
+    for (const programIds of [
+      [3, 1],
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      [1, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      [21],
+    ]) {
       await expect(put("/streaming/me/choices", { programIds })).rejects.toMatchObject({ status: 422 });
     }
   });

@@ -27,7 +27,8 @@ function ForgotPassword() {
       setInfo("");
       await fn();
     } catch (err) {
-      setError(err.message);
+      // The server names the field that is wrong, which says more than the title of the refusal.
+      setError(Object.values(err.fields)[0] ?? err.message);
     } finally {
       setLoading(false);
     }

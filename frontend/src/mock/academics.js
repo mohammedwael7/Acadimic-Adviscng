@@ -1,11 +1,13 @@
-import { COURSES, PLAN, course, courseById } from "./catalog";
+import { course, courseById } from "./catalog";
 
 /**
  * Just enough of the rules for the demo screens to react. The real rules live in the backend only, and no page may
  * calculate them.
  */
 
-const REQUIRED = { UNIV: 8, COLL: 30, MAJOR: 108 }; // Article 9
+// Article 9
+const REQUIRED = { UNIV: 8, COLL: 30, MAJOR: 108 };
+const NAME = { UNIV: "متطلبات الجامعة", COLL: "متطلبات الكلية", MAJOR: "متطلبات التخصص" };
 
 const results = (s) => s.transcript.terms.flatMap((t) => t.courses);
 const passedCodes = (s) =>
@@ -16,9 +18,11 @@ const passedCodes = (s) =>
   );
 const sum = (courses) => courses.reduce((all, c) => all + c.credits, 0);
 
+/** In the shape of the backend. It cannot check the training yet, so it never says that a student may graduate. */
 export function progressOf(s) {
   const categories = Object.entries(REQUIRED).map(([code, required]) => ({
     code,
+    nameAr: NAME[code],
     required,
     earned: s.earned[code],
   }));
@@ -28,11 +32,7 @@ export function progressOf(s) {
     totalEarned,
     percent: Number(((totalEarned / 146) * 100).toFixed(2)),
     categories,
-    research: { required: 2, earned: s.researchEarned },
-    training: { completed: false, weeks: 6, requiredCredits: 72 },
-    trainingCompleted: false,
-    cgpa: s.cgpa,
-    minCgpa: 1,
+    trainingCompleted: null,
     eligibleToGraduate: false,
   };
 }
@@ -91,76 +91,5 @@ export function validate(s, courseIds) {
     minCredits,
     maxCredits,
     results,
-  };
-}
-
-export function planOf(s) {
-  const { term } = s.period.semester;
-  const now = PLAN.findIndex(
-    (t) => t.level === s.level && t.term === (term === "Second" ? "Second" : "First"),
-  );
-  const passed = passedCodes(s);
-  const failed = new Set(
-    results(s)
-      .filter((c) => !c.isPassed)
-      .map((c) => c.code),
-  );
-  const enrolled = new Set((s.enrolled ?? []).map((id) => courseById(id).code));
-  const planned = enrolled.size ? now + 1 : now;
-  const lastTerm = s.level === 1 ? 2 : PLAN.length; // before streaming, the plan is the division's
-
-  const terms = PLAN.slice(0, lastTerm).map(({ level, term: name, codes }, i) => {
-    const rows = codes.map((raw) => {
-      if (raw === "-")
-        return {
-          courseId: null,
-          code: null,
-          name: "مقرر اختياري",
-          credits: 3,
-          prerequisites: [],
-          isElective: true,
-          status: "Remaining",
-        };
-      const c = course(raw.replace("*", ""));
-      const status = passed.has(c.code)
-        ? "Passed"
-        : failed.has(c.code) && i < now
-          ? "Failed"
-          : enrolled.has(c.code)
-            ? "InProgress"
-            : i === planned
-              ? "Planned"
-              : "Remaining";
-      return { ...c, isElective: raw.endsWith("*"), isRetake: false, status };
-    });
-    const credits = sum(rows);
-    if (i === now) {
-      for (const code of failed) {
-        if (!passed.has(code))
-          rows.unshift({
-            ...course(code),
-            isElective: false,
-            isRetake: true,
-            status: enrolled.has(code) ? "InProgress" : "Planned",
-          });
-      }
-    }
-    return { level, term: name, credits, isCurrent: i === now, courses: rows };
-  });
-
-  const earned = progressOf(s).totalEarned;
-  const inProgress = sum(COURSES.filter((c) => enrolled.has(c.code)));
-  const plannedCredits = sum((terms[planned]?.courses ?? []).filter((c) => c.status === "Planned"));
-  return {
-    programName: s.program,
-    divisionName: s.division,
-    totalCredits: 146,
-    terms,
-    totals: {
-      earned,
-      inProgress,
-      planned: plannedCredits,
-      remaining: 146 - earned - inProgress - plannedCredits,
-    },
   };
 }

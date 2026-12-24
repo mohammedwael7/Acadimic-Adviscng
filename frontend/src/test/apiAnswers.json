@@ -1,0 +1,745 @@
+{
+  "newStudentDashboard": {
+    "studentId": 5,
+    "fullNameAr": "طالب تجريبي 5 (مستجد)",
+    "division": {
+      "id": 1,
+      "code": "MATH",
+      "nameAr": "شعبة الرياضيات",
+      "nameEn": null
+    },
+    "program": null,
+    "academicLevel": 1,
+    "cumulativeGpa": null,
+    "standing": null,
+    "earnedCredits": 0,
+    "progress": {
+      "totalRequired": 146,
+      "totalEarned": 0,
+      "percent": 0,
+      "categories": [
+        {
+          "code": "UNIV",
+          "nameAr": "متطلبات الجامعة",
+          "required": 8,
+          "earned": 0
+        },
+        {
+          "code": "COLL",
+          "nameAr": "متطلبات الكلية",
+          "required": 30,
+          "earned": 0
+        }
+      ],
+      "trainingCompleted": null,
+      "eligibleToGraduate": false
+    },
+    "lastResults": null,
+    "advisor": {
+      "advisorId": 1,
+      "fullNameAr": "مرشد تجريبي للرياضيات",
+      "fullNameEn": null,
+      "academicTitle": "دكتور",
+      "email": "advisor.math@demo.example.edu",
+      "officeHours": "الأحد 10-12",
+      "officeLocation": "مكتب تجريبي 1",
+      "department": {
+        "id": 1,
+        "code": "ر",
+        "nameAr": "قسم الرياضيات",
+        "nameEn": null
+      }
+    },
+    "registration": {
+      "state": "Closed",
+      "semester": {
+        "semesterId": 4,
+        "academicYear": "2026/2027",
+        "term": "First"
+      },
+      "periodType": null,
+      "closesAt": null,
+      "minCredits": null,
+      "maxCredits": null,
+      "totalCredits": 15,
+      "courses": [
+        {
+          "courseId": 1,
+          "courseCode": "ر 101",
+          "titleAr": "تفاضل وتكامل (1)",
+          "creditHours": 3,
+          "isRegistered": true
+        },
+        {
+          "courseId": 3,
+          "courseCode": "ر 103",
+          "titleAr": "استاتيكا (1)",
+          "creditHours": 3,
+          "isRegistered": true
+        }
+      ]
+    },
+    "activeRisks": [],
+    "nextMeeting": null,
+    "notifications": {
+      "unreadCount": 0,
+      "totalCount": 0,
+      "items": []
+    }
+  },
+  "dashboard": {
+    "studentId": 3,
+    "fullNameAr": "طالب تجريبي 3 (إنذار أول)",
+    "division": {
+      "id": 1,
+      "code": "MATH",
+      "nameAr": "شعبة الرياضيات",
+      "nameEn": null
+    },
+    "program": null,
+    "academicLevel": 1,
+    "cumulativeGpa": 0.73,
+    "standing": {
+      "code": "Warning",
+      "nameAr": "إنذار أول",
+      "nameEn": "First warning"
+    },
+    "earnedCredits": 18,
+    "progress": {
+      "totalRequired": 146,
+      "totalEarned": 18,
+      "percent": 12.33,
+      "categories": [
+        {
+          "code": "UNIV",
+          "nameAr": "متطلبات الجامعة",
+          "required": 8,
+          "earned": 0
+        },
+        {
+          "code": "COLL",
+          "nameAr": "متطلبات الكلية",
+          "required": 30,
+          "earned": 18
+        }
+      ],
+      "trainingCompleted": null,
+      "eligibleToGraduate": false
+    },
+    "lastResults": {
+      "semester": {
+        "semesterId": 2,
+        "academicYear": "2025/2026",
+        "term": "Second"
+      },
+      "semesterGpa": 0.42,
+      "earnedCredits": 6
+    },
+    "advisor": {
+      "advisorId": 1,
+      "fullNameAr": "مرشد تجريبي للرياضيات",
+      "fullNameEn": null,
+      "academicTitle": "دكتور",
+      "email": "advisor.math@demo.example.edu",
+      "officeHours": "الأحد 10-12",
+      "officeLocation": "مكتب تجريبي 1",
+      "department": {
+        "id": 1,
+        "code": "ر",
+        "nameAr": "قسم الرياضيات",
+        "nameEn": null
+      }
+    },
+    "registration": {
+      "state": "Closed",
+      "semester": {
+        "semesterId": 4,
+        "academicYear": "2026/2027",
+        "term": "First"
+      },
+      "periodType": null,
+      "closesAt": null,
+      "minCredits": null,
+      "maxCredits": null,
+      "totalCredits": 0,
+      "courses": []
+    },
+    "activeRisks": [
+      {
+        "riskId": 5,
+        "type": "BehindPlan",
+        "courseId": null,
+        "semesterId": 4,
+        "severity": "Medium",
+        "status": "Ongoing",
+        "reason": "عدد الفصول المدروسة 2. المستوى الحالي 1، والمتوقع حسب الخطة 2",
+        "nextStep": "راجع مرشدك الأكاديمي لترتيب المقررات المطلوبة للانتقال إلى المستوى التالي",
+        "metricName": "LEVEL",
+        "metricValue": 1.0,
+        "detectedAt": "2026-12-24T11:49:51.3494781Z",
+        "resolvedAt": null
+      },
+      {
+        "riskId": 4,
+        "type": "WarningStatus",
+        "courseId": null,
+        "semesterId": 4,
+        "severity": "Medium",
+        "status": "Ongoing",
+        "reason": "يوجد إنذار أكاديمي أول نشط",
+        "nextStep": "راجع مرشدك الأكاديمي",
+        "metricName": "WARNING_NUMBER",
+        "metricValue": 1.0,
+        "detectedAt": "2026-12-24T11:49:51.3492594Z",
+        "resolvedAt": null
+      },
+      {
+        "riskId": 3,
+        "type": "LowCgpa",
+        "courseId": null,
+        "semesterId": 4,
+        "severity": "Medium",
+        "status": "Ongoing",
+        "reason": "المعدل التراكمي 0.73 أقل من الحد 1.00",
+        "nextStep": "راجع مرشدك الأكاديمي لوضع خطة ترفع المعدل",
+        "metricName": "CGPA",
+        "metricValue": 0.73,
+        "detectedAt": "2026-12-24T11:49:51.3396328Z",
+        "resolvedAt": null
+      }
+    ],
+    "nextMeeting": null,
+    "notifications": {
+      "unreadCount": 5,
+      "totalCount": 5,
+      "items": [
+        {
+          "notificationId": 37,
+          "type": "RISK_NEW",
+          "category": "Risk",
+          "title": "خطر أكاديمي جديد",
+          "body": "عدد الفصول المدروسة 2. المستوى الحالي 1، والمتوقع حسب الخطة 2. راجع مرشدك الأكاديمي لترتيب المقررات المطلوبة للانتقال إلى المستوى التالي.",
+          "isRead": false,
+          "createdAt": "2026-12-24T11:49:51.4788377Z",
+          "riskId": 5,
+          "relatedEntity": null,
+          "relatedEntityId": null
+        },
+        {
+          "notificationId": 33,
+          "type": "RISK_NEW",
+          "category": "Risk",
+          "title": "خطر أكاديمي جديد",
+          "body": "يوجد إنذار أكاديمي أول نشط. راجع مرشدك الأكاديمي.",
+          "isRead": false,
+          "createdAt": "2026-12-24T11:49:51.4788377Z",
+          "riskId": 4,
+          "relatedEntity": null,
+          "relatedEntityId": null
+        },
+        {
+          "notificationId": 29,
+          "type": "RISK_NEW",
+          "category": "Risk",
+          "title": "خطر أكاديمي جديد",
+          "body": "المعدل التراكمي 0.73 أقل من الحد 1.00. راجع مرشدك الأكاديمي لوضع خطة ترفع المعدل.",
+          "isRead": false,
+          "createdAt": "2026-12-24T11:49:51.4788377Z",
+          "riskId": 3,
+          "relatedEntity": null,
+          "relatedEntityId": null
+        },
+        {
+          "notificationId": 23,
+          "type": "RESULTS_PUBLISHED",
+          "category": "Results",
+          "title": "تم نشر نتيجة الفصل الثاني 2025/2026",
+          "body": "يمكنك عرض النتيجة من السجل الأكاديمي.",
+          "isRead": false,
+          "createdAt": "2026-12-24T11:49:51.0859871Z",
+          "riskId": null,
+          "relatedEntity": "Semester",
+          "relatedEntityId": 2
+        },
+        {
+          "notificationId": 5,
+          "type": "RESULTS_PUBLISHED",
+          "category": "Results",
+          "title": "تم نشر نتيجة الفصل الأول 2025/2026",
+          "body": "يمكنك عرض النتيجة من السجل الأكاديمي.",
+          "isRead": false,
+          "createdAt": "2026-12-24T11:49:47.621617Z",
+          "riskId": null,
+          "relatedEntity": "Semester",
+          "relatedEntityId": 1
+        }
+      ]
+    }
+  },
+  "profile": {
+    "studentId": 3,
+    "studentNumber": "DEMO-003",
+    "nationalId": "29900000000003",
+    "fullNameAr": "طالب تجريبي 3 (إنذار أول)",
+    "fullNameEn": null,
+    "email": "student3@demo.example.edu",
+    "alternateEmail": null,
+    "phoneNumber": null,
+    "gender": "Male",
+    "nationality": "مصري",
+    "division": {
+      "id": 1,
+      "code": "MATH",
+      "nameAr": "شعبة الرياضيات",
+      "nameEn": null
+    },
+    "program": null,
+    "department": null,
+    "academicLevel": 1,
+    "status": "Active",
+    "admissionSemester": {
+      "semesterId": 1,
+      "academicYear": "2025/2026",
+      "term": "First"
+    },
+    "graduationDate": null,
+    "advisor": {
+      "advisorId": 1,
+      "fullNameAr": "مرشد تجريبي للرياضيات",
+      "fullNameEn": null,
+      "academicTitle": "دكتور",
+      "email": "advisor.math@demo.example.edu",
+      "officeHours": "الأحد 10-12",
+      "officeLocation": "مكتب تجريبي 1",
+      "department": {
+        "id": 1,
+        "code": "ر",
+        "nameAr": "قسم الرياضيات",
+        "nameEn": null
+      }
+    },
+    "cumulativeGpa": 0.73,
+    "standing": {
+      "code": "Warning",
+      "nameAr": "إنذار أول",
+      "nameEn": "First warning"
+    },
+    "figuresOf": {
+      "semesterId": 2,
+      "academicYear": "2025/2026",
+      "term": "Second"
+    },
+    "earnedCredits": 18,
+    "progress": {
+      "totalRequired": 146,
+      "totalEarned": 18,
+      "percent": 12.33,
+      "categories": [
+        {
+          "code": "UNIV",
+          "nameAr": "متطلبات الجامعة",
+          "required": 8,
+          "earned": 0
+        },
+        {
+          "code": "COLL",
+          "nameAr": "متطلبات الكلية",
+          "required": 30,
+          "earned": 18
+        }
+      ],
+      "trainingCompleted": null,
+      "eligibleToGraduate": false
+    }
+  },
+  "newStudentProfile": {
+    "studentId": 5,
+    "studentNumber": "DEMO-005",
+    "nationalId": "29900000000005",
+    "fullNameAr": "طالب تجريبي 5 (مستجد)",
+    "fullNameEn": null,
+    "email": "student5@demo.example.edu",
+    "alternateEmail": null,
+    "phoneNumber": null,
+    "gender": "Male",
+    "nationality": "مصري",
+    "division": {
+      "id": 1,
+      "code": "MATH",
+      "nameAr": "شعبة الرياضيات",
+      "nameEn": null
+    },
+    "program": null,
+    "department": null,
+    "academicLevel": 1,
+    "status": "Active",
+    "admissionSemester": {
+      "semesterId": 4,
+      "academicYear": "2026/2027",
+      "term": "First"
+    },
+    "graduationDate": null,
+    "advisor": {
+      "advisorId": 1,
+      "fullNameAr": "مرشد تجريبي للرياضيات",
+      "fullNameEn": null,
+      "academicTitle": "دكتور",
+      "email": "advisor.math@demo.example.edu",
+      "officeHours": "الأحد 10-12",
+      "officeLocation": "مكتب تجريبي 1",
+      "department": {
+        "id": 1,
+        "code": "ر",
+        "nameAr": "قسم الرياضيات",
+        "nameEn": null
+      }
+    },
+    "cumulativeGpa": null,
+    "standing": null,
+    "figuresOf": null,
+    "earnedCredits": 0,
+    "progress": {
+      "totalRequired": 146,
+      "totalEarned": 0,
+      "percent": 0,
+      "categories": [
+        {
+          "code": "UNIV",
+          "nameAr": "متطلبات الجامعة",
+          "required": 8,
+          "earned": 0
+        },
+        {
+          "code": "COLL",
+          "nameAr": "متطلبات الكلية",
+          "required": 30,
+          "earned": 0
+        }
+      ],
+      "trainingCompleted": null,
+      "eligibleToGraduate": false
+    }
+  },
+  "progress": {
+    "totalRequired": 146,
+    "totalEarned": 18,
+    "percent": 12.33,
+    "categories": [
+      {
+        "code": "UNIV",
+        "nameAr": "متطلبات الجامعة",
+        "required": 8,
+        "earned": 0
+      },
+      {
+        "code": "COLL",
+        "nameAr": "متطلبات الكلية",
+        "required": 30,
+        "earned": 18
+      }
+    ],
+    "trainingCompleted": null,
+    "eligibleToGraduate": false
+  },
+  "transcript": {
+    "cumulativeGpa": 0.73,
+    "standing": {
+      "code": "Warning",
+      "nameAr": "إنذار أول",
+      "nameEn": "First warning"
+    },
+    "earnedCredits": 18,
+    "semesters": [
+      {
+        "semesterId": 1,
+        "academicYear": "2025/2026",
+        "term": "First",
+        "resultsPublished": true,
+        "semesterGpa": 1.04,
+        "cumulativeGpa": 1.04,
+        "standing": {
+          "code": "Good",
+          "nameAr": "منتظم",
+          "nameEn": "Good standing"
+        },
+        "registeredCredits": 15,
+        "earnedCredits": 12,
+        "courses": [
+          {
+            "courseId": 1,
+            "courseCode": "ر 101",
+            "titleAr": "تفاضل وتكامل (1)",
+            "titleEn": null,
+            "creditHours": 3,
+            "attemptNo": 1,
+            "isExempted": false,
+            "status": "Passed",
+            "gradeLetter": "ج",
+            "gradeName": "جيد",
+            "gradePoints": 1.6,
+            "percentage": 66.0
+          },
+          {
+            "courseId": 3,
+            "courseCode": "ر 103",
+            "titleAr": "استاتيكا (1)",
+            "titleEn": null,
+            "creditHours": 3,
+            "attemptNo": 1,
+            "isExempted": false,
+            "status": "Passed",
+            "gradeLetter": "د",
+            "gradeName": "مقبول",
+            "gradePoints": 1.0,
+            "percentage": 60.0
+          },
+          {
+            "courseId": 6,
+            "courseCode": "ف 101",
+            "titleAr": "خواص مادة",
+            "titleEn": null,
+            "creditHours": 3,
+            "attemptNo": 1,
+            "isExempted": false,
+            "status": "Failed",
+            "gradeLetter": "ر",
+            "gradeName": "راسب",
+            "gradePoints": 0.0,
+            "percentage": 45.0
+          }
+        ]
+      },
+      {
+        "semesterId": 2,
+        "academicYear": "2025/2026",
+        "term": "Second",
+        "resultsPublished": true,
+        "semesterGpa": 0.42,
+        "cumulativeGpa": 0.73,
+        "standing": {
+          "code": "Warning",
+          "nameAr": "إنذار أول",
+          "nameEn": "First warning"
+        },
+        "registeredCredits": 15,
+        "earnedCredits": 6,
+        "courses": [
+          {
+            "courseId": 2,
+            "courseCode": "ر 102",
+            "titleAr": "جبر وهندسة تحليلية",
+            "titleEn": null,
+            "creditHours": 3,
+            "attemptNo": 1,
+            "isExempted": false,
+            "status": "Failed",
+            "gradeLetter": "ر",
+            "gradeName": "راسب",
+            "gradePoints": 0.0,
+            "percentage": 40.0
+          },
+          {
+            "courseId": 4,
+            "courseCode": "ر 104",
+            "titleAr": "ديناميكا (1)",
+            "titleEn": null,
+            "creditHours": 3,
+            "attemptNo": 1,
+            "isExempted": false,
+            "status": "Passed",
+            "gradeLetter": "د",
+            "gradeName": "مقبول",
+            "gradePoints": 1.0,
+            "percentage": 60.0
+          },
+          {
+            "courseId": 9,
+            "courseCode": "ف 104",
+            "titleAr": "صوت وحرارة",
+            "titleEn": null,
+            "creditHours": 3,
+            "attemptNo": 1,
+            "isExempted": false,
+            "status": "Failed",
+            "gradeLetter": "ر",
+            "gradeName": "راسب",
+            "gradePoints": 0.0,
+            "percentage": 38.0
+          }
+        ]
+      },
+      {
+        "semesterId": 4,
+        "academicYear": "2026/2027",
+        "term": "First",
+        "resultsPublished": false,
+        "semesterGpa": null,
+        "cumulativeGpa": null,
+        "standing": null,
+        "registeredCredits": 15,
+        "earnedCredits": null,
+        "courses": [
+          {
+            "courseId": 1,
+            "courseCode": "ر 101",
+            "titleAr": "تفاضل وتكامل (1)",
+            "titleEn": null,
+            "creditHours": 3,
+            "attemptNo": 1,
+            "isExempted": false,
+            "status": "Registered",
+            "gradeLetter": null,
+            "gradeName": null,
+            "gradePoints": null,
+            "percentage": null
+          }
+        ]
+      }
+    ]
+  },
+  "studyPlan": {
+    "plans": [
+      {
+        "studyPlanId": 1,
+        "name": "خطة المستوى الأول - شعبة الرياضيات",
+        "versionNo": 1,
+        "totalCredits": 38,
+        "isCurrent": true,
+        "division": {
+          "id": 1,
+          "code": "MATH",
+          "nameAr": "شعبة الرياضيات",
+          "nameEn": null
+        },
+        "program": null,
+        "requirements": [
+          {
+            "category": "UNIV",
+            "nameAr": "متطلبات الجامعة",
+            "minCredits": 8
+          },
+          {
+            "category": "COLL",
+            "nameAr": "متطلبات الكلية",
+            "minCredits": 30
+          }
+        ],
+        "electiveGroups": [
+          {
+            "electiveGroupId": 1,
+            "nameAr": "متطلبات الجامعة الاختيارية",
+            "requiredCredits": 4,
+            "requiredCourses": 2
+          }
+        ],
+        "courses": [
+          {
+            "courseId": 1,
+            "courseCode": "ر 101",
+            "titleAr": "تفاضل وتكامل (1)",
+            "titleEn": null,
+            "creditHours": 3,
+            "category": "COLL",
+            "level": 1,
+            "term": 1,
+            "isRequired": true,
+            "electiveGroupId": null,
+            "status": "Passed",
+            "prerequisites": [],
+            "unknownPrerequisites": null
+          },
+          {
+            "courseId": 3,
+            "courseCode": "ر 103",
+            "titleAr": "استاتيكا (1)",
+            "titleEn": null,
+            "creditHours": 3,
+            "category": "COLL",
+            "level": 1,
+            "term": 1,
+            "isRequired": true,
+            "electiveGroupId": null,
+            "status": "Passed",
+            "prerequisites": [],
+            "unknownPrerequisites": null
+          },
+          {
+            "courseId": 2,
+            "courseCode": "ر 102",
+            "titleAr": "جبر وهندسة تحليلية",
+            "titleEn": null,
+            "creditHours": 3,
+            "category": "COLL",
+            "level": 1,
+            "term": 2,
+            "isRequired": true,
+            "electiveGroupId": null,
+            "status": "Passed",
+            "prerequisites": [],
+            "unknownPrerequisites": null
+          },
+          {
+            "courseId": 19,
+            "courseCode": "ع 1",
+            "titleAr": "لغة انجليزية",
+            "titleEn": null,
+            "creditHours": 2,
+            "category": "UNIV",
+            "level": null,
+            "term": null,
+            "isRequired": true,
+            "electiveGroupId": null,
+            "status": "Passed",
+            "prerequisites": [],
+            "unknownPrerequisites": null
+          },
+          {
+            "courseId": 21,
+            "courseCode": "ع 3",
+            "titleAr": "ثقافة بيئية",
+            "titleEn": null,
+            "creditHours": 2,
+            "category": "UNIV",
+            "level": null,
+            "term": null,
+            "isRequired": false,
+            "electiveGroupId": 1,
+            "status": "Passed",
+            "prerequisites": [],
+            "unknownPrerequisites": null
+          },
+          {
+            "courseId": 22,
+            "courseCode": "ع 4",
+            "titleAr": "تاريخ وفلسفة العلوم",
+            "titleEn": null,
+            "creditHours": 2,
+            "category": "UNIV",
+            "level": null,
+            "term": null,
+            "isRequired": false,
+            "electiveGroupId": 1,
+            "status": "Remaining",
+            "prerequisites": [],
+            "unknownPrerequisites": null
+          }
+        ]
+      }
+    ]
+  },
+  "advisor": {
+    "advisorId": 1,
+    "fullNameAr": "مرشد تجريبي للرياضيات",
+    "fullNameEn": null,
+    "academicTitle": "دكتور",
+    "email": "advisor.math@demo.example.edu",
+    "officeHours": "الأحد 10-12",
+    "officeLocation": "مكتب تجريبي 1",
+    "department": {
+      "id": 1,
+      "code": "ر",
+      "nameAr": "قسم الرياضيات",
+      "nameEn": null
+    }
+  }
+}

@@ -26,8 +26,15 @@ VITE_USE_MOCK=false
 VITE_API_URL=http://localhost:5084
 ```
 
-With the real API only sign-in works today: login, get the code, change password, token renewal and logout. The other
-pages show an error with a retry button until their endpoints are connected (see the last section).
+Connected to the real API today:
+
+| Area | Screens |
+| --- | --- |
+| Sign-in | Login of both roles, get the code, change and reset the password, token renewal, logout |
+| Student | Home, academic profile with the contact details, study plan, transcript, the advisor's card, settings, notifications |
+
+The other screens (courses, recommended courses, registration, streaming, meetings, risks and the whole advisor portal)
+still expect the field names of the mock. Use the mock for them until they are connected (see the last section).
 
 The mock lives in `src/mock`. It keeps its changes in memory, so a page reload starts the demo again. Its rules are
 only good enough for the screens to react. **The real academic rules belong to the backend**, and no page calculates one:
@@ -81,19 +88,26 @@ A feature may use `shared` and its own portal's folders. When a second portal ne
 
 ## Connecting the rest of the API
 
-The mock answers the paths of the API document (`/api/v1`). The backend branches that are being built use some other field
-names, for example `courseCode`, `titleAr` and `creditHours` where the pages read `code`, `name` and `credits`. Translate
-them in the services (`src/shared/services` or the feature's own service), one feature at a time, so that the pages do not change.
+The API uses other field names than the pages, for example `courseCode`, `titleAr` and `creditHours` where the pages read
+`code`, `name` and `credits`. Translate them in the services, one feature at a time. The student's file is the example:
 
-These are used here and are **not in the API document yet**. The backend has to confirm them:
+1. Record real answers in `src/test/apiAnswers.json` (demo data only) and write the tests of the service against them.
+2. Translate names in one place, as `src/shared/services/studentAnswers.js` does. Never calculate an academic number there.
+3. Let the mock answer the same shape, as `src/mock/contract.js` does. `mock.test.js` compares it with the recorded answers,
+   so the mock cannot drift away from the backend.
 
-- `PUT /students/me/contact`: phone number and alternate email
-- `GET` and `PUT /advisor/profile`: the advisor's own data and phone number
-- `POST /auth/password-reset/request-code`, `verify-code` and `reset`
+What a page cannot get from the API is left out or shown as unknown, never made up. Missing today: the state of the
+training, the marks out of the maximum and the quality points in the transcript, and the hours that count in the CGPA.
+
+In the backend but **not in the API document yet**: `PUT /students/me/contact`, `GET` and `PUT /advisor/profile`, and
+`POST /auth/password-reset/request-code`, `verify-code` and `reset`.
+
+Used here, and still to be compared with the backend:
+
 - `request` and `editableUntil` in the current registration period
 - `suggestions` in the improvement plans of a student, for the advisor only
 - `studentNumber` in each row of `GET /advisor/students` and in every meeting (the profile already returns it)
 - `PUT /improvement-plans/{id}/outcome`: the advisor corrects the result (`Completed` or `Cancelled`) and the note of a
   plan that is already closed
 - `studentId` and `meetingId` in a notification, to open its subject
-- The fields of the two dashboards
+- The fields of the advisor dashboard
