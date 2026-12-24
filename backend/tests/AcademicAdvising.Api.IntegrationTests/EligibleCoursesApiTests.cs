@@ -60,7 +60,7 @@ public sealed class EligibleCoursesApiTests(SqlServerFixture sql) : Registration
 
         var before = await OkAsync(HttpMethod.Get, Path("me"), session);
 
-        Assert.Equal(["NOT_AVAILABLE_NOW"], Reasons(before, passed.CourseId));
+        Assert.Equal(["ALREADY_REGISTERED"], Reasons(before, passed.CourseId));
         Assert.Equal(["NOT_AVAILABLE_NOW"], Reasons(before, next.CourseId));
 
         foreach (var semester in past)

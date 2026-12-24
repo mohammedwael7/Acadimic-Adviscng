@@ -136,6 +136,8 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
 | Endpoint | What it does |
 |---|---|
 | `GET registration-periods/current` | The open period and its general limits |
+| `POST registration-periods/reopen` | Admin only. Opens the registration again for late students: `{ semesterId, closesAt, reason }`. Without a semester: the one in progress |
+| `POST registration-periods/{id}/close` | Admin only. Ends an open period before its time |
 | `GET students/{me or id}/enrollments?semesterId=` | The registered courses, without results |
 | `POST registration-requests` | Opens the draft or starts one. An advisor sends `studentId` and `reason` |
 | `GET registration-requests/{id}` | The request with the answer of every rule |
@@ -154,8 +156,14 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
 - Hours and prerequisites come from the student's own plan. One course of each prerequisite group is enough. A code that
   the regulations never define gives a `PREREQ` warning, which does not block. A prerequisite outside the plan blocks, and
   the message names it.
-- The rules use every recorded result, but a reason never reveals one that is not published. The course then has the
-  code `NOT_AVAILABLE_NOW` and a general message, and the answer leaves out the passed rules that are about results.
+- The ordinary registration runs from a week before the semester to a month after its first day
+  (`RegistrationPeriod.UsualWindow`). Reopening adds a `Late` period that is open to every student, and both Admin actions
+  are in the audit log. Add/drop still ends with the first week.
+- A student who needs fewer hours than the minimum to graduate has no minimum (`CreditLimits`). An unpublished result
+  counts as passed here.
+- The rules use every recorded result, but a reason never reveals one that is not published. A course whose own result is
+  not published has the code `ALREADY_REGISTERED` ("مسجل بالفعل"). A course that depends on such a result has
+  `NOT_AVAILABLE_NOW` and a general message. The answer then leaves out the passed rules that are about results.
 - To change a draft from another feature, use `RequestEditor.ChangeAsync`. It checks the scope, the owner and the version.
 
 ## Recommended courses

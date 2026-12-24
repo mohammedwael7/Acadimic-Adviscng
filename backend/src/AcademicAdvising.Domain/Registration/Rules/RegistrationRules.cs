@@ -95,7 +95,8 @@ public static class RegistrationRules
     private static List<RuleFinding> WithoutHints(IEnumerable<RuleFinding> findings)
     {
         var all = findings.Distinct().ToList();
-        if (all.Exists(f => f.RuleCode == RegistrationRuleCodes.NotAvailableNow))
+        if (all.Exists(f => f.RuleCode is RegistrationRuleCodes.AlreadyRegistered
+            or RegistrationRuleCodes.NotAvailableNow))
         {
             all.RemoveAll(f => f.Severity == ValidationSeverity.Pass && AboutResults.Contains(f.RuleCode));
         }

@@ -1,5 +1,6 @@
 using AcademicAdvising.Domain.AcademicCalendar;
 using AcademicAdvising.Domain.AcademicPolicy;
+using AcademicAdvising.Domain.AcademicRecords;
 
 namespace AcademicAdvising.Domain.Registration.Rules;
 
@@ -13,12 +14,29 @@ public static class CreditLimits
             && facts.OverrideOf(RegistrationRuleCodes.CreditMax) is not null
                 ? facts.Rules.Int(AcademicRuleCodes.LastSemesterExtraCredits)
                 : 0;
-        return (min, Math.Min(normalMax, lowMax ?? int.MaxValue) + extra);
+        return (NeedsLessThan(min, facts) ? 0 : min, Math.Min(normalMax, lowMax ?? int.MaxValue) + extra);
     }
 
     /// <summary>The limit that applies without the exception of the last semester.</summary>
     internal static int NormalMax(RegistrationFacts facts) =>
         Of(facts with { Overrides = [] }).Max;
+
+    /// <summary>
+    /// A student in the last term may take what is left, however little, so that graduation is not delayed. The
+    /// college decided this; Art. 14 has no such exception. An awaited course counts as passed, whatever its result
+    /// is, so that the limit does not reveal it.
+    /// </summary>
+    private static bool NeedsLessThan(int min, RegistrationFacts facts)
+    {
+        if (min == 0)
+        {
+            return false;
+        }
+
+        var hoped = facts.PassedCourseIds.Union(facts.AwaitedCourseIds).ToHashSet();
+        var progress = GraduationProgress.Of(facts.Curriculum, hoped, facts.Rules);
+        return progress.RequiredCredits - progress.EarnedCredits < min;
+    }
 
     private static (int Min, int NormalMax, int? LowMax) Parts(RegistrationFacts facts)
     {

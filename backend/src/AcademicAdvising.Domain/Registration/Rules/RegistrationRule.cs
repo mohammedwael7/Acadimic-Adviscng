@@ -18,12 +18,14 @@ internal abstract class RegistrationRule(string code)
 
     /// <summary>
     /// A refusal that follows from the results of some courses. While one of them is not published, the student
-    /// only learns that the course is not available.
+    /// only learns that the course is already registered, or not available when the result is of another course.
     /// </summary>
     protected RuleFinding FailBecauseOf(
         IEnumerable<int> resultsOf, RegistrationFacts facts, string message, int courseId) =>
-        resultsOf.Any(facts.AwaitedCourseIds.Contains)
-            ? new(RegistrationRuleCodes.NotAvailableNow, ValidationSeverity.Fail,
-                $"المقرر {facts.CodeOf(courseId)} غير متاح للتسجيل حاليًا", courseId)
-            : Fail(message, courseId);
+        !resultsOf.Any(facts.AwaitedCourseIds.Contains) ? Fail(message, courseId)
+            : facts.AwaitedCourseIds.Contains(courseId)
+                ? new(RegistrationRuleCodes.AlreadyRegistered, ValidationSeverity.Fail,
+                    $"المقرر {facts.CodeOf(courseId)} مسجل بالفعل", courseId)
+                : new(RegistrationRuleCodes.NotAvailableNow, ValidationSeverity.Fail,
+                    $"المقرر {facts.CodeOf(courseId)} غير متاح للتسجيل حاليًا", courseId);
 }

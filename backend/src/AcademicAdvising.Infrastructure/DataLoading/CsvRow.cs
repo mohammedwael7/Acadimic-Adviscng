@@ -80,16 +80,23 @@ internal sealed class CsvRow(
     }
 
     /// <summary>The offset is required, because a time without one would be saved two or three hours wrong.</summary>
-    public DateTime Time(string column)
+    public DateTime Time(string column) => OptionalTime(column) ?? Missing<DateTime>(column);
+
+    public DateTime? OptionalTime(string column)
     {
+        if (Optional(column) is not { } text)
+        {
+            return null;
+        }
+
         if (DateTimeOffset.TryParseExact(
-            Text(column), "yyyy-MM-dd'T'HH:mmzzz", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+            text, "yyyy-MM-dd'T'HH:mmzzz", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
         {
             return time.UtcDateTime;
         }
 
         Error($"{column} must be a time with its offset, such as 2026-09-20T08:00+03:00.");
-        return default;
+        return default(DateTime);
     }
 
     /// <summary>A semester is written as its year and term, such as "2026/2027 First".</summary>
