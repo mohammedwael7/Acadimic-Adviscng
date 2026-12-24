@@ -1,0 +1,523 @@
+/* The number in the hero counts up with the cells. Without support it shows the total at once. */
+@property --landing-count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 146;
+}
+
+.landing {
+  background: var(--bg-surface);
+  overflow-x: clip;
+}
+.landing-width {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--space-32);
+}
+.landing-section {
+  padding-block: 96px;
+  scroll-margin-top: 72px;
+}
+.landing h2 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--primary);
+}
+
+/* Header */
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--primary-dark);
+  color: var(--text-inverse);
+}
+.landing-header > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-32);
+  height: 72px;
+}
+.landing-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-inline-end: auto;
+}
+.landing-brand img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  /* The file has a wide empty margin. */
+  transform: scale(1.4);
+}
+.landing-brand strong {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.landing-brand p {
+  font-size: 12px;
+  color: var(--text-inverse-muted);
+  white-space: nowrap;
+}
+.landing-header nav {
+  display: flex;
+  gap: var(--space-24);
+}
+.landing-header nav a {
+  padding-block: var(--space-8);
+  color: var(--text-inverse-muted);
+  text-decoration: none;
+}
+.landing-header nav a:hover {
+  color: var(--text-inverse);
+}
+.landing :is(.landing-header, .landing-hero, .landing-end) :is(a, button):focus-visible {
+  outline-color: var(--text-inverse);
+}
+/* --primary turns light in the dark theme, and the amber button needs dark text on both. */
+.landing .btn-accent {
+  color: #023457;
+}
+
+/* The arrow of the icon points right, and forward is left here. */
+.landing .lucide-log-in {
+  transform: scaleX(-1);
+}
+
+/* Hero */
+.landing-hero {
+  background: var(--primary-dark);
+  color: var(--text-inverse);
+}
+.landing-hero > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-48);
+  min-height: min(calc(100svh - 72px), 760px);
+  padding-block: var(--space-40) 64px;
+}
+.landing-hero h1 {
+  max-width: 11em;
+  font-size: clamp(36px, 5.2vw, 68px);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.landing-hero-text > p {
+  max-width: 34em;
+  margin-block: var(--space-20) var(--space-32);
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--text-inverse-muted);
+}
+.landing-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+.landing-hero-actions .btn,
+.landing-end .btn {
+  height: 52px;
+  padding-inline: var(--space-32);
+  font-size: 16px;
+}
+.landing-btn-ghost {
+  border-color: var(--text-inverse-muted);
+  color: var(--text-inverse);
+}
+.landing-btn-ghost:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+/* The hours of the degree */
+.hours {
+  --cell: clamp(17px, 1.75vw, 23px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+}
+.hours-arch {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 5px;
+}
+.hours-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+.hour {
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 5px;
+  transition: opacity 0.25s;
+}
+.hour-UNIV {
+  background: #2c7fb8;
+}
+.hour-COLL {
+  background: #7fb8dc;
+}
+.hour-MAJOR {
+  background: #e3eff7;
+}
+.hour-last {
+  position: relative;
+  background: var(--accent);
+}
+.hour-last svg {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  width: 34px;
+  height: 34px;
+  color: var(--accent);
+}
+.hours figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+.hours-total {
+  font-size: 18px;
+  font-weight: 700;
+}
+.hours-total b {
+  display: inline-block;
+  min-width: 2em;
+  text-align: end;
+  font-size: 32px;
+  line-height: 1.3;
+  counter-reset: hours var(--landing-count);
+}
+.hours-total b::before {
+  content: counter(hours);
+}
+.hours ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-20);
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-inverse-muted);
+}
+.hours li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  cursor: default;
+}
+.hours li i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.hours li b {
+  color: var(--text-inverse);
+}
+.hours:has(.hours-key-UNIV:hover) .hour:not(.hour-UNIV),
+.hours:has(.hours-key-COLL:hover) .hour:not(.hour-COLL),
+.hours:has(.hours-key-MAJOR:hover) .hour:not(.hour-MAJOR) {
+  opacity: 0.15;
+}
+
+/* Goal */
+.landing-goal {
+  padding-block: 120px;
+}
+.landing-goal p {
+  padding-inline-end: max(var(--space-32), 16%);
+  font-size: clamp(24px, 3.6vw, 42px);
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--primary);
+}
+
+/* Roles */
+.landing-roles {
+  background: var(--bg-page);
+}
+.landing-roles ul {
+  margin-top: var(--space-32);
+  list-style: none;
+}
+.landing-roles li {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: var(--space-24);
+  padding-block: var(--space-32);
+  border-top: 1px solid var(--border-default);
+}
+.landing-roles h3 {
+  font-size: 22px;
+  color: var(--primary);
+}
+.landing-roles p {
+  max-width: 34em;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+.landing-roles li > :last-child {
+  justify-self: end;
+}
+.landing-roles .is-later h3 {
+  font-size: 18px;
+  color: var(--text-secondary);
+}
+
+/* Features */
+.landing-features-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-bottom: var(--space-32);
+}
+.landing-features .tabs button {
+  height: 44px;
+  padding-inline: var(--space-24);
+  font-size: 15px;
+}
+.landing-explorer {
+  position: relative;
+  min-height: 560px;
+  padding-inline-end: calc(50% + var(--space-24));
+}
+.landing-feature > button {
+  scroll-margin-block: 88px 16px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  width: 100%;
+  padding: var(--space-12) var(--space-16);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.landing-feature > button:hover {
+  background: var(--bg-muted);
+}
+.landing-feature > button[aria-expanded="true"] {
+  background: var(--primary-subtle);
+}
+.landing-feature .tile-icon {
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.landing-feature > button[aria-expanded="true"] .tile-icon {
+  background: var(--accent);
+  color: #023457;
+}
+.landing-feature button strong {
+  display: block;
+  font-size: 16px;
+  color: var(--primary);
+}
+.landing-feature button strong + span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+.landing-preview {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-12);
+  padding: var(--space-40);
+  border-radius: var(--radius-xl);
+  background: var(--bg-page);
+}
+.landing-preview .card h2 {
+  font-size: 20px;
+}
+.landing-preview .tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.landing-preview .steps {
+  flex-direction: column;
+}
+.landing-preview > small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* The way in */
+.landing-end {
+  background:
+    linear-gradient(rgb(1 30 54 / 82%), rgb(1 30 54 / 82%)),
+    var(--photo) center / cover;
+  color: var(--text-inverse);
+}
+.landing-end > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding-block: 112px;
+}
+.landing-end h2 {
+  color: inherit;
+}
+.landing-end p {
+  margin-bottom: var(--space-16);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+@media (max-width: 992px) {
+  .landing-width {
+    padding-inline: var(--space-16);
+  }
+  .landing-section {
+    padding-block: 64px;
+  }
+  .landing-goal p {
+    padding-inline-end: var(--space-16);
+  }
+  .landing-header nav {
+    display: none;
+  }
+  .landing-hero > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 72px;
+    min-height: 0;
+  }
+  .landing-roles li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+    padding-block: var(--space-24);
+  }
+  .landing-roles li > :last-child {
+    justify-self: start;
+  }
+  /* The preview opens under its own feature. */
+  .landing-explorer {
+    min-height: 0;
+    padding: 0;
+  }
+  .landing-preview {
+    position: static;
+    width: auto;
+    margin-block: var(--space-8) var(--space-16);
+    padding: var(--space-16);
+    border-radius: var(--radius-lg);
+  }
+  .landing-end > div {
+    padding-block: 72px;
+  }
+}
+@media (max-width: 480px) {
+  .landing-header > div {
+    gap: var(--space-12);
+  }
+  .landing-header .btn {
+    padding-inline: var(--space-12);
+    font-size: 13px;
+  }
+  .landing-hero-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Motion: the degree fills once on load, the goal is lit by scrolling, and a preview answers its button. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) {
+    scroll-behavior: smooth;
+  }
+  .hour {
+    animation: hour-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
+    animation-delay: calc(0.3s + var(--hour) * 14ms);
+  }
+  .hour-last svg {
+    animation: cap-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.4) 2.6s backwards;
+  }
+  .hours-total b {
+    animation: hours-count 2.2s linear 0.3s backwards;
+  }
+  .landing-preview {
+    animation: preview-in 0.35s ease-out;
+  }
+  .landing-preview :is(.rows, .choices, .steps) > li {
+    animation: row-in 0.4s ease-out backwards;
+  }
+  .landing-preview li:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .landing-preview li:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .landing-preview li:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  .landing-preview .progress-track > div {
+    animation: bar-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  @supports (animation-timeline: view()) {
+    .landing-goal {
+      view-timeline: --goal block;
+    }
+    .landing-goal span {
+      animation: word-in linear both;
+      animation-timeline: --goal;
+      animation-range: cover calc(18% + var(--word) * 1%) cover calc(26% + var(--word) * 1%);
+    }
+  }
+}
+@keyframes hour-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.4);
+  }
+}
+@keyframes cap-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) rotate(-20deg);
+  }
+}
+@keyframes hours-count {
+  from {
+    --landing-count: 0;
+  }
+}
+@keyframes preview-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+@keyframes bar-in {
+  from {
+    width: 0;
+  }
+}
+@keyframes word-in {
+  from {
+    opacity: 0.18;
+  }
+}

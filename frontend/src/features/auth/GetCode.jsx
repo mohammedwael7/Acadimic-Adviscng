@@ -52,7 +52,7 @@ function GetCode() {
       <div className="getcode-main">
         <header className="getcode-header">
           <img src={logo} alt="جامعة الزقازيق" className="getcode-logo" />
-          <Link to="/" className="getcode-back">
+          <Link to="/login" className="getcode-back">
             <ArrowRight size={16} /> رجوع لتسجيل الدخول
           </Link>
         </header>

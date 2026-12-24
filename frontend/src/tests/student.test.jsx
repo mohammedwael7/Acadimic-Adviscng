@@ -459,7 +459,7 @@ describe("settings", () => {
     const dialog = screen.getByRole("dialog", { name: "تسجيل الخروج" });
     expect(dialog).toHaveTextContent("ستبقى مسودة التسجيل محفوظة");
     await press(user, "تأكيد تسجيل الخروج", within(dialog));
-    await waitFor(() => expect(address()).toBe("/"));
+    await waitFor(() => expect(address()).toBe("/login"));
     expect(session.read()).toBeNull();
   });
 });

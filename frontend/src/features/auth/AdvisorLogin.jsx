@@ -89,7 +89,7 @@ function AdvisorLogin() {
               {busy ? "جاري الدخول..." : "تسجيل الدخول"}
             </button>
 
-            <Link to="/" className="btn btn-outline login-submit login-alt">
+            <Link to="/login" className="btn btn-outline login-submit login-alt">
               تسجيل الدخول كطالب
             </Link>
           </form>

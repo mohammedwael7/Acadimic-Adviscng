@@ -56,6 +56,7 @@ What both portals use lives in `shared`.
 | --- | --- |
 | `src/app` | `App.jsx` (every route), `routes/` (the guard and each role's first screen) |
 | `src/features/auth` | Sign-in of both roles, the code, password reset and change, `AuthContext`, `authService.js` |
+| `src/features/landing` | The public first page (`/`). Its button opens the student login at `/login`. A new screen is added to `features.js` and `FeaturePreview.jsx` |
 | `src/features/student` | The student portal: its layout and menu, then one folder per feature (`dashboard`, `profile`, `study-plan`, `streaming`, `courses`, `registration`, `transcript`, `advising`, `risks`, `settings`) |
 | `src/features/advisor` | The advisor portal: its layout, menu and `advisorService.js`, then `dashboard`, `students` (the student's file and the improvement plan), `meetings`, `notifications`, `settings` |
 | `src/shared/api` | `client.js` (address, token, renewal), `session.js`, `errors.js` (one `ApiError` for every failure) |
