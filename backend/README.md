@@ -294,6 +294,7 @@ The other side is told through `INotifier`, in the application and by email.
 
 | Endpoint under `/api/v1` | Answers |
 | --- | --- |
+| `GET students/{student}/dashboard` | The first page: figures, last results, advisor, registration, active risks, next meeting and the five latest notifications. |
 | `GET students/{student}/profile` | Personal and academic data, the advisor, and the progress towards graduation. |
 | `GET students/{student}/progress` | The hours of each requirement category. |
 | `GET students/{student}/transcript` | Every semester and attempt, with the grades and averages. |
@@ -313,6 +314,10 @@ show the department's hours. In `prerequisites` every group is needed, and one c
 
 `{student}` is an id or `me`. The student and the current advisor get the same answer, except that `nationalId` is null
 for the advisor: together with the student code it opens the student's account.
+
+The dashboard asks the same parts as the pages behind it, so the numbers agree. `registration.state` is `Closed`,
+`NotStarted`, `Draft` or `Registered`, with the student's own limits of hours while a period is open. `courses` is the
+semester as it will be once the draft is confirmed. `notifications` is null for the advisor, because they are personal.
 
 A result that is not published looks like a course without a result. Only `StudentRecordReader` turns enrollments and
 summaries into an answer, and it removes what `GradePublications` does not show. Use it for every new endpoint about

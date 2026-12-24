@@ -6,7 +6,9 @@ namespace AcademicAdvising.Application.Advising;
 /// <param name="StudentId">Only this student.</param>
 /// <param name="AdvisorUserId">Only what this advisor handles for students who are still theirs.</param>
 /// <param name="Status">Only this status.</param>
-public sealed record MeetingFilter(int? StudentId, int? AdvisorUserId, MeetingStatus? Status);
+/// <param name="From">Only meetings at this time or later. Null adds those without a time.</param>
+public sealed record MeetingFilter(
+    int? StudentId, int? AdvisorUserId, MeetingStatus? Status, DateTime? From = null);
 
 /// <param name="StudentId">Whose notes.</param>
 /// <param name="VisibleToStudentOnly">Leaves the advisor's private notes out.</param>

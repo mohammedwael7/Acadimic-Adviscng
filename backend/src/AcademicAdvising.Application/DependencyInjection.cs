@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<RegistrationContext>();
         services.AddScoped<PeriodViewer>();
         services.AddScoped<RequestEditor>();
+        services.AddScoped<RegistrationOverviewReader>();
         services.AddScoped<RegistrationJournal>();
         services.AddScoped<SystemPlan>();
         services.AddScoped<PlanAccess>();

@@ -60,6 +60,11 @@ internal sealed class MeetingRepository(AppDbContext context, IRequestContext re
             meetings = meetings.Where(m => m.Status == status);
         }
 
+        if (filter.From is { } from)
+        {
+            meetings = meetings.Where(m => m.ScheduledAt >= from);
+        }
+
         var total = await meetings.CountAsync(cancellationToken);
         var ordered = filter.Status == MeetingStatus.Scheduled
             ? meetings.OrderBy(m => m.ScheduledAt).ThenBy(m => m.MeetingId)
