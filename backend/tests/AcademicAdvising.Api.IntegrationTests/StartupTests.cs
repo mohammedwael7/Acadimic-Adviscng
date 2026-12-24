@@ -1,6 +1,7 @@
 using System.Net;
 using AcademicAdvising.Api.IntegrationTests.Support;
 using AcademicAdvising.Application.Advising;
+using AcademicAdvising.Application.Advisors;
 using AcademicAdvising.Application.Catalog;
 using AcademicAdvising.Application.Common.Jobs;
 using AcademicAdvising.Application.Common.Persistence;
@@ -78,6 +79,7 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(IEmailSender))]
     [InlineData(typeof(ICatalogRepository))]
     [InlineData(typeof(IStudentFileRepository))]
+    [InlineData(typeof(IAdvisorRepository))]
     public void Every_port_has_an_implementation(Type port)
     {
         using var scope = Host("Development", "Server=unused").Services.CreateScope();

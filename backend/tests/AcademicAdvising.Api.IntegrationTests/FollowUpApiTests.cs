@@ -76,7 +76,7 @@ public sealed class FollowUpApiTests(SqlServerFixture sql) : AuthTest(sql)
     }
 
     [Fact]
-    public async Task A_low_cgpa_warning_reaches_the_student_only_after_the_cgpa_is_published()
+    public async Task A_low_cgpa_warning_is_shown_only_after_the_cgpa_is_published()
     {
         var (student, advisor) = (await StudentAsync(), await AdvisorAsync());
         await AssignAsync(student, advisor);
@@ -97,11 +97,15 @@ public sealed class FollowUpApiTests(SqlServerFixture sql) : AuthTest(sql)
         var own = (await SessionAsync(LoginAsync(student))).AccessToken;
         var staff = (await SessionAsync(LoginAsync(advisor.User))).AccessToken;
 
-        var manual = Assert.Single(await ListAsync("warnings?studentId=me", own));
-        Assert.Equal(("Other", "", "False"),
-            (Text(manual, "reason"), Text(manual, "cgpaAtIssue"), Text(manual, "issuedBySystem")));
-        Assert.Equal(["0.87", "0.87"], (await ListAsync($"warnings?studentId={student.StudentId}", staff))
-            .Select(w => Text(w, "cgpaAtIssue")));
+        // The advisor sees published results only, like the student.
+        (string Path, string Token)[] readers =
+            [("warnings?studentId=me", own), ($"warnings?studentId={student.StudentId}", staff)];
+        foreach (var (path, token) in readers)
+        {
+            var manual = Assert.Single(await ListAsync(path, token));
+            Assert.Equal(("Other", "", "False"),
+                (Text(manual, "reason"), Text(manual, "cgpaAtIssue"), Text(manual, "issuedBySystem")));
+        }
 
         await DbAsync(async db =>
         {
@@ -111,8 +115,11 @@ public sealed class FollowUpApiTests(SqlServerFixture sql) : AuthTest(sql)
             return await db.SaveChangesAsync(Token);
         });
 
-        Assert.Equal([("Other", "0.87"), ("LowCgpa", "0.87")], (await ListAsync("warnings?studentId=me", own))
-            .Select(w => (Text(w, "reason"), Text(w, "cgpaAtIssue"))));
+        foreach (var (path, token) in readers)
+        {
+            Assert.Equal([("Other", "0.87"), ("LowCgpa", "0.87")], (await ListAsync(path, token))
+                .Select(w => (Text(w, "reason"), Text(w, "cgpaAtIssue"))));
+        }
     }
 }
 
