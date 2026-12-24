@@ -30,7 +30,10 @@ and `../level1` holds Level 1. The tests compare both folders with this one.
 ## What `../programs` does differently
 
 - Hours that the regulations do not print are 0 there, because the loader needs a number. Here they are empty.
-- A prerequisite code that is not a course of the regulations is in `UnknownPrerequisites`.
+- A prerequisite is left out when no course of it is in the student's plan, or when the regulations never define it. The
+  project owner decided this on 2026-12-24: the course was probably removed and the old condition stayed behind. It is
+  not a text of the regulations. The 17 cases are `PREREQUISITE_NOT_IN_PLAN` and `PREREQUISITE_UNKNOWN` in
+  `known-issues.csv`, with the page of each, and `ProgramFileTests` keeps the two folders in step.
 - `SourcePage`, `TitleInPlan`, `TrainingHours` and the prerequisites of the department tables are only here.
 
 ## Change a value

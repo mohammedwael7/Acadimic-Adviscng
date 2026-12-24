@@ -41,12 +41,9 @@ public sealed class ProgramFileTests
     {
         var names = Curriculum.Groups.ToDictionary(g => (g.Plan, g.Key), g => g.Name);
         Equal(
-            Curriculum.PlanCourses.Where(c => IsProgram(c.Plan)).Select(c =>
-            {
-                var all = Curriculum.Parse(c.Prerequisites).ToLookup(any => any.All(Curriculum.ByKey.ContainsKey));
-                return Row(c.Plan, 1, c.Course, c.Category, c.Group == "" ? "" : names[(c.Plan, c.Group)], c.Level, c.Term,
-                    c.Credits, Join(all[true].Select(any => any.Select(code => KeyIn(c.Plan, code)))), Join(all[false]));
-            }),
+            Curriculum.PlanCourses.Where(c => IsProgram(c.Plan)).Select(c => Row(
+                c.Plan, 1, c.Course, c.Category, c.Group == "" ? "" : names[(c.Plan, c.Group)], c.Level, c.Term, c.Credits,
+                string.Join(';', Reachable(c).Select(any => string.Join('|', any))), "")),
             File("plan-courses.csv", "Owner", "Version", "CourseCode", "Category", "Group", "Level", "Term", "CreditHours",
                 "Prerequisites", "UnknownPrerequisites"));
     }
@@ -55,8 +52,36 @@ public sealed class ProgramFileTests
     private static string KeyIn(string plan, string code) =>
         Curriculum.ByKey.ContainsKey($"{code}@{plan}") ? $"{code}@{plan}" : code;
 
-    private static string Join(IEnumerable<IEnumerable<string>> all) =>
-        string.Join(';', all.Select(any => string.Join('|', any)));
+    /// <summary>
+    /// The prerequisites that count. The project owner decided on 2026-12-24 that one without any course in the
+    /// student's plan is cancelled, because the course was probably removed and the old condition stayed behind.
+    /// </summary>
+    private static IEnumerable<string[]> Reachable(PlanCourseRow course)
+    {
+        var plans = Curriculum.Paths.Where(p => p.Program == course.Plan).Select(p => p.Division).Append(course.Plan);
+        var offered = plans.SelectMany(Curriculum.Of).Select(c => c.Course).ToHashSet();
+        return Curriculum.Parse(course.Prerequisites)
+            .Select(any => any.Select(code => KeyIn(course.Plan, code)).ToArray()).Where(any => any.Any(offered.Contains));
+    }
+
+    /// <summary>Every cancelled prerequisite is on the list of contradictions, and nothing else is cancelled.</summary>
+    [Fact]
+    [Trait("Task", "T09.5")]
+    public void Only_prerequisites_that_no_plan_offers_are_cancelled()
+    {
+        var cancelled = Curriculum.PlanCourses.Where(c => IsProgram(c.Plan)).SelectMany(c =>
+            Curriculum.Parse(c.Prerequisites).Select(any => any.Select(code => KeyIn(c.Plan, code)).ToArray())
+                .Where(any => !Reachable(c).Any(any.SequenceEqual))
+                .SelectMany(any => any.Select(code => $"{c.Plan},{c.Course},{code}")));
+        string[] types = ["PREREQUISITE_NOT_IN_PLAN,", "PREREQUISITE_UNKNOWN,"];
+
+        Equal(
+            from issue in Curriculum.KnownIssues
+            from type in types
+            where issue.StartsWith(type) && !issue.StartsWith(type + ',')
+            select issue[type.Length..],
+            cancelled);
+    }
 
     private static bool IsProgram(string plan) => Programs.Any(p => p.Code == plan);
 

@@ -15,22 +15,6 @@ namespace AcademicAdvising.SeedData.Tests;
 [Trait("Gate", "T09")]
 public sealed class RecommendedPlanTests
 {
-    /// <summary>
-    /// What nobody can register, because the regulations require a course that the plan does not have
-    /// (known-issues.csv, PREREQUISITE_NOT_IN_PLAN). When the faculty corrects a plan, its line goes away.
-    /// </summary>
-    private static readonly Dictionary<string, string[]> Blocked = new()
-    {
-        ["ج"] = ["ج 419", "ج 412"],
-        ["كح"] = ["اختياري المستوى الرابع - الفصل الأول"],
-        [@"ك\س"] = ["ك 445"],
-        ["تح"] = ["ك 414"],
-        [@"ن\ك"] = ["ن 362"],
-        ["أم"] = ["ن 389@أم"],
-        ["ب"] = ["ن 363"],
-        [@"ش\ك"] = ["ح 464"],
-    };
-
     private static readonly RuleSet Rules = new(
     [
         Rule(AcademicRuleCodes.MinCreditLoad, RuleValueType.Int, "14"),
@@ -96,7 +80,7 @@ public sealed class RecommendedPlanTests
             }
         }
 
-        Assert.Equal(Blocked.GetValueOrDefault(program, []), missing);
+        Assert.Empty(missing);
 
         CurriculumGroup? GroupOf(Row row) =>
             groups.Where(g => (g.Owner, g.Name) == (row.Owner, row.Group)).Select(g => g.Group).SingleOrDefault();

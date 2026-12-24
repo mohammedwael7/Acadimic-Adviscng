@@ -38,8 +38,9 @@ those are the ones that count for the student.
 
 - `CreditHours`: the hours in this plan.
 - `Prerequisites`: `a;b` needs both courses, and `a|b` needs one of them.
-- `UnknownPrerequisites`: codes that the plan prints and the regulations never define. They are stored to be shown, and
-  they cannot be checked until the faculty says what they mean.
+- `UnknownPrerequisites`: codes that the plan prints and the regulations never define. They are stored to be shown,
+  and nobody can check them. No program uses the column now: such a prerequisite is cancelled, like one that is not in the
+  student's plan (`curriculum/README.md`).
 
 The regulations also print some codes for two different courses. The second one is written `ج 221@ب`, with the code of
 its program, in every file. The part after `@` is ours: students see only `ج 221`.

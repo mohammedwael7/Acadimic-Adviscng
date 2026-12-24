@@ -178,7 +178,7 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
   other one gets 409 `DRAFT_HELD_BY_OTHER`.
 - Hours and prerequisites come from the student's own plan. One course of each prerequisite group is enough. A code that
   the regulations never define gives a `PREREQ` warning, which does not block. A prerequisite outside the plan blocks, and
-  the message names it.
+  the message names it. The program files have none: such prerequisites are cancelled (`data/curriculum/README.md`).
 - The rules use every recorded result, but a reason never reveals one that is not published. The course then has the
   code `NOT_AVAILABLE_NOW` and a general message, and the answer leaves out the passed rules that are about results.
 - To change a draft from another feature, use `RequestEditor.ChangeAsync`. It checks the scope, the owner and the version.
@@ -195,8 +195,8 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
 - `SystemPlan` compares the stored plan with the rules on every read. Only a difference stores a new set, and the old one
   becomes `Superseded`. Nothing has to be scheduled. A running semester without an open period keeps its last plan.
 - Unpublished results are ignored, because a suggestion to repeat a course would reveal them.
-- `RecommendedPlanTests` follows the plan through all 28 real programs. Its `Blocked` list names what nobody can register
-  because the regulations require a course outside the plan.
+- `RecommendedPlanTests` follows the plan through all 28 real programs. Every required
+  course and choice must be done in its term.
 
 ## Errors and logs
 
