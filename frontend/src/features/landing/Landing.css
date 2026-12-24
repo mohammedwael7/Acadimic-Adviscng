@@ -444,33 +444,40 @@
   html:has(.landing) {
     scroll-behavior: smooth;
   }
-  .hour {
-    animation: hour-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
-    animation-delay: calc(0.3s + var(--hour) * 14ms);
+  /* One clock for all three: an hour lands every --step, the number counts it as it lands, and the cap closes. */
+  .hours {
+    --step: 24ms;
+    --start: 0.4s;
+    --land: 0.5s;
   }
-  .hour-last svg {
-    animation: cap-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.4) 2.6s backwards;
+  .hour {
+    animation: hour-in var(--land) cubic-bezier(0.25, 0.8, 0.35, 1) backwards;
+    animation-delay: calc(var(--start) + var(--hour) * var(--step));
   }
   .hours-total b {
-    animation: hours-count 2.2s linear 0.3s backwards;
+    animation: hours-count calc(146 * var(--step)) linear calc(var(--start) + var(--land) / 4) backwards;
+  }
+  .hour-last svg {
+    animation: cap-in 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) calc(var(--start) + 146 * var(--step) + var(--land) / 2)
+      backwards;
   }
   .landing-preview {
-    animation: preview-in 0.35s ease-out;
+    animation: preview-in 0.45s ease-out;
   }
   .landing-preview :is(.rows, .choices, .steps) > li {
-    animation: row-in 0.4s ease-out backwards;
+    animation: row-in 0.55s ease-out backwards;
   }
   .landing-preview li:nth-child(2) {
-    animation-delay: 0.08s;
+    animation-delay: 0.12s;
   }
   .landing-preview li:nth-child(3) {
-    animation-delay: 0.16s;
-  }
-  .landing-preview li:nth-child(4) {
     animation-delay: 0.24s;
   }
+  .landing-preview li:nth-child(4) {
+    animation-delay: 0.36s;
+  }
   .landing-preview .progress-track > div {
-    animation: bar-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation: bar-in 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
   @supports (animation-timeline: view()) {
     .landing-goal {
