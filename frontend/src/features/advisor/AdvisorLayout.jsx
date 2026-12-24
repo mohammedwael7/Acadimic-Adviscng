@@ -9,8 +9,7 @@ const AdvisorLayout = () => (
     portal="بوابة المرشد"
     sub="مرشد أكاديمي"
     search={SEARCH}
-    notificationsPath="/advisor/notifications"
-    withLogout
+    notificationsPath="/advisor/settings?section=notifications"
     tone="portal-advisor"
   />
 );

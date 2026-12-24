@@ -314,8 +314,22 @@ describe("meetings", () => {
 });
 
 describe("notifications and settings", () => {
+  test("the sidebar has no notifications item, and the old address opens them in the settings", async () => {
+    await open("/advisor/notifications");
+    expect(await screen.findByRole("tab", { name: /مركز الإشعارات/ })).toHaveAttribute("aria-selected", "true");
+    expect(address()).toBe("/advisor/settings?section=notifications");
+    const menu = screen.getByRole("navigation", { name: "القائمة الرئيسية" });
+    expect(within(menu).queryByRole("link", { name: "الإشعارات" })).not.toBeInTheDocument();
+    expect(within(menu).getAllByRole("link").map((l) => l.textContent)).toEqual([
+      "الرئيسية",
+      "الطلاب",
+      "اللقاءات",
+      "الإعدادات",
+    ]);
+  });
+
   test("a notification opens its subject and becomes read", async () => {
-    const user = await open("/advisor/notifications");
+    const user = await open("/advisor/settings?section=notifications");
     await user.click(await screen.findByRole("tab", { name: "غير المقروءة" }));
     const item = (await screen.findByText("طلب لقاء جديد")).closest("li");
     await press(user, "عرض التفاصيل", within(item));
@@ -323,8 +337,30 @@ describe("notifications and settings", () => {
     expect(db.notifications[101][1].isRead).toBe(true);
   });
 
+  test("a streaming notification opens its dialog on the same page", async () => {
+    const user = await open("/advisor/settings?section=notifications");
+    const item = (await screen.findByText(/حالة تشعيب/)).closest("li");
+    await press(user, "عرض التفاصيل", within(item));
+    const box = await dialog("توجيه الطالب بخصوص التشعيب");
+    expect(await within(box).findByText("عمر طارق سالم")).toBeVisible();
+    await press(user, "إلغاء", within(box));
+    expect(address()).toBe("/advisor/settings?section=notifications");
+  });
+
+  test("keeps the display preferences", async () => {
+    const user = await open("/advisor/settings?section=preferences");
+    await user.click(await screen.findByRole("radio", { name: "داكن" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    await press(user, "حفظ التفضيلات");
+    expect(await screen.findByText("تم حفظ إعدادات العرض")).toBeVisible();
+    expect(JSON.parse(localStorage.getItem("aams-display")).theme).toBe("dark");
+    await user.click(screen.getByRole("radio", { name: "فاتح" }));
+    await press(user, "حفظ التفضيلات");
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
   test("marks everything as read", async () => {
-    const user = await open("/advisor/notifications");
+    const user = await open("/advisor/settings?section=notifications");
     await user.click(await screen.findByRole("button", { name: "تحديد الكل كمقروء" }));
     expect(await screen.findByText("0 غير مقروءة")).toBeVisible();
   });
@@ -349,9 +385,9 @@ describe("notifications and settings", () => {
     expect(await screen.findByText("تم تغيير كلمة المرور")).toBeVisible();
   });
 
-  test("signs out from the sidebar", async () => {
-    const user = await open("/advisor/dashboard");
-    await heading("لوحة التحكم");
+  test("signs out from the settings", async () => {
+    const user = await open("/advisor/settings");
+    await heading("الإعدادات");
     await press(user, "تسجيل الخروج");
     await press(user, "تأكيد تسجيل الخروج", within(await dialog("تسجيل الخروج")));
     await waitFor(() => expect(address()).toBe("/advisor/login"));
