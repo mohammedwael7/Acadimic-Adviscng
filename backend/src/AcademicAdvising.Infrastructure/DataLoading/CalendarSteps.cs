@@ -139,16 +139,24 @@ internal sealed class RegistrationPeriodStep : IImportStep
         new("registration-periods.csv", "Semester", "Type", "OpensAt", "ClosesAt", "State");
 
     private sealed record Row(
-        CsvRow Csv, SemesterKey Semester, PeriodType Type, DateTime Opens, DateTime Closes, PeriodState State);
+        CsvRow Csv, SemesterKey Semester, PeriodType Type, DateTime? Opens, DateTime? Closes, PeriodState State);
 
     public IReadOnlyList<CsvFile> Files => [File];
 
     public Func<CancellationToken, Task> Prepare(ImportSession session, IReadOnlyDictionary<string, List<CsvRow>> rows)
     {
-        var parsed = rows[File.Name].Select(r => new Row(
-            r, r.Semester("Semester"), r.Choice<PeriodType>("Type"), r.Time("OpensAt"), r.Time("ClosesAt"),
-            r.Choice<PeriodState>("State"))).ToList();
+        var parsed = rows[File.Name].Select(Parse).ToList();
         return cancellationToken => ApplyAsync(session, parsed, cancellationToken);
+    }
+
+    /// <summary>The ordinary registration has a usual window. Any other period needs its own dates.</summary>
+    private static Row Parse(CsvRow row)
+    {
+        var type = row.Choice<PeriodType>("Type");
+        var isUsual = type == PeriodType.Regular
+            && row.Optional("OpensAt") is null && row.Optional("ClosesAt") is null;
+        return new(row, row.Semester("Semester"), type, isUsual ? null : row.Time("OpensAt"),
+            isUsual ? null : row.Time("ClosesAt"), row.Choice<PeriodState>("State"));
     }
 
     private static async Task ApplyAsync(ImportSession session, List<Row> rows, CancellationToken cancellationToken)
@@ -165,17 +173,19 @@ internal sealed class RegistrationPeriodStep : IImportStep
 
             Try(row.Csv, () =>
             {
+                var usual = RegistrationPeriod.UsualWindow(semester.StartDate);
+                var (opens, closes) = (row.Opens ?? usual.OpensAt, row.Closes ?? usual.ClosesAt);
                 var period = existing[(semester.SemesterId, row.Type)].MaxBy(p => p.ScheduledOpenAt);
                 var isNew = period is null;
                 if (period is null)
                 {
-                    period = new RegistrationPeriod(semester.SemesterId, row.Type, row.Opens, row.Closes);
+                    period = new RegistrationPeriod(semester.SemesterId, row.Type, opens, closes);
                     session.Db.Add(period);
                     session.Report(File.Name).Added++;
                 }
-                else if ((period.ScheduledOpenAt, period.ScheduledCloseAt) != (row.Opens, row.Closes))
+                else if ((period.ScheduledOpenAt, period.ScheduledCloseAt) != (opens, closes))
                 {
-                    period.Reschedule(row.Opens, row.Closes);
+                    period.Reschedule(opens, closes);
                 }
 
                 if (period.State > row.State)

@@ -60,7 +60,8 @@ public sealed class EligibleCoursesApiTests(SqlServerFixture sql) : Registration
 
         var before = await OkAsync(HttpMethod.Get, Path("me"), session);
 
-        Assert.Equal(["NOT_AVAILABLE_NOW"], Reasons(before, passed.CourseId));
+        Assert.Equal(["ALREADY_REGISTERED"], Reasons(before, passed.CourseId));
+        Assert.Equal(["ALREADY_REGISTERED"], Reasons(before, failed.CourseId));
         Assert.Equal(["NOT_AVAILABLE_NOW"], Reasons(before, next.CourseId));
 
         foreach (var semester in past)
@@ -71,16 +72,9 @@ public sealed class EligibleCoursesApiTests(SqlServerFixture sql) : Registration
         var after = await OkAsync(HttpMethod.Get, Path("me"), session);
 
         Assert.Equal(["ALREADY_PASSED"], Reasons(after, passed.CourseId));
+        Assert.Empty(Reasons(after, failed.CourseId));
         Assert.Equal(["PREREQ"], Reasons(after, next.CourseId));
     }
-
-    private Task PublishAsync(Semester semester, Student student) => DbAsync(async db =>
-    {
-        var publication = new GradePublication(semester.SemesterId, ResultType.Final);
-        publication.Publish(student.UserId, UtcNow);
-        db.Add(publication);
-        return await db.SaveChangesAsync(TestContext.Current.CancellationToken);
-    });
 
     [Fact]
     public async Task An_undefined_prerequisite_warns_and_the_course_stays_eligible()

@@ -114,6 +114,11 @@ public interface IRegistrationStore
     Task<IReadOnlyDictionary<int, int>> CountAttemptsAsync(
         int studentId, IReadOnlyCollection<int> courseIds, CancellationToken cancellationToken = default);
 
+    /// <summary>A period that can be changed and saved.</summary>
+    Task<RegistrationPeriod?> GetPeriodAsync(int periodId, CancellationToken cancellationToken = default);
+
+    void Add(RegistrationPeriod period);
+
     void Add(AuditLog entry);
 
     void Add(Notification notification);

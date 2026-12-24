@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<MeetingAccess>();
         services.AddScoped<INotifier, Notifier>();
         services.AddScoped<RegistrationContext>();
+        services.AddScoped<PeriodViewer>();
         services.AddScoped<RequestEditor>();
         services.AddScoped<RegistrationJournal>();
         services.AddScoped<SystemPlan>();

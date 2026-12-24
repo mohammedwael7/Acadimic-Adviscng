@@ -46,8 +46,8 @@ public static class RegistrationRules
 
     private static readonly RegistrationRule[] CourseRules =
     [
-        new DuplicateRule(), new OfferedRule(), new CapacityRule(), new InCurriculumRule(), new LevelRule(),
-        new AlreadyPassedRule(), new PrerequisiteRule(), new PrerequisiteSameTermRule(),
+        new DuplicateRule(), new AwaitedResultRule(), new OfferedRule(), new CapacityRule(), new InCurriculumRule(),
+        new LevelRule(), new AlreadyPassedRule(), new PrerequisiteRule(), new PrerequisiteSameTermRule(),
     ];
 
     private static readonly RegistrationRule[] ChoiceRules = [new ElectiveGroupRule(), new SummerEligibleRule()];
@@ -95,7 +95,8 @@ public static class RegistrationRules
     private static List<RuleFinding> WithoutHints(IEnumerable<RuleFinding> findings)
     {
         var all = findings.Distinct().ToList();
-        if (all.Exists(f => f.RuleCode == RegistrationRuleCodes.NotAvailableNow))
+        if (all.Exists(f => f.Severity == ValidationSeverity.Fail
+            && f.RuleCode is (RegistrationRuleCodes.AlreadyRegistered or RegistrationRuleCodes.NotAvailableNow)))
         {
             all.RemoveAll(f => f.Severity == ValidationSeverity.Pass && AboutResults.Contains(f.RuleCode));
         }

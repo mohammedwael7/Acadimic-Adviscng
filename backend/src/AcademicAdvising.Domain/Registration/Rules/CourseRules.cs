@@ -13,6 +13,17 @@ internal sealed class DuplicateRule() : RegistrationRule(RegistrationRuleCodes.D
         change.Repeated.Select(id => Fail($"المقرر {change.Facts.CodeOf(id)} مسجل بالفعل في هذا الفصل", id));
 }
 
+/// <summary>
+/// A course taken before waits for its published result, whatever it is. Only then can a failed course be taken
+/// again: opening it earlier would tell the student about the failure (BR-PUB-02, decided by the college).
+/// </summary>
+internal sealed class AwaitedResultRule() : RegistrationRule(RegistrationRuleCodes.AlreadyRegistered)
+{
+    public override IEnumerable<RuleFinding> Check(RegistrationChange change) =>
+        change.Added.Where(change.Facts.AwaitedCourseIds.Contains)
+            .Select(id => Awaiting(change.Facts, id));
+}
+
 internal sealed class OfferedRule() : RegistrationRule(RegistrationRuleCodes.Offered)
 {
     public override IEnumerable<RuleFinding> Check(RegistrationChange change) =>

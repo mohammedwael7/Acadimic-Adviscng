@@ -24,8 +24,14 @@ public static class RegistrationRuleCodes
     public const string NotRecommended = "NOT_RECOMMENDED";
 
     /// <summary>
-    /// Stands in for a reason that would reveal a result before the faculty publishes it (BR-PUB-02). It is not in
-    /// the Business Rules document yet.
+    /// Stands in for any reason that would reveal the course's own result before the faculty publishes it. It is
+    /// not in the Business Rules document yet.
+    /// </summary>
+    public const string AlreadyRegistered = "ALREADY_REGISTERED";
+
+    /// <summary>
+    /// Stands in for a reason that would reveal the result of another course before the faculty publishes it
+    /// (BR-PUB-02). It is not in the Business Rules document yet.
     /// </summary>
     public const string NotAvailableNow = "NOT_AVAILABLE_NOW";
 }
