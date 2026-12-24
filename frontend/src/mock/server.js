@@ -1,7 +1,8 @@
 import { AxiosError } from "axios";
 import { COURSES, PLAN, course, courseById } from "./catalog";
 import { NOW, db } from "./db";
-import { eligibleCourses, planOf, progressOf, validate, withCourse } from "./academics";
+import { eligibleCourses, progressOf, validate, withCourse } from "./academics";
+import { advisorAnswer, dashboardAnswer, profileAnswer, studyPlanAnswer, transcriptAnswer } from "./contract";
 
 /**
  * Stands in for the backend, at the network level: it answers the documented /api/v1 paths, with the documented
@@ -277,28 +278,7 @@ const routes = [
     "GET",
     "/students/:id/profile",
     ANY,
-    ({ student: s, user }) => ({
-      // Like the backend: null for the advisor, because with the code it opens the student's account.
-      studentId: s.studentId,
-      studentNumber: s.studentNumber,
-      fullName: s.fullName,
-      nationalId: user.role === "Student" ? s.nationalId : null,
-      universityEmail: s.universityEmail,
-      alternateEmail: s.alternateEmail,
-      phoneNumber: s.phoneNumber,
-      faculty: s.faculty,
-      department: s.department,
-      division: s.division,
-      program: s.program,
-      level: s.level,
-      semester: s.period.semester,
-      advisorName: db.advisor.fullName,
-      standing: s.warnings.some((w) => w.status === "Active") ? "Warning" : "Good",
-      isAtRisk: s.isAtRisk,
-      cgpa: s.cgpa,
-      earnedCredits: progressOf(s).totalEarned,
-      totalCredits: progressOf(s).totalRequired,
-    }),
+    ({ student, user }) => profileAnswer(student, db.advisor, user.role === "Student"),
   ],
   [
     "PUT",
@@ -308,13 +288,13 @@ const routes = [
       const s = studentFor(user, "me");
       s.phoneNumber = body.phoneNumber || null;
       s.alternateEmail = body.alternateEmail || null;
-      return null;
+      return { phoneNumber: s.phoneNumber, alternateEmail: s.alternateEmail };
     },
   ],
   ["GET", "/students/:id/progress", ANY, ({ student }) => progressOf(student)],
-  ["GET", "/students/:id/transcript", ANY, ({ student }) => student.transcript],
-  ["GET", "/students/:id/study-plan", ANY, ({ student }) => planOf(student)],
-  ["GET", "/students/:id/advisor", ANY, () => db.advisor],
+  ["GET", "/students/:id/transcript", ANY, ({ student }) => transcriptAnswer(student)],
+  ["GET", "/students/:id/study-plan", ANY, ({ student }) => studyPlanAnswer(student)],
+  ["GET", "/students/:id/advisor", ANY, () => advisorAnswer(db.advisor)],
   ["GET", "/students/:id/enrollments", ANY, ({ student }) => enrollments(student)],
   ["GET", "/students/:id/eligible-courses", ANY, ({ student }) => list(eligibleCourses(student), 1, 100)],
   ["GET", "/students/:id/recommendations/system", ANY, ({ student }) => suggestedSet(student)],
@@ -322,24 +302,13 @@ const routes = [
     "GET",
     "/students/:id/dashboard",
     ANY,
-    ({ student: s }) => ({
-      fullName: s.fullName,
-      level: s.level,
-      programName: s.program,
-      divisionName: s.division,
-      cgpa: s.cgpa,
-      standing: s.warnings.some((w) => w.status === "Active") ? "Warning" : "Good",
-      progress: progressOf(s),
-      plan: planOf(s).totals,
-      registration: { ...periodView(s), selected: s.request ? requestView(s, s.request).items : [] },
-      suggested: suggestedSet(s).items,
-      nextMeeting:
-        db.meetings
-          .filter((m) => m.studentId === s.studentId && m.status === "Scheduled")
-          .map(meetingView)[0] ?? null,
-      lastSemester: s.transcript.terms.at(-1) ?? null,
-      gpaCredits: s.transcript.summary.gpaCredits,
-    }),
+    ({ student }) =>
+      dashboardAnswer(student, {
+        advisor: db.advisor,
+        limits: limits(student),
+        meeting:
+          db.meetings.find((m) => m.studentId === student.studentId && m.status === "Scheduled") ?? null,
+      }),
   ],
 
   /* catalogue */

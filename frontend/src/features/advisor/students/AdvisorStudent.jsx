@@ -7,10 +7,23 @@ import RegistrationTab from "./RegistrationTab";
 import defaultAvatar from "../../../assets/default-avatar.svg";
 import { Card, Details, Loaded, Page, Table, Tabs } from "../../../shared/ui";
 import { useApi } from "../../../shared/hooks/useApi";
-import { getEnrollments, getProfile, getStudyPlan, getTranscript } from "../../../shared/services/students";
-import { creditsText, levelName, outOfFive, semesterName, termName, yearText } from "../../../shared/utils/format";
+import {
+  getDashboard,
+  getEnrollments,
+  getProfile,
+  getStudyPlan,
+  getTranscript,
+} from "../../../shared/services/students";
+import {
+  creditsText,
+  levelName,
+  outOfFive,
+  semesterName,
+  termName,
+  yearText,
+} from "../../../shared/utils/format";
 import "./AdvisorStudent.css";
-import { STANDING } from "../../../shared/utils/labels";
+import { standingBadge } from "../../../shared/utils/labels";
 
 function Overview({ profile: p }) {
   const enrolled = useApi(() => getEnrollments(p.studentId), p.studentId);
@@ -34,7 +47,7 @@ function Overview({ profile: p }) {
                   ]}
                 />
               </Card>
-              <Card title="الملخص الأكاديمي" badge={STANDING[p.standing]}>
+              <Card title="الملخص الأكاديمي" badge={standingBadge(p.standing)}>
                 <Details
                   rows={[
                     ["المعدل التراكمي", outOfFive(p.cgpa)],
@@ -67,7 +80,7 @@ function Overview({ profile: p }) {
                 <Table
                   label="مقررات لم يتم اجتيازها"
                   rows={failed}
-                  rowKey={(c, i) => c.code ?? i}
+                  rowKey={byCourse}
                   columns={[
                     { head: "اسم المقرر", main: true, cell: (c) => c.name },
                     CODE,
@@ -105,7 +118,9 @@ const TABS = [
 function AdvisorStudent() {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
-  const query = useApi(() => getProfile(id), id);
+  const profile = useApi(() => getProfile(id), id);
+  // The semester that is open for registration, or else the running one.
+  const dashboard = useApi(() => getDashboard(id), id);
   const { key, text, title, Tab } = TABS.find((t) => t.key === params.get("tab")) ?? TABS[0];
   return (
     <Page
@@ -115,12 +130,12 @@ function AdvisorStudent() {
           <Link className="text-link" to="/advisor/students">
             الطلاب
           </Link>
-          {query.data && <span>› {query.data.fullName}</span>}
+          {profile.data && <span>› {profile.data.fullName}</span>}
         </>
       }
     >
-      <Loaded query={query}>
-        {(p) => (
+      <Loaded query={[profile, dashboard]}>
+        {(p, { registration }) => (
           <>
             <section className="card" aria-label="الطالب">
               <div className="card-head">
@@ -136,9 +151,11 @@ function AdvisorStudent() {
                     </p>
                   </div>
                 </div>
-                <p className="muted">
-                  {`العام الدراسي ${yearText(p.semester.academicYear)} · ${termName(p.semester.term)}`}
-                </p>
+                {registration && (
+                  <p className="muted">
+                    {`العام الدراسي ${yearText(registration.semester.academicYear)} · ${termName(registration.semester.term)}`}
+                  </p>
+                )}
               </div>
               <Tabs
                 label="ملف الطالب"
@@ -147,7 +164,7 @@ function AdvisorStudent() {
                 onChange={(tab) => setParams(tab === "overview" ? {} : { tab })}
               />
             </section>
-            <Tab key={p.studentId} profile={p} />
+            <Tab key={p.studentId} profile={{ ...p, semester: registration?.semester ?? null }} />
           </>
         )}
       </Loaded>

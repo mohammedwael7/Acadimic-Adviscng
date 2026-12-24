@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { api } from "../shared/api/client";
+import { transcript } from "../mock/catalog";
 import { db } from "../mock/db";
 import * as session from "../shared/api/session";
 import { DEMO, address, card, heading, openAs } from "../test/app";
@@ -28,6 +29,16 @@ async function draft(n) {
 async function register() {
   const { requestId, rowVersion } = await draft(6);
   await api.post(`/registration-requests/${requestId}/confirm`, { rowVersion });
+}
+
+/** A student whose first results are not published yet. */
+function withoutResults() {
+  Object.assign(db.students[2], {
+    transcript: transcript([]),
+    cgpa: null,
+    earned: { UNIV: 0, COLL: 0, MAJOR: 0 },
+    failed: [],
+  });
 }
 
 describe("sidebar", () => {
@@ -69,8 +80,28 @@ describe("home", () => {
     expect(await screen.findByText("ابدأ تسجيل المقررات")).toBeVisible();
     expect(screen.getByText("68 من 146 ساعة معتمدة")).toBeVisible();
     expect(tile("المعدل التراكمي")).toHaveTextContent("2.87");
-    expect(tile("متبقية دون تسجيل")).toHaveTextContent("60");
+    expect(tile("المتبقي للتخرج")).toHaveTextContent("78");
     expect(screen.getByText("2.96 / 5.00")).toBeVisible();
+  });
+
+  test("of a new student says what is not published, and makes no number up", async () => {
+    await openAs(DEMO.levelOne, "/dashboard", withoutResults);
+    await screen.findByText("0 من 146 ساعة معتمدة");
+    expect(tile("المعدل التراكمي")).toHaveTextContent("—");
+    expect(tile("الحالة الأكاديمية")).toHaveTextContent("لم تُعلن بعد");
+    expect(screen.queryByText("ملخص السجل الأكاديمي")).not.toBeInTheDocument();
+  });
+
+  test("works while no semester is open or running", async () => {
+    const real = api.defaults.adapter;
+    vi.spyOn(api.defaults, "adapter").mockImplementation(async (config) => {
+      const answer = await real(config);
+      if (config.url.endsWith("/dashboard")) answer.data.registration = null;
+      return answer;
+    });
+    await openAs(DEMO.student, "/dashboard");
+    expect(await screen.findByText("68 من 146 ساعة معتمدة")).toBeVisible();
+    expect(screen.queryByText("التسجيل مفتوح")).not.toBeInTheDocument();
   });
 
   test("continues an open draft and lists its courses", async () => {
@@ -83,8 +114,7 @@ describe("home", () => {
   test("counts a confirmed registration as in progress", async () => {
     await openAs(DEMO.student, "/dashboard", register);
     await card("نظرة على الخطة الدراسية");
-    expect(tile("قيد الدراسة")).toHaveTextContent("18");
-    expect(tile("متبقية دون تسجيل")).toHaveTextContent("42");
+    expect(tile("مسجلة هذا الفصل")).toHaveTextContent("18");
     expect(screen.queryByText("مطلوب منك الآن")).not.toBeInTheDocument();
   });
 });
@@ -98,7 +128,13 @@ describe("academic profile", () => {
       "aria-valuenow",
       "28",
     );
-    expect(await card("تفصيل متطلبات التخرج")).toHaveTextContent("0 من 2");
+    // The backend has no record of the training, so the page says so.
+    expect(await card("تفصيل متطلبات التخرج")).toHaveTextContent("غير مسجل على النظام بعد");
+  });
+
+  test("opens before the first results are published", async () => {
+    await openAs(DEMO.levelOne, "/academic-profile", withoutResults);
+    expect(await card("البيانات الأكاديمية")).toHaveTextContent("لم تُعلن بعد");
   });
 
   test("changes only the contact details", async () => {
@@ -118,20 +154,38 @@ describe("academic profile", () => {
 });
 
 describe("study plan, transcript and courses", () => {
-  test("the plan shows eight terms and marks the failed course and its retake", async () => {
+  test("the plan shows eight terms and marks the failed course", async () => {
     await openAs(DEMO.student, "/study-plan");
     const second = await card("المستوى الثاني · الفصل الأول · 18 ساعة");
     expect(within(second).getByRole("row", { name: /ر243/ })).toHaveTextContent("راسب");
-    const now = await card("المستوى الثالث · الفصل الأول · 18 ساعة");
-    expect(within(now).getByRole("row", { name: /إعادة/ })).toHaveTextContent("مخطط لها");
     expect(screen.getAllByRole("table")).toHaveLength(8);
+  });
+
+  test("the plan shows a running retake, and how many electives to choose", async () => {
+    await openAs(DEMO.student, "/study-plan", register);
+    const second = await card("المستوى الثاني · الفصل الأول · 18 ساعة");
+    expect(within(second).getByRole("row", { name: /ر243/ })).toHaveTextContent("قيد الدراسة");
+    const third = await card("المستوى الثالث · الفصل الأول · 18 ساعة");
+    expect(within(third).getAllByRole("row", { name: /اختياري/ })).toHaveLength(2);
+    expect(third).toHaveTextContent("مقرر اختياري: اختر مقررًا واحدًا (3 ساعات)");
   });
 
   test("the transcript counts out of 5 and knows no withdrawal", async () => {
     await openAs(DEMO.student, "/transcript");
-    expect(await screen.findByText("203.8 نقطة ÷ 71 ساعة محتسبة في المعدل = 2.87 / 5.00")).toBeVisible();
+    expect(await card("ملخص السجل المعتمد")).toHaveTextContent("2.87");
+    const last = await card("العام الأكاديمي: 2025 / 2026 · الفصل الثاني");
+    expect(last).toHaveTextContent("معدل الفصل2.96");
+    expect(last).toHaveTextContent("الساعات المجتازة15 من 15");
     expect(screen.getByRole("row", { name: /النظرية الإحصائية/ })).toHaveTextContent("راسب");
     expect(document.body).not.toHaveTextContent(/منسحب|انسحاب|4\.0/);
+  });
+
+  test("the transcript keeps the running semester without results", async () => {
+    await openAs(DEMO.student, "/transcript", register);
+    const running = await card("العام الأكاديمي: 2026 / 2027 · الفصل الأول");
+    expect(running).toHaveTextContent("النتائج لم تُنشر بعد");
+    expect(within(running).getByRole("row", { name: /ر361/ })).toHaveTextContent("قيد الدراسة");
+    expect(running).not.toHaveTextContent("راسب");
   });
 
   test("courses open their details, and a blocked one says why", async () => {

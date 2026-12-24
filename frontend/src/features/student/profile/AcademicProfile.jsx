@@ -16,8 +16,8 @@ import { useStudent } from "../StudentContext";
 import { useAction } from "../../../shared/hooks/useAction";
 import { useApi } from "../../../shared/hooks/useApi";
 import { getProgress, updateContact } from "../../../shared/services/students";
-import { creditsText, gpaText, levelName, outOfFive, termName } from "../../../shared/utils/format";
-import { CATEGORY_NAME, STANDING } from "../../../shared/utils/labels";
+import { creditsText, levelName, outOfFive } from "../../../shared/utils/format";
+import { standingBadge } from "../../../shared/utils/labels";
 
 function PersonalData({ profile: p, onSaved }) {
   const [form, setForm] = useState(null); // null when not editing
@@ -33,12 +33,9 @@ function PersonalData({ profile: p, onSaved }) {
     e.preventDefault();
     if (form.alternateEmail && !/^\S+@\S+\.\S+$/.test(form.alternateEmail))
       return setEmailError("أدخل بريدًا إلكترونيًا صحيحًا");
-    const saved = await run(async () => {
-      await updateContact(form);
-      return true;
-    });
+    const saved = await run(() => updateContact(form));
     if (!saved) return;
-    onSaved({ ...p, ...form });
+    onSaved({ ...p, ...saved });
     stop();
   };
 
@@ -113,7 +110,9 @@ function PersonalData({ profile: p, onSaved }) {
   );
 }
 
-function Graduation({ progress: g }) {
+const TRAINING = { true: "مكتمل", false: "غير مكتمل" };
+
+function Graduation({ progress: g, cgpa }) {
   return (
     <>
       <Card
@@ -121,7 +120,10 @@ function Graduation({ progress: g }) {
         badge={
           g.eligibleToGraduate
             ? { text: "مؤهل للتخرج", type: "success" }
-            : { text: "قيد التقدم", type: "info" }
+            : // Null: the hours and the average are enough, and only the training is left to check.
+              g.eligibleToGraduate === null
+              ? { text: "يتبقى التحقق من التدريب", type: "warning" }
+              : { text: "قيد التقدم", type: "info" }
         }
       >
         <p className="big-line">
@@ -135,7 +137,7 @@ function Graduation({ progress: g }) {
         />
         {g.categories.map((c) => (
           <div key={c.code}>
-            <Progress label={CATEGORY_NAME[c.code]} percent={(c.earned / c.required) * 100} />
+            <Progress label={c.name} percent={(c.earned / c.required) * 100} />
             <small className="sub">
               {c.earned} / {c.required} ساعة ·{" "}
               {c.earned >= c.required ? "مكتمل" : `متبقي ${c.required - c.earned}`}
@@ -146,18 +148,8 @@ function Graduation({ progress: g }) {
       <Card title="تفصيل متطلبات التخرج">
         <Details
           rows={[
-            [
-              "التدريب",
-              g.training &&
-                (g.training.completed
-                  ? "مكتمل"
-                  : `${g.training.weeks} أسابيع، يبدأ بعد اجتياز ${g.training.requiredCredits} ساعة معتمدة`),
-            ],
-            [
-              "بحث ومقال",
-              g.research && `${g.research.earned} من ${g.research.required} · في فصلي المستوى الرابع`,
-            ],
-            ["المعدل التراكمي", `${gpaText(g.cgpa)} · الحد الأدنى للتخرج ${gpaText(g.minCgpa)}`],
+            ["المعدل التراكمي", outOfFive(cgpa)],
+            ["التدريب", TRAINING[g.trainingCompleted] ?? "غير مسجل على النظام بعد"],
           ]}
         />
         <p className="muted">متطلبات التخرج وفقًا للمادة 9 من اللائحة.</p>
@@ -175,14 +167,13 @@ function AcademicProfile() {
         {(p, g) => (
           <>
             <PersonalData profile={p} onSaved={profile.setData} />
-            <Card title="البيانات الأكاديمية" badge={STANDING[p.standing]}>
+            <Card title="البيانات الأكاديمية" badge={standingBadge(p.standing)}>
               <Details
                 rows={[
-                  ["الكلية", p.faculty],
                   ["القسم", p.department],
                   ["الشعبة", !p.program && p.division],
                   ["البرنامج", p.program],
-                  ["المستوى", `المستوى ${levelName(p.level)} (${termName(p.semester.term)})`],
+                  ["المستوى", `المستوى ${levelName(p.level)}`],
                   ["المرشد الأكاديمي", p.advisorName],
                   ["المعدل التراكمي", outOfFive(p.cgpa)],
                   ["الساعات المكتسبة", `${p.earnedCredits} من ${p.totalCredits} ساعة`],
@@ -194,7 +185,7 @@ function AcademicProfile() {
                 </Button>
               </Actions>
             </Card>
-            <Graduation progress={g} />
+            <Graduation progress={g} cgpa={p.cgpa} />
           </>
         )}
       </Loaded>

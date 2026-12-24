@@ -8,6 +8,8 @@ export const STANDING = {
   Warning: label("إنذار أكاديمي", "warning"),
   Probation: label("مراقبة أكاديمية", "error"),
 };
+/** The standing is published together with the average, so a new student has none yet. */
+export const standingBadge = (standing) => STANDING[standing] ?? label("لم تُعلن بعد");
 export const riskBadge = (isAtRisk) =>
   isAtRisk ? label("معرّض للتعثر", "error") : label("منتظم", "success");
 
@@ -15,7 +17,6 @@ export const PLAN_STATUS = {
   Passed: label("مجتازة", "success"),
   InProgress: label("قيد الدراسة", "info"),
   Remaining: label("متبقية"),
-  Planned: label("مخطط لها", "warning"),
   Failed: label("راسب", "error"),
 };
 
@@ -43,12 +44,6 @@ export const MEETING_STATUS = {
   NoShow: label("لم يحضر", "warning"),
 };
 export const MEETING_MODE = { InPerson: "حضوري", Online: "عن بُعد" };
-
-export const CATEGORY_NAME = {
-  UNIV: "متطلبات الجامعة",
-  COLL: "متطلبات الكلية",
-  MAJOR: "متطلبات التخصص",
-};
 
 export const RISK_TYPE = {
   LowCgpa: "انخفاض المعدل التراكمي",

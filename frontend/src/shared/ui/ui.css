@@ -60,9 +60,6 @@
   border-radius: var(--radius-lg);
   box-shadow: 0 2px 8px rgb(2 52 87 / 7%);
 }
-.card-current {
-  border: 1.5px solid var(--primary);
-}
 .card-head {
   display: flex;
   justify-content: space-between;

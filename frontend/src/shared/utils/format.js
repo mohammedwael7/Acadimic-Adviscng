@@ -59,4 +59,4 @@ export const semesterName = (semester) =>
 
 export const gpaText = (gpa) => (gpa == null ? "—" : Number(gpa).toFixed(2));
 /** Article 20: the average is out of 5. */
-export const outOfFive = (gpa) => `${gpaText(gpa)} / 5.00`;
+export const outOfFive = (gpa) => (gpa == null ? gpaText(gpa) : `${gpaText(gpa)} / 5.00`);
