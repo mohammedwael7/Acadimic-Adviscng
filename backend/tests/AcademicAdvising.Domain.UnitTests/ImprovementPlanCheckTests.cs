@@ -18,8 +18,29 @@ public sealed class ImprovementPlanCheckTests : RegistrationRulesTest
 
     private static (string, int?)[] Problems(
         RegistrationFacts facts, int[] systemPlan, params (int CourseId, PlanChange? Change)[] steps) =>
-        [.. ImprovementPlanCheck.Check(facts, systemPlan, [.. steps.Select(s => new CourseStep(s.CourseId, s.Change))], 2)
+        [.. ImprovementPlanCheck.Check(facts, systemPlan, [.. steps.Select(s => new CourseStep(s.CourseId, s.Change))], [], 2)
             .Select(f => (f.RuleCode, f.CourseId))];
+
+    private static string[] WithOthers(CourseStep[] others, params CourseStep[] steps) =>
+        [.. ImprovementPlanCheck.Check(Facts(), FifteenHours, steps, others, 2).Select(f => f.RuleCode)];
+
+    [Fact]
+    public void All_active_plans_share_the_limit()
+    {
+        CourseStep[] others =
+            [new(204, PlanChange.Removed), new(206, PlanChange.Added), new(207, PlanChange.Added)];
+
+        Assert.Contains("PLAN_CHANGE_LIMIT", WithOthers(others, new CourseStep(208, PlanChange.Added)));
+        Assert.Empty(WithOthers(others, new CourseStep(205, PlanChange.Removed)));
+
+        // The same change in two plans is one change, and the opposite one contradicts it.
+        Assert.Empty(WithOthers(others, new CourseStep(206, PlanChange.Added)));
+        Assert.Contains("DUPLICATE_CHANGE", WithOthers(others, new CourseStep(206, PlanChange.Removed)));
+    }
+
+    [Fact]
+    public void All_active_plans_share_the_load() => Assert.Equal(["CREDIT_MAX"], WithOthers(
+        [new(206, PlanChange.Added)], new CourseStep(207, PlanChange.Added)));
 
     [Fact]
     public void A_swap_and_a_step_about_a_suggested_course_are_fine() =>
@@ -123,6 +144,19 @@ public sealed class ImprovementPlanEditTests
         Assert.Equal(("هدف جديد", "سبب", Today.AddDays(1), Today.AddDays(9)),
             (plan.Goals, plan.Rationale, plan.StartDate, plan.TargetDate));
         AssertRefused("INVALID_VALUE", () => plan.Revise("هدف", null, Today, Today.AddDays(-1)));
+    }
+
+    [Fact]
+    public void Only_a_closed_plan_gets_a_corrected_outcome_and_it_stays_closed()
+    {
+        var plan = new ImprovementPlan(1, 1, "هدف", Today, warningId: 1);
+        AssertRefused("INVALID_STATE", () => plan.CorrectOutcome(ImprovementPlanStatus.Completed, "نتيجة"));
+        plan.Cancel("أُغلقت بالخطأ", Now);
+
+        plan.CorrectOutcome(ImprovementPlanStatus.Completed, "تحسن المعدل");
+
+        Assert.Equal((ImprovementPlanStatus.Completed, "تحسن المعدل", Now), (plan.Status, plan.OutcomeNote, plan.ClosedAt));
+        AssertRefused("INVALID_VALUE", () => plan.CorrectOutcome(ImprovementPlanStatus.Active, "نتيجة"));
     }
 
     [Fact]

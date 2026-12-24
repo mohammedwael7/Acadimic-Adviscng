@@ -22,30 +22,36 @@ public static class ImprovementPlanCheck
     /// <param name="facts">The student in the semester. Only published results belong here.</param>
     /// <param name="systemPlan">The courses that the system suggests for the semester.</param>
     /// <param name="steps">The steps of the semester that name a course.</param>
+    /// <param name="others">
+    /// The changes of the student's other active plans in the semester. They share the limit, or several plans
+    /// together could replace the whole term.
+    /// </param>
     /// <param name="maxPerChange">The IMPROVEMENT_PLAN_MAX_COURSES rule, for each kind of change (BR-IMP-06).</param>
     /// <returns>What is wrong, and nothing when all is well.</returns>
     public static IReadOnlyList<RuleFinding> Check(
         RegistrationFacts facts, IReadOnlyCollection<int> systemPlan, IReadOnlyList<CourseStep> steps,
-        int maxPerChange)
+        IReadOnlyList<CourseStep> others, int maxPerChange)
     {
+        // Two plans may ask for the same change. It counts once.
+        List<CourseStep> together = [.. steps, .. others.Except(steps)];
         facts = RecommendationPlanner.WithoutRegistration(facts);
         List<RuleFinding> problems =
         [
-            .. Limits(steps, maxPerChange), .. Duplicates(facts, steps), .. Differences(facts, systemPlan, steps),
+            .. Limits(together, maxPerChange), .. Duplicates(facts, together), .. Differences(facts, systemPlan, steps),
         ];
-        return problems.Count > 0 ? problems : [.. Load(facts, systemPlan, steps)];
+        return problems.Count > 0 ? problems : [.. Load(facts, Apply(systemPlan, others), Apply(systemPlan, together))];
     }
 
     private static IEnumerable<RuleFinding> Limits(IReadOnlyList<CourseStep> steps, int max)
     {
         if (Of(steps, PlanChange.Added).Count > max)
         {
-            yield return Fail(ChangeLimit, $"خطة التحسين تضيف {max} مقررات على الأكثر إلى خطة الفصل");
+            yield return Fail(ChangeLimit, $"خطط التحسين النشطة تضيف {max} مقررات على الأكثر إلى خطة الفصل");
         }
 
         if (Of(steps, PlanChange.Removed).Count > max)
         {
-            yield return Fail(ChangeLimit, $"خطة التحسين تحذف {max} مقررات على الأكثر من خطة الفصل");
+            yield return Fail(ChangeLimit, $"خطط التحسين النشطة تحذف {max} مقررات على الأكثر من خطة الفصل");
         }
     }
 
@@ -89,19 +95,21 @@ public static class ImprovementPlanCheck
         }
     }
 
-    /// <summary>The whole semester after the changes. What was wrong with the system's plan before is not new.</summary>
+    /// <summary>The whole semester after the changes. What was wrong before them is not new.</summary>
     private static IEnumerable<RuleFinding> Load(
-        RegistrationFacts facts, IReadOnlyCollection<int> systemPlan, IReadOnlyList<CourseStep> steps)
+        RegistrationFacts facts, IEnumerable<int> coursesBefore, IEnumerable<int> coursesAfter)
     {
         // An awaited course may turn out passed, so it already takes its place, as in the system's plan.
         var hoped = facts with { PassedCourseIds = facts.PassedCourseIds.Union(facts.AwaitedCourseIds).ToHashSet() };
-        var before = RegistrationRules.Check(hoped, systemPlan);
-        var after = RegistrationRules.Check(
-            hoped, systemPlan.Except(Of(steps, PlanChange.Removed)).Union(Of(steps, PlanChange.Added)));
+        var before = RegistrationRules.Check(hoped, coursesBefore);
+        var after = RegistrationRules.Check(hoped, coursesAfter);
         return after.Findings.Except(before.Findings).Where(f => f.Severity == ValidationSeverity.Fail
             && f.RuleCode is not (RegistrationRuleCodes.NoAdvisor or RegistrationRuleCodes.PeriodOpen)
             && (f.RuleCode != RegistrationRuleCodes.CreditMin || after.TotalCredits < before.TotalCredits));
     }
+
+    private static IEnumerable<int> Apply(IEnumerable<int> courses, IReadOnlyList<CourseStep> steps) =>
+        courses.Except(Of(steps, PlanChange.Removed)).Union(Of(steps, PlanChange.Added));
 
     private static List<int> Of(IReadOnlyList<CourseStep> steps, PlanChange change) =>
         [.. steps.Where(s => s.Change == change).Select(s => s.CourseId).Distinct()];

@@ -15,7 +15,7 @@ public sealed record UpdatePlanBody(
 
 /// <param name="Status">Completed or Cancelled.</param>
 /// <param name="OutcomeNote">Required.</param>
-public sealed record ClosePlanBody(ImprovementPlanStatus? Status, string? OutcomeNote);
+public sealed record PlanOutcomeBody(ImprovementPlanStatus? Status, string? OutcomeNote);
 
 /// <summary>Plans that the advisor writes. The system never creates one, and a plan registers nothing.</summary>
 [ApiVersion(1)]
@@ -25,7 +25,7 @@ public sealed class ImprovementPlansController : ApiControllerBase
 {
     private const string Advisor = nameof(RoleName.AcademicAdvisor);
 
-    /// <summary>A student's plans, for the student (studentId=me) and the current advisor. The active one is first.</summary>
+    /// <summary>A student's plans, for the student (studentId=me) and the current advisor. The active ones are first.</summary>
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ImprovementPlanView>>> List(
         [FromQuery] ListImprovementPlans query,
@@ -44,7 +44,7 @@ public sealed class ImprovementPlansController : ApiControllerBase
         return result.IsSuccess ? StatusCode(StatusCodes.Status201Created, result.Value) : Problem(result.Error!);
     }
 
-    /// <summary>Replaces the text and the steps of an active plan.</summary>
+    /// <summary>Replaces the text and the steps of an active plan, until the registration it is about is over.</summary>
     [HttpPut("{planId}")]
     [Authorize(Roles = Advisor)]
     public async Task<ActionResult<ImprovementPlanView>> Update(
@@ -56,8 +56,17 @@ public sealed class ImprovementPlansController : ApiControllerBase
     [HttpPost("{planId}/close")]
     [Authorize(Roles = Advisor)]
     public async Task<ActionResult<ImprovementPlanView>> Close(
-        int planId, ClosePlanBody body,
+        int planId, PlanOutcomeBody body,
         [FromServices] ICommandHandler<CloseImprovementPlan, ImprovementPlanView> handler,
+        CancellationToken cancellationToken) =>
+        Respond(await handler.HandleAsync(new(planId, body.Status, body.OutcomeNote), cancellationToken));
+
+    /// <summary>Corrects the result and the note of a closed plan.</summary>
+    [HttpPut("{planId}/outcome")]
+    [Authorize(Roles = Advisor)]
+    public async Task<ActionResult<ImprovementPlanView>> CorrectOutcome(
+        int planId, PlanOutcomeBody body,
+        [FromServices] ICommandHandler<CorrectPlanOutcome, ImprovementPlanView> handler,
         CancellationToken cancellationToken) =>
         Respond(await handler.HandleAsync(new(planId, body.Status, body.OutcomeNote), cancellationToken));
 }

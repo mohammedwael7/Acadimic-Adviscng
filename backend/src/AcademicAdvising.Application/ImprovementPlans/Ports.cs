@@ -15,6 +15,8 @@ public sealed record ImprovementPlanView(
     int? WarningId, string? Rationale, string Goals, DateOnly StartDate, DateOnly? TargetDate, DateTime CreatedAt,
     DateTime? UpdatedAt, DateTime? ClosedAt, string? OutcomeNote, IReadOnlyList<PlanItemView> Items);
 
+public sealed record PlannedChange(int SemesterId, int CourseId, PlanChange Change);
+
 public interface IImprovementPlanRepository
 {
     /// <summary>The active plan first, then the newest.</summary>
@@ -28,7 +30,16 @@ public interface IImprovementPlanRepository
     /// </summary>
     Task<ImprovementPlan?> GetForUpdateAsync(int planId, CancellationToken cancellationToken = default);
 
-    Task<bool> HasActiveAsync(int studentId, CancellationToken cancellationToken = default);
+    /// <summary>The course changes in the student's active plans, without those of one plan.</summary>
+    Task<IReadOnlyList<PlannedChange>> GetActiveChangesAsync(
+        int studentId, int? exceptPlanId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Which of these semesters had their main registration period, and it is over. A semester without a period yet
+    /// is not one of them.
+    /// </summary>
+    Task<IReadOnlySet<int>> GetRegistrationOverAsync(
+        IReadOnlyCollection<int> semesterIds, DateTime now, CancellationToken cancellationToken = default);
 
     Task<bool> IsOpenRiskAsync(long riskId, int studentId, CancellationToken cancellationToken = default);
 

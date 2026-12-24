@@ -32,6 +32,7 @@ public static class DependencyInjection
         services.AddScoped<PlanAccess>();
         services.AddScoped<PlanStepChecker>();
         services.AddScoped<PlanJournal>();
+        services.AddScoped<OutcomeWriter>();
         services.AddScoped<StudentRecordReader>();
         services.AddScoped<ProgressCalculator>();
         return services.AddHandlersFrom(typeof(DependencyInjection).Assembly);

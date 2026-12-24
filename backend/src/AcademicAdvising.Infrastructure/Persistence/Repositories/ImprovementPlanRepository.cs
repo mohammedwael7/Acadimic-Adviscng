@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using AcademicAdvising.Application.ImprovementPlans;
+using AcademicAdvising.Domain.AcademicCalendar;
 using AcademicAdvising.Domain.Auditing;
 using AcademicAdvising.Domain.Improvement;
 using AcademicAdvising.Domain.Risk;
@@ -31,9 +32,25 @@ internal sealed class ImprovementPlanRepository(AppDbContext context) : IImprove
             .SingleOrDefaultAsync(p => p.ImprovementPlanId == planId, cancellationToken);
     }
 
-    public Task<bool> HasActiveAsync(int studentId, CancellationToken cancellationToken = default) =>
-        context.ImprovementPlans.AnyAsync(
-            p => p.StudentId == studentId && p.Status == ImprovementPlanStatus.Active, cancellationToken);
+    public async Task<IReadOnlyList<PlannedChange>> GetActiveChangesAsync(
+        int studentId, int? exceptPlanId, CancellationToken cancellationToken = default) =>
+        await context.ImprovementPlans
+            .Where(p => p.StudentId == studentId && p.Status == ImprovementPlanStatus.Active
+                && p.ImprovementPlanId != exceptPlanId)
+            .SelectMany(p => p.Items).Where(i => i.ChangeType != null).OrderBy(i => i.PlanItemId)
+            .Select(i => new PlannedChange(i.TargetSemesterId!.Value, i.CourseId!.Value, i.ChangeType!.Value))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlySet<int>> GetRegistrationOverAsync(
+        IReadOnlyCollection<int> semesterIds, DateTime now, CancellationToken cancellationToken = default)
+    {
+        var periods = await context.RegistrationPeriods
+            .Where(p => semesterIds.Contains(p.SemesterId)
+                && (p.PeriodType == PeriodType.Regular || p.PeriodType == PeriodType.Summer))
+            .Select(p => new { p.SemesterId, IsOver = p.State == PeriodState.Closed || p.ScheduledCloseAt <= now })
+            .ToListAsync(cancellationToken);
+        return periods.GroupBy(p => p.SemesterId).Where(g => g.All(p => p.IsOver)).Select(g => g.Key).ToHashSet();
+    }
 
     public Task<bool> IsOpenRiskAsync(long riskId, int studentId, CancellationToken cancellationToken = default) =>
         context.AcademicRisks.AnyAsync(

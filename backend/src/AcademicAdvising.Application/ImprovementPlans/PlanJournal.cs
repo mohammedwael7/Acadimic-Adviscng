@@ -46,6 +46,11 @@ internal sealed class PlanJournal(
             plan.Status == ImprovementPlanStatus.Completed ? "اكتملت خطة التحسين" : "أُلغيت خطة التحسين",
             "أغلق مرشدك الأكاديمي خطة التحسين وكتب النتيجة.", cancellationToken);
 
+    public Task CorrectedAsync(
+        ImprovementPlan plan, int studentUserId, string before, CancellationToken cancellationToken) =>
+        RecordAsync("IMPROVEMENT_PLAN_CORRECTED", plan, studentUserId, before, "تغيرت نتيجة خطة التحسين",
+            "صحح مرشدك الأكاديمي نتيجة خطة تحسين مغلقة.", cancellationToken);
+
     private async Task RecordAsync(
         string action, ImprovementPlan plan, int studentUserId, string? before, string title, string body,
         CancellationToken cancellationToken)

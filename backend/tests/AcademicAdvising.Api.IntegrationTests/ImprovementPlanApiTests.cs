@@ -247,16 +247,41 @@ public sealed class CreateImprovementPlanTests(SqlServerFixture sql) : Improveme
     }
 
     [Fact]
-    public async Task A_student_has_one_active_plan()
+    public async Task Several_active_plans_share_the_limit()
+    {
+        await StartAsync();
+        await CreateAsync();
+
+        // The second problem has its own plan. Together they add two courses and remove two.
+        await CreateAsync(Body([Step(Scenario.Courses[4], "Removed"), Step(Scenario.Choices[1], "Added")],
+            riskId: await RiskAsync(Student)));
+
+        Assert.Equal(["Active", "Active"], (await ListAsync(Own)).Select(p => p.Text("status")));
+        Assert.Contains("PLAN_CHANGE_LIMIT", await RefusalsAsync(Body([Step(Scenario.Courses[3], "Removed")])));
+        await CreateAsync(Body([Step(Scenario.Courses[0], null)]));
+    }
+
+    [Fact]
+    public async Task Plans_written_at_the_same_time_do_not_pass_the_limit_together()
     {
         await StartAsync();
 
-        var statuses = (await Task.WhenAll(Enumerable.Range(0, 4)
-            .Select(_ => SendAsync(HttpMethod.Post, Plans, Staff.AccessToken, Body())))).Select(r => (int)r.StatusCode);
+        // Each one alone is fine: it removes one course and leaves enough hours.
+        var responses = await Task.WhenAll(Scenario.Courses.Take(5).Select(c =>
+            SendAsync(HttpMethod.Post, Plans, Staff.AccessToken, Body([Step(c, "Removed")]))));
 
-        Assert.Equal([201, 409, 409, 409], statuses.Order());
-        await RefusedAsync(HttpMethod.Post, Plans, Staff, 409, "ACTIVE_PLAN_EXISTS", Body());
-        Assert.Single(await ListAsync(Own));
+        Assert.All(responses, r => Assert.Contains((int)r.StatusCode, (int[])[201, 409, 422]));
+        Assert.InRange(await DbAsync(db => db.ImprovementPlanItems.CountAsync(
+            i => i.TargetSemesterId == SemesterId, Token)), 1, 2);
+    }
+
+    [Fact]
+    public async Task A_semester_whose_registration_is_over_is_not_changed_any_more()
+    {
+        await StartAsync();
+        await ArrangeAsync(s => s.ClosePeriodAsync());
+
+        Assert.Equal(["REGISTRATION_CLOSED"], await RefusalsAsync(Body()));
     }
 }
 
@@ -317,6 +342,58 @@ public sealed class ChangeImprovementPlanTests(SqlServerFixture sql) : Improveme
 
         Assert.Equal(["LEVEL"], Fails(refused.GetProperty("errors")));
         Assert.Equal(2, Assert.Single(await ListAsync(Own)).List("items").Count);
+    }
+
+    [Fact]
+    public async Task A_plan_can_be_changed_until_registration_is_over_and_closed_after_it()
+    {
+        await StartAsync();
+        var id = Id(await CreateAsync());
+        await UpdateAsync(id, Body(goals: "قبل انتهاء التسجيل"));
+        await ArrangeAsync(s => s.MoveToPeriodAsync(PeriodType.AddDrop));
+
+        await RefusedAsync(HttpMethod.Put, $"{Plans}/{id}", Staff, 409, "REGISTRATION_CLOSED", Body(goals: "بعده"));
+
+        Assert.Equal("قبل انتهاء التسجيل", Assert.Single(await ListAsync(Own)).Text("goals"));
+        await OkAsync(HttpMethod.Post, $"{Plans}/{id}/close", Staff, new { status = "Completed", outcomeNote = "نتيجة" });
+    }
+
+    [Fact]
+    public async Task The_registration_is_over_at_its_time_even_if_nobody_closed_it()
+    {
+        await StartAsync();
+        var id = Id(await CreateAsync());
+        await DbAsync(async db =>
+        {
+            var period = await db.RegistrationPeriods.SingleAsync(p => p.SemesterId == SemesterId, Token);
+            period.Reschedule(UtcNow.AddDays(-3), UtcNow.AddMinutes(-1));
+            return await db.SaveChangesAsync(Token);
+        });
+
+        await RefusedAsync(HttpMethod.Put, $"{Plans}/{id}", Staff, 409, "REGISTRATION_CLOSED", Body(goals: "هدف آخر"));
+    }
+
+    [Fact]
+    public async Task The_outcome_of_a_closed_plan_can_be_corrected_with_an_audit()
+    {
+        await StartAsync();
+        var id = Id(await CreateAsync());
+        var path = $"{Plans}/{id}/outcome";
+        await RefusedAsync(HttpMethod.Put, path, Staff, 409, "PLAN_ACTIVE", new { status = "Completed", outcomeNote = "نتيجة" });
+        var closed = await OkAsync(HttpMethod.Post, $"{Plans}/{id}/close", Staff,
+            new { status = "Cancelled", outcomeNote = "أُغلقت بالخطأ" });
+        await ArrangeAsync(s => s.ClosePeriodAsync());
+
+        var plan = await OkAsync(HttpMethod.Put, path, Staff, new { status = "Completed", outcomeNote = "تحسن المعدل" });
+
+        Assert.Equal(("Completed", "تحسن المعدل", closed.Text("closedAt")),
+            (plan.Text("status"), plan.Text("outcomeNote"), plan.Text("closedAt")));
+        var audit = (await AuditsAsync())[^1];
+        Assert.Equal("IMPROVEMENT_PLAN_CORRECTED", audit.Action);
+        Assert.Contains("أُغلقت بالخطأ", audit.OldValues);
+        Assert.Contains("تحسن المعدل", audit.NewValues);
+        await RefusedAsync(HttpMethod.Put, path, Staff, 400, "INVALID_REQUEST", new { status = "Active", outcomeNote = "نتيجة" });
+        await RefusedAsync(HttpMethod.Put, path, Own, 403, "FORBIDDEN", new { status = "Completed", outcomeNote = "نتيجة" });
     }
 
     [Theory]

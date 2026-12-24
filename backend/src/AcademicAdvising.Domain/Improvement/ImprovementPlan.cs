@@ -101,6 +101,15 @@ public sealed class ImprovementPlan : IAuditable
     public void Cancel(string outcomeNote, DateTime now) =>
         Close(ImprovementPlanStatus.Cancelled, outcomeNote, now);
 
+    /// <summary>Corrects what was written at the closing. The closing time stays, and the plan does not open again.</summary>
+    public void CorrectOutcome(ImprovementPlanStatus status, string outcomeNote)
+    {
+        Guard.State(Status != ImprovementPlanStatus.Active, Status, "correct the outcome");
+        Guard.That(status != ImprovementPlanStatus.Active, Guard.InvalidValue, "A closed plan does not open again.");
+        OutcomeNote = Guard.Required(outcomeNote, 1000, nameof(OutcomeNote));
+        Status = status;
+    }
+
     private void SetContent(string goals, string? rationale, DateOnly startDate, DateOnly? targetDate)
     {
         Guard.That(targetDate is null || targetDate >= startDate, Guard.InvalidValue,

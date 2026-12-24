@@ -18,7 +18,7 @@ namespace AcademicAdvising.Application.ImprovementPlans;
 /// </summary>
 internal sealed class PlanStepChecker(
     IRegistrationReader reader, RegistrationContext registration, SystemPlan systemPlan,
-    ICurriculumRepository curricula, IRiskRepository risks)
+    ICurriculumRepository curricula, IRiskRepository risks, IImprovementPlanRepository plans, TimeProvider clock)
 {
     /// <param name="student">The student.</param>
     /// <param name="steps">The steps to save.</param>
@@ -26,21 +26,28 @@ internal sealed class PlanStepChecker(
     /// The steps the plan already has. A semester whose courses stay the same is not checked again, because what
     /// was right when it was written may have been registered or passed since.
     /// </param>
+    /// <param name="others">The changes in the student's other active plans.</param>
     /// <param name="cancellationToken">Cancels the queries.</param>
     /// <returns>The limit of course changes for each semester.</returns>
     public async Task<Result<IReadOnlyDictionary<int, int>>> CheckAsync(
         Student student, IReadOnlyList<PlanStep> steps, IReadOnlyList<PlanStep> stored,
-        CancellationToken cancellationToken)
+        IReadOnlyList<PlannedChange> others, CancellationToken cancellationToken)
     {
         var limits = new Dictionary<int, int>();
         var problems = new List<RuleFinding>();
-        var old = Courses(stored);
-        foreach (var target in Courses(steps))
+        var (old, wanted) = (Courses(stored), Courses(steps));
+
+        // A semester that loses all its steps changes too.
+        var targets = wanted.Select(g => g.Key).Union(old.Select(g => g.Key)).ToList();
+        var over = await plans.GetRegistrationOverAsync(
+            [.. targets.OfType<int>()], clock.GetUtcNow().UtcDateTime, cancellationToken);
+        foreach (var target in targets)
         {
-            var isSame = target.ToHashSet().SetEquals(old[target.Key]);
-            if (target.Key is not { } semesterId)
+            var courses = wanted[target].ToList();
+            var isSame = courses.ToHashSet().SetEquals(old[target]);
+            if (target is not { } semesterId)
             {
-                problems.AddRange(isSame ? [] : await CheckWithoutSemesterAsync(student, target, cancellationToken));
+                problems.AddRange(isSame ? [] : await CheckWithoutSemesterAsync(student, courses, cancellationToken));
                 continue;
             }
 
@@ -61,6 +68,13 @@ internal sealed class PlanStepChecker(
                 continue;
             }
 
+            if (over.Contains(semesterId))
+            {
+                problems.Add(new("REGISTRATION_CLOSED", ValidationSeverity.Fail,
+                    "انتهى موعد التسجيل للفصل المستهدف، فلا يمكن تغيير مقرراته في الخطة"));
+                continue;
+            }
+
             var period = await registration.FindOpenPeriodAsync(student.StudentId, semesterId, cancellationToken);
             var (set, facts) = await systemPlan.RefreshAsync(student, semester, period, cancellationToken);
             var results = await reader.GetKnownResultsAsync(
@@ -68,7 +82,9 @@ internal sealed class PlanStepChecker(
             limits[semesterId] = facts.Rules.Int(AcademicRuleCodes.ImprovementPlanMaxCourses);
             problems.AddRange(ImprovementPlanCheck.Check(
                 facts with { PassedCourseIds = results.Passed, FailedCourseIds = results.Failed },
-                [.. (set?.Items ?? []).Select(i => i.CourseId)], [.. target], limits[semesterId]));
+                [.. (set?.Items ?? []).Select(i => i.CourseId)], courses,
+                [.. others.Where(c => c.SemesterId == semesterId).Select(c => new CourseStep(c.CourseId, c.Change))],
+                limits[semesterId]));
         }
 
         return problems.Count == 0

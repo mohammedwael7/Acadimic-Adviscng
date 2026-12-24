@@ -47,7 +47,8 @@ internal sealed class CreateImprovementPlanHandler(
 
         var steps = request.Steps();
         var student = (await students.GetByIdAsync(studentId, cancellationToken))!;
-        var limits = await checker.CheckAsync(student, steps, [], cancellationToken);
+        var others = await plans.GetActiveChangesAsync(studentId, null, cancellationToken);
+        var limits = await checker.CheckAsync(student, steps, [], others, cancellationToken);
         if (!limits.IsSuccess)
         {
             return limits.Error!;
@@ -60,11 +61,11 @@ internal sealed class CreateImprovementPlanHandler(
         Error? error = null;
         await unitOfWork.ExecuteInTransactionAsync(async token =>
         {
-            // Two requests at the same time must not leave two active plans.
+            // Two plans written at the same time must not pass the common limit together.
             await store.LockStudentAsync(studentId, token);
-            if (await plans.HasActiveAsync(studentId, token))
+            if (!others.SequenceEqual(await plans.GetActiveChangesAsync(studentId, null, token)))
             {
-                error = PlanErrors.AlreadyActive;
+                error = Error.Conflict();
                 return;
             }
 
@@ -130,10 +131,13 @@ internal sealed class PlanAccess(IRequestContext context, IStudentScope scope, I
 
 internal static class PlanErrors
 {
-    public static readonly Error AlreadyActive =
-        Error.Conflict("للطالب خطة تحسين نشطة. عدّلها أو أغلقها أولًا", "ACTIVE_PLAN_EXISTS");
+    public static readonly Error Closed =
+        Error.Conflict("خطة التحسين مغلقة. يمكن تصحيح النتيجة والملاحظة فقط", "PLAN_CLOSED");
 
-    public static readonly Error Closed = Error.Conflict("خطة التحسين مغلقة، ولا يمكن تعديلها", "PLAN_CLOSED");
+    public static readonly Error StillActive = Error.Conflict("خطة التحسين ما زالت نشطة. أغلقها أولًا", "PLAN_ACTIVE");
+
+    public static readonly Error RegistrationClosed =
+        Error.Conflict("انتهى موعد التسجيل، ولا يمكن تعديل خطة التحسين", "REGISTRATION_CLOSED");
 }
 
 internal static class PlanSteps
