@@ -13,6 +13,7 @@
     <PackageReference Include="Testcontainers.MsSql" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\FakeMailServer.cs" Link="Support\FakeMailServer.cs" />
     <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\SqlServerFixture.cs" Link="Support\SqlServerFixture.cs" />
     <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\StreamingWorld.cs" Link="Support\StreamingWorld.cs" />
     <Compile Include="..\AcademicAdvising.Infrastructure.Tests\Support\RegistrationScenario.cs" Link="Support\RegistrationScenario.cs" />

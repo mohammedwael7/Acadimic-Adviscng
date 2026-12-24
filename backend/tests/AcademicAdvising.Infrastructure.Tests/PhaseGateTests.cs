@@ -59,7 +59,8 @@ public sealed class PhaseGateTests(SqlServerFixture fixture) : DatabaseTest(fixt
             choice,
             new StudentStudyPlan(student.StudentId, plan.StudyPlanId, Today),
             new AdvisorAssignment(student.StudentId, advisor.AdvisorId, Today, advisor.UserId),
-            new RefreshToken(student.UserId, $"{Guid.NewGuid():N}", Now, Now.AddDays(7)));
+            new RefreshToken(student.UserId, $"{Guid.NewGuid():N}", Now, Now.AddDays(7)),
+            new PasswordResetCode(advisor.UserId, "hash", Now, TimeSpan.FromMinutes(15)));
 
         // The system recommends a course and the student registers it with an approved exception.
         var recommendations = new CourseRecommendationSet(student.StudentId, semester.SemesterId, Now);
@@ -121,7 +122,7 @@ public sealed class PhaseGateTests(SqlServerFixture fixture) : DatabaseTest(fixt
     private async Task<List<string>> EmptyTablesAsync()
     {
         var tables = Db.Model.GetEntityTypes().Select(t => t.GetTableName()!).Distinct().ToList();
-        Assert.Equal(45, tables.Count);
+        Assert.Equal(46, tables.Count);
         var empty = new List<string>();
         foreach (var table in tables)
         {

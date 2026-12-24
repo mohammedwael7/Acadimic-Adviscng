@@ -73,6 +73,7 @@ public static class JobSetup
     {
         services.AddOptions<JobSettings>().BindConfiguration(JobSettings.Section)
             .ValidateDataAnnotations().ValidateOnStart();
-        return services.AddHostedService<RiskDetectionJob>().AddHostedService<EmailJob>();
+        return services.AddHostedService<RiskDetectionJob>().AddHostedService<EmailJob>()
+            .AddHostedService<EmailQueueWorker>();
     }
 }

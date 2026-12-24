@@ -58,3 +58,14 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
         builder.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId);
     }
 }
+
+internal sealed class PasswordResetCodeConfiguration : IEntityTypeConfiguration<PasswordResetCode>
+{
+    public void Configure(EntityTypeBuilder<PasswordResetCode> builder)
+    {
+        builder.HasKey(c => c.UserId);
+        builder.Property(c => c.UserId).ValueGeneratedNever();
+        builder.Property(c => c.CodeHash).HasMaxLength(512);
+        builder.HasOne(c => c.User).WithOne().HasForeignKey<PasswordResetCode>(c => c.UserId);
+    }
+}

@@ -106,6 +106,56 @@ public class IdentityTests
     }
 
     [Fact]
+    public void A_password_reset_opens_a_locked_account_but_never_changes_a_student_code()
+    {
+        var user = NewStaff();
+        user.RecordFailedLogin(Now, 1, TimeSpan.FromMinutes(15));
+
+        user.ResetPassword("new");
+
+        Assert.Equal(("new", false, false), (user.PasswordHash, user.IsLockedAt(Now), user.MustChangePassword));
+        AssertRefused("STUDENT_CODE_IMMUTABLE", () => NewStudentUser().ResetPassword("new"));
+    }
+
+    [Fact]
+    public void A_reset_code_works_until_it_expires_or_is_guessed_wrong_too_often()
+    {
+        var code = NewResetCode();
+        Assert.True(code.IsUsableAt(Now.AddMinutes(14), 2));
+        Assert.False(code.IsUsableAt(Now.AddMinutes(15), 2));
+
+        code.RecordFailure();
+        Assert.True(code.IsUsableAt(Now, 2));
+        code.RecordFailure();
+
+        Assert.False(code.IsUsableAt(Now, 2));
+    }
+
+    [Fact]
+    public void A_new_reset_code_waits_a_little_and_gives_no_new_guesses()
+    {
+        var code = NewResetCode();
+        code.RecordFailure();
+        Assert.False(code.CanBeReplacedAt(Now.AddSeconds(59), 2, TimeSpan.FromMinutes(1)));
+        Assert.True(code.CanBeReplacedAt(Now.AddSeconds(60), 2, TimeSpan.FromMinutes(1)));
+
+        code.Replace("second", Now.AddMinutes(1), TimeSpan.FromMinutes(15));
+        Assert.Equal(("second", 1, Now.AddMinutes(16)), (code.CodeHash, code.FailedAttempts, code.ExpiresAt));
+        code.RecordFailure();
+
+        Assert.False(code.CanBeReplacedAt(Now.AddMinutes(15), 2, TimeSpan.FromMinutes(1)));
+        Assert.True(code.CanBeReplacedAt(Now.AddMinutes(16), 2, TimeSpan.FromMinutes(1)));
+        code.Replace("third", Now.AddMinutes(16), TimeSpan.FromMinutes(15));
+        Assert.Equal(0, code.FailedAttempts);
+    }
+
+    [Fact]
+    public void A_reset_code_must_expire_in_the_future() =>
+        AssertRefused("INVALID_VALUE", () => new PasswordResetCode(1, "hash", Now, TimeSpan.Zero));
+
+    private static PasswordResetCode NewResetCode() => new(1, "hash", Now, TimeSpan.FromMinutes(15));
+
+    [Fact]
     public void A_refresh_token_must_expire_in_the_future() =>
         AssertRefused("INVALID_VALUE", () => new RefreshToken(1, "hash", Now, Now));
 }

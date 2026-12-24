@@ -85,6 +85,14 @@ public sealed class User : IAuditable
         MustChangePassword = false;
     }
 
+    /// <summary>For an owner who proved it with a code. The lock came from guessing the old password, so it ends.</summary>
+    public void ResetPassword(string newPasswordHash)
+    {
+        ChangePassword(newPasswordHash);
+        FailedLoginCount = 0;
+        LockedUntil = null;
+    }
+
     public bool IsLockedAt(DateTime now) => LockedUntil > now;
 
     /// <summary>The attempt limit and lock duration are settings (OQ-13), so the caller passes them.</summary>

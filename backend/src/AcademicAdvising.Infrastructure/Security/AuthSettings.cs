@@ -43,4 +43,13 @@ public sealed class LoginSettings
 
     [Range(8, 64)]
     public int MinPasswordLength { get; init; } = 8;
+
+    [Range(1, 1440)]
+    public int ResetCodeMinutes { get; init; } = 15;
+
+    [Range(1, 100)]
+    public int ResetMaxAttempts { get; init; } = 5;
+
+    [Range(0, 3600)]
+    public int ResetResendSeconds { get; init; } = 60;
 }

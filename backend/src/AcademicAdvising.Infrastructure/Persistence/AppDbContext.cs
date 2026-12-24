@@ -20,7 +20,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
 namespace AcademicAdvising.Infrastructure.Persistence;
 
-/// <summary>The 43 Phase 1 tables plus RefreshTokens. Table names are the DbSet names.</summary>
+/// <summary>The 44 Phase 1 tables plus RefreshTokens and PasswordResetCodes. Table names are the DbSet names.</summary>
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     // Identity
@@ -28,6 +28,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<User> Users => Set<User>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();
 
     // Organization
     public DbSet<Department> Departments => Set<Department>();

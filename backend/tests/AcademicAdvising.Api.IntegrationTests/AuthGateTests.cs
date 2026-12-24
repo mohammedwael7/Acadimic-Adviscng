@@ -70,7 +70,10 @@ public sealed class StudentScopeTests(SqlServerFixture sql) : AuthTest(sql)
 public sealed class AuthGateTests(SqlServerFixture sql) : AuthTest(sql)
 {
     private static readonly string[] Public =
-        ["auth/refresh", "auth/staff/login", "auth/student/code", "auth/student/login"];
+    [
+        "auth/password-reset/request-code", "auth/password-reset/reset", "auth/password-reset/verify-code",
+        "auth/refresh", "auth/staff/login", "auth/student/code", "auth/student/login",
+    ];
 
     private List<(RouteEndpoint Endpoint, string Path, HttpMethod Method)> Endpoints() =>
     [

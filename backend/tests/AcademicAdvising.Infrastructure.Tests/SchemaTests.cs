@@ -11,7 +11,8 @@ namespace AcademicAdvising.Infrastructure.Tests;
 [Trait("Task", "T03.12")]
 public sealed class SchemaTests(SqlServerFixture fixture) : DatabaseTest(fixture)
 {
-    private static readonly string[] TechnicalTables = ["RefreshTokens", "__EFMigrationsHistory"];
+    private static readonly string[] TechnicalTables =
+        ["PasswordResetCodes", "RefreshTokens", "__EFMigrationsHistory"];
 
     private sealed record Column(
         string Table, string Name, string Type, bool Nullable, bool PrimaryKey, bool Unique, string? ForeignKey,
@@ -46,7 +47,7 @@ public sealed class SchemaTests(SqlServerFixture fixture) : DatabaseTest(fixture
             JOIN sys.tables t ON t.object_id = i.object_id
             JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
             JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
-            WHERE i.is_primary_key = 1 AND t.name NOT IN ('RefreshTokens', '__EFMigrationsHistory')
+            WHERE i.is_primary_key = 1 AND t.name NOT IN ('PasswordResetCodes', 'RefreshTokens', '__EFMigrationsHistory')
             """).ToListAsync(Token);
 
         Assert.Equal(Documented().Where(c => c.PrimaryKey).Select(c => $"{c.Table}.{c.Name}").Order(), actual.Order());
@@ -61,7 +62,7 @@ public sealed class SchemaTests(SqlServerFixture fixture) : DatabaseTest(fixture
             JOIN sys.tables t ON t.object_id = fc.parent_object_id
             JOIN sys.columns c ON c.object_id = fc.parent_object_id AND c.column_id = fc.parent_column_id
             JOIN sys.tables r ON r.object_id = fc.referenced_object_id
-            WHERE t.name <> 'RefreshTokens'
+            WHERE t.name NOT IN ('PasswordResetCodes', 'RefreshTokens')
             """).ToListAsync(Token);
         var expected = Documented().Where(c => c.ForeignKey is not null)
             .Select(c => new ForeignKeyColumn(c.Table, c.Name, c.ForeignKey!))
@@ -157,7 +158,7 @@ public sealed class SchemaTests(SqlServerFixture fixture) : DatabaseTest(fixture
             JOIN sys.tables t ON t.object_id = c.object_id
             JOIN sys.types ty ON ty.user_type_id = c.user_type_id
             LEFT JOIN sys.default_constraints d ON d.object_id = c.default_object_id
-            WHERE t.name NOT IN ('RefreshTokens', '__EFMigrationsHistory') AND c.name <> 'RowVersion'
+            WHERE t.name NOT IN ('PasswordResetCodes', 'RefreshTokens', '__EFMigrationsHistory') AND c.name <> 'RowVersion'
             """).ToListAsync(Token);
         return rows.ConvertAll(r => $"{r.TableName}.{r.ColumnName} {r.FullType} null={r.IsNullable} default={r.Default}");
     }

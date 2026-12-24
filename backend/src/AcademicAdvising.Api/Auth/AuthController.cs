@@ -61,6 +61,30 @@ public sealed class AuthController : ApiControllerBase
         ChangePassword command, [FromServices] ICommandHandler<ChangePassword, AuthSession> handler,
         CancellationToken cancellationToken) => Respond(await handler.HandleAsync(command, cancellationToken));
 
+    /// <summary>Emails a reset code to a staff member. The answer never tells whether the account exists.</summary>
+    [HttpPost("password-reset/request-code")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult> RequestResetCode(
+        RequestPasswordResetCode command, [FromServices] ICommandHandler<RequestPasswordResetCode, Done> handler,
+        CancellationToken cancellationToken) => Respond(await handler.HandleAsync(command, cancellationToken));
+
+    /// <summary>Checks a reset code without using it up.</summary>
+    [HttpPost("password-reset/verify-code")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult> VerifyResetCode(
+        VerifyPasswordResetCode command, [FromServices] ICommandHandler<VerifyPasswordResetCode, Done> handler,
+        CancellationToken cancellationToken) => Respond(await handler.HandleAsync(command, cancellationToken));
+
+    /// <summary>Sets a new password with the reset code and signs out every device.</summary>
+    [HttpPost("password-reset/reset")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult> ResetPassword(
+        ResetPassword command, [FromServices] ICommandHandler<ResetPassword, Done> handler,
+        CancellationToken cancellationToken) => Respond(await handler.HandleAsync(command, cancellationToken));
+
     /// <summary>The signed-in user.</summary>
     [HttpGet("me")]
     [AllowBeforePasswordChange]
