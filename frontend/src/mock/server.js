@@ -108,7 +108,13 @@ const limits = (s) => {
 };
 const meetingView = (m) => {
   const s = find(db.students, "studentId", m.studentId);
-  return { ...m, studentName: s.fullName, programName: s.program, advisorName: db.advisor.fullName };
+  return {
+    ...m,
+    studentName: s.fullName,
+    studentNumber: s.studentNumber,
+    programName: s.program,
+    advisorName: db.advisor.fullName,
+  };
 };
 const suggestedSet = (s) => {
   const items = s.suggested.map((r, i) => ({
@@ -525,6 +531,12 @@ const routes = [
       const known = new Set(s.streaming.programs.map((p) => p.programId));
       if (s.streaming.state !== "Open")
         throw ruleBroken("تم قفل الرغبات", [fail("STREAMING_CLOSED", "لا يمكن تعديل الرغبات الآن")]);
+      // The team's rule: every possible choice is ranked, up to the most the period allows.
+      const required = Math.min(known.size, s.streaming.maxChoices);
+      if (ids.length !== required)
+        throw ruleBroken("قائمة الرغبات ناقصة", [
+          fail("STREAMING_INCOMPLETE", `يجب ترتيب كل الرغبات المتاحة (${required}) قبل الإرسال`),
+        ]);
       if (
         ids.length > s.streaming.maxChoices ||
         new Set(ids).size !== ids.length ||

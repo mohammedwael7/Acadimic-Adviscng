@@ -1,4 +1,14 @@
 import { AHMED_RESULTS, MATH_PROGRAMS, course, transcript } from "./catalog";
+import {
+  HANA_RESULTS,
+  KARIM_RESULTS,
+  MAHMOUD_RESULTS,
+  MARIAM_RESULTS,
+  NADA_RESULTS,
+  OMAR_RESULTS,
+  SALMA_RESULTS,
+  YUSUF_RESULTS,
+} from "./results";
 
 /** The demo accounts. Nothing here is a real person. */
 export const DEMO = {
@@ -56,6 +66,28 @@ const SUGGESTED = [
 ];
 const FAILED = "لم يتم اجتيازه في الفصل الثاني";
 
+/**
+ * The CGPA, the earned credits and the failed courses come from the transcript, so that every screen of a student
+ * agrees with the others.
+ */
+function fromTranscript(t) {
+  const all = t.terms.flatMap((term) => term.courses);
+  const passed = new Set(all.filter((c) => c.isPassed).map((c) => c.code));
+  const credits = (keep) =>
+    all.filter((c) => c.isPassed && keep(c.code)).reduce((sum, c) => sum + c.credits, 0);
+  const levelOf = (code) => Number(code.match(/\d/)?.[0]);
+  return {
+    cgpa: t.summary.cgpa,
+    isAtRisk: t.summary.cgpa !== null && t.summary.cgpa < 1,
+    earned: {
+      UNIV: credits((code) => code.startsWith("ع")),
+      COLL: credits((code) => !code.startsWith("ع") && levelOf(code) === 1),
+      MAJOR: credits((code) => !code.startsWith("ع") && levelOf(code) > 1),
+    },
+    failed: [...new Set(all.filter((c) => !passed.has(c.code)).map((c) => c.code))],
+  };
+}
+
 const student = (studentId, fullName, demo, more) => ({
   studentId,
   fullName,
@@ -87,14 +119,15 @@ const student = (studentId, fullName, demo, more) => ({
   streaming: null,
   history: [],
   ...more,
+  ...(more?.transcript?.terms.length ? fromTranscript(more.transcript) : {}),
 });
 
-const listed = (studentId, fullName, nationalId, program, level, cgpa, isAtRisk = false) =>
+const listed = (studentId, fullName, nationalId, program, level, results, more = {}) =>
   student(
     studentId,
     fullName,
     { nationalId, studentCode: null },
-    { program, level, cgpa, isAtRisk, department: program },
+    { program, level, department: program, transcript: transcript(results), ...more },
   );
 
 const risk = (riskId, type, severity, status, description, measure, suggestedAction) => ({
@@ -137,11 +170,8 @@ function seed() {
     universityEmail: "ahmed43@zu.edu.eg",
     phoneNumber: "01000000043",
     level: 3,
-    cgpa: 2.87,
-    earned: { UNIV: 8, COLL: 30, MAJOR: 30 },
     transcript: transcript(AHMED_RESULTS),
     suggested: SUGGESTED,
-    failed: ["ر243"],
     plans: [
       {
         planId: 1,
@@ -162,11 +192,8 @@ function seed() {
     ],
   });
   const mariam = student(2, "مريم حاتم العشري", DEMO.lowGpa, {
-    cgpa: 0.92,
-    isAtRisk: true,
-    earned: { UNIV: 8, COLL: 18, MAJOR: 0 },
+    transcript: transcript(MARIAM_RESULTS),
     suggested: SUGGESTED.slice(0, 1),
-    failed: ["ر243"],
     risks: [
       risk(
         1,
@@ -206,8 +233,7 @@ function seed() {
   const omar = student(3, "عمر طارق سالم", DEMO.levelOne, {
     level: 1,
     program: null,
-    cgpa: 3.1,
-    earned: { UNIV: 0, COLL: 27, MAJOR: 0 },
+    transcript: transcript(OMAR_RESULTS),
     available: [],
     streaming: {
       state: "Open",
@@ -224,14 +250,13 @@ function seed() {
     },
   });
   const karim = student(4, "كريم وائل أحمد", DEMO.summer, {
-    cgpa: 2.1,
+    transcript: transcript(KARIM_RESULTS),
     period: SUMMER_PERIOD,
-    failed: ["ر264", "ر216", "ر266"],
     available: ["ر266", "ر242"],
     suggested: [kind("ر264", "Retake", `${FAILED}، ومتطلب سابق لمقرر ر367`), kind("ر216", "Retake", FAILED)],
   });
   const hana = student(5, "هنا سامح كامل", DEMO.closed, {
-    cgpa: 3.42,
+    transcript: transcript(HANA_RESULTS),
     program: "فيزياء",
     suggested: SUGGESTED,
     period: { ...REGULAR, state: "Closed" },
@@ -242,10 +267,12 @@ function seed() {
     omar,
     karim,
     hana,
-    listed(6, "سلمى عماد فوزي", "30401011234505", "رياضيات", 3, 1.35, true),
-    listed(7, "يوسف شريف منصور", "30301011234506", "كيمياء", 4, 3.1),
-    listed(8, "محمود إبراهيم علي", "30401011234507", "نبات", 3, 2.65),
-    listed(9, "ندى حسن محمد", "30301011234508", "جيولوجيا", 4, 1.94),
+    listed(6, "سلمى عماد فوزي", "30401011234505", "رياضيات", 3, SALMA_RESULTS, {
+      warnings: [{ warningId: 2, number: 1, semester: LAST, cgpaAtWarning: 0.93, status: "Active" }],
+    }),
+    listed(7, "يوسف شريف منصور", "30301011234506", "كيمياء", 4, YUSUF_RESULTS),
+    listed(8, "محمود إبراهيم علي", "30401011234507", "رياضيات / علوم حاسب", 3, MAHMOUD_RESULTS),
+    listed(9, "ندى حسن محمد", "30301011234508", "رياضيات / إحصاء", 4, NADA_RESULTS),
   ];
 
   const users = [

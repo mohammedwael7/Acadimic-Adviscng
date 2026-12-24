@@ -16,8 +16,11 @@ const ICON = {
   Warning: TriangleAlert,
 };
 
-/** `query` is the layout's own, so the dot on the bell follows what is read here. */
-function NotificationList({ query, linkOf, onlyUnread }) {
+/**
+ * `query` is the layout's own, so the dot on the bell follows what is read here. `openHere(n)` shows a notification in
+ * a dialog on this page and returns true; otherwise the notification opens its page.
+ */
+function NotificationList({ query, linkOf, onlyUnread, openHere }) {
   const navigate = useNavigate();
   const { run, busy, error } = useAction();
 
@@ -27,6 +30,7 @@ function NotificationList({ query, linkOf, onlyUnread }) {
         await markRead(n.notificationId);
         query.reload();
       }
+      if (openHere?.(n)) return;
       const link = linkOf(n);
       if (link) navigate(link);
     });

@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { User } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import defaultAvatar from "../../../assets/default-avatar.svg";
 import MeetingDialog from "./MeetingDialog";
 import CancelMeetingDialog from "../../../shared/components/CancelMeetingDialog";
 import {
-  Actions,
+  Badge,
   Button,
   Card,
-  Details,
   Empty,
   ErrorAlert,
   Field,
@@ -18,8 +17,9 @@ import {
 import { useAction } from "../../../shared/hooks/useAction";
 import { useApi } from "../../../shared/hooks/useApi";
 import { addNote, completeMeeting, getMeeting, getNotes, markNoShow } from "../../../shared/services/followUp";
-import { dateText, dateTimeText } from "../../../shared/utils/format";
+import { dateText, timeText } from "../../../shared/utils/format";
 import { MEETING_MODE, MEETING_STATUS } from "../../../shared/utils/labels";
+import "./MeetingDetails.css";
 
 function NoteDialog({ meeting, onClose, onDone }) {
   const [text, setText] = useState("");
@@ -138,52 +138,62 @@ function Meeting({ meeting: m, query }) {
 
   return (
     <>
-      <Card title={m.studentName} badge={MEETING_STATUS[m.status]}>
-        <div className="person">
-          <span className="tile-icon">
-            <User size={24} />
-          </span>
-          <p className="muted">
-            {m.programName && `${m.programName} · `}
-            <Link className="text-link" to={`/advisor/students/${m.studentId}`}>
-              عرض الملف
-            </Link>
-          </p>
+      <Card className="meeting-card">
+        <div className="meeting-head">
+          <img className="person-photo" src={defaultAvatar} alt="" />
+          <div className="grow">
+            <h2>{m.studentName}</h2>
+            {m.studentNumber && <p className="muted">{m.studentNumber}</p>}
+            <p className="muted">
+              {m.programName && `${m.programName} · `}
+              <Link className="text-link" to={`/advisor/students/${m.studentId}`}>
+                عرض الملف
+              </Link>
+            </p>
+          </div>
+          <Badge {...MEETING_STATUS[m.status]} />
         </div>
-        <Details
-          rows={[
+        <dl className="meeting-facts">
+          {[
+            [m.scheduledAt ? "تاريخ اللقاء" : "تاريخ الطلب", dateText(m.scheduledAt ?? m.requestedAt)],
+            ["الوقت", m.scheduledAt ? timeText(m.scheduledAt) : isRequest && "يحدده المرشد"],
+            ["المكان", m.location ? `${m.location} · ${MEETING_MODE[m.mode]}` : isRequest && "يحدده المرشد"],
             ["الموضوع", m.topic],
             ["ملاحظة الطالب", m.studentNote],
-            ["تاريخ الطلب", dateText(m.requestedAt)],
-            ["الموعد", m.scheduledAt ? dateTimeText(m.scheduledAt) : isRequest && "يحدده المرشد"],
-            ["المكان", m.location ? `${m.location} · ${MEETING_MODE[m.mode]}` : isRequest && "يحدده المرشد"],
             ["سبب الإلغاء", m.cancelReason],
-          ].filter(([, v]) => v)}
-        />
+          ]
+            .filter(([, v]) => v)
+            .map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+        </dl>
         <ErrorAlert error={error} />
         {isRequest && (
-          <Actions>
-            <Button onClick={() => setDialog("cancel")}>رفض</Button>
-            <Button variant="accent" onClick={() => setDialog("place")}>
+          <div className="meeting-actions">
+            <Button variant="dark" onClick={() => setDialog("place")}>
               تحديد الموعد والمكان
             </Button>
-          </Actions>
+            <Button onClick={() => setDialog("cancel")}>رفض الطلب</Button>
+          </div>
         )}
         {isScheduled && (
-          <Actions>
+          <div className="meeting-actions">
+            <Button variant="dark" busy={busy} onClick={() => finish(completeMeeting)}>
+              تم عقد اللقاء
+            </Button>
             <Button busy={busy} onClick={() => setDialog("cancel")}>
               إلغاء اللقاء
-            </Button>
-            <Button busy={busy} onClick={() => finish(markNoShow)}>
-              لم يحضر الطالب
             </Button>
             <Button busy={busy} onClick={() => setDialog("place")}>
               إعادة الجدولة
             </Button>
-            <Button variant="accent" busy={busy} onClick={() => finish(completeMeeting)}>
-              تم عقد اللقاء
+            <Button busy={busy} onClick={() => finish(markNoShow)}>
+              لم يحضر الطالب
             </Button>
-          </Actions>
+          </div>
         )}
       </Card>
       <Notes meeting={m} query={notes} onAdd={() => setDialog("note")} />
@@ -225,13 +235,16 @@ function Meeting({ meeting: m, query }) {
   );
 }
 
+const TITLE = { Scheduled: "تفاصيل لقاء مجدول", Requested: "تفاصيل طلب لقاء" };
+
 function MeetingDetails() {
   const { id } = useParams();
   const query = useApi(() => getMeeting(id), id);
   return (
     <Page
-      title="تفاصيل اللقاء"
-      subtitle={
+      title={TITLE[query.data?.status] ?? "تفاصيل اللقاء"}
+      subtitle="البيانات والملاحظات المرتبطة بالموعد والطالب"
+      crumbs={
         <Link className="text-link" to="/advisor/meetings">
           اللقاءات والملاحظات
         </Link>

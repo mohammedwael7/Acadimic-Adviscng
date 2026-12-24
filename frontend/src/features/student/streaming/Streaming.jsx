@@ -12,7 +12,6 @@ import {
   Loaded,
   Page,
   Progress,
-  Steps,
   Table,
   Tiles,
 } from "../../../shared/ui";
@@ -121,7 +120,10 @@ function Choices({ data: d, onSaved }) {
   const [isSaved, setIsSaved] = useState(false);
   const { run, busy, error } = useAction();
   const name = (id) => d.programs.find((p) => p.programId === id).name;
+  // Every possible choice must be ranked: all the programs of the division, up to the most allowed.
+  const required = Math.min(d.programs.length, d.maxChoices);
   const isFull = ids.length >= d.maxChoices;
+  const missing = required - ids.length;
   const isChanged = ids.join() !== saved.join();
 
   const change = (next) => {
@@ -150,10 +152,13 @@ function Choices({ data: d, onSaved }) {
       </Alert>
       <Numbers data={d} />
       <div className="split">
-        <Card title="رغباتي بالترتيب" badge={{ text: `${ids.length} من ${d.maxChoices}` }}>
+        <Card
+          title="رغباتي بالترتيب"
+          badge={{ text: `${ids.length} من ${required}`, type: missing ? "warning" : "success" }}
+        >
           <p className="muted">
-            يمكن اختيار {d.maxChoices} رغبات بحد أقصى. الرغبة رقم 1 هي الأعلى أولوية، ويمكن السحب لتغيير
-            الترتيب.
+            يجب ترتيب كل الرغبات المتاحة ({required}) قبل الحفظ. الرغبة رقم 1 هي الأعلى أولوية، ويمكن السحب
+            لتغيير الترتيب.
           </p>
           {ids.length === 0 && <p className="choices-empty">أضف رغبة من البرامج المتاحة</p>}
           <ol className="choices">
@@ -226,25 +231,18 @@ function Choices({ data: d, onSaved }) {
           </ul>
         </Card>
       </div>
-      <Card title="كيف يتم التشعيب؟ (مادة 11)">
-        <Steps
-          steps={[
-            { title: "1. الرغبة", note: "ترتيب الرغبات المسجلة", state: "current" },
-            { title: "2. المعدل التراكمي", note: "المفاضلة بين الطلاب", state: "todo" },
-            { title: "3. القدرة الاستيعابية", note: "للأقسام العلمية", state: "todo" },
-          ]}
-        />
-        <p className="muted">
-          يتم التشعيب بعد انتهاء الفصل الصيفي. إذا اكتملت سعة برنامج، ينتقل النظام إلى الرغبة التالية.
-        </p>
-      </Card>
+      {missing > 0 && (
+        <Alert type="warning" title={`باقي ${missing} ${missing === 1 ? "رغبة" : "رغبات"} لم تُرتَّب`}>
+          <p>لا يمكن حفظ الرغبات ناقصة. أضف كل البرامج المتاحة ورتبها حسب أولويتك.</p>
+        </Alert>
+      )}
       <ErrorAlert error={error} />
       {isSaved && <Alert type="success" title="تم حفظ الرغبات" />}
       <Actions>
         <Button disabled={!isChanged} busy={busy} onClick={() => change(saved)}>
           تراجع عن التغييرات
         </Button>
-        <Button variant="accent" arrow disabled={!isChanged} busy={busy} onClick={save}>
+        <Button variant="accent" arrow disabled={!isChanged || missing > 0} busy={busy} onClick={save}>
           حفظ الرغبات
         </Button>
       </Actions>

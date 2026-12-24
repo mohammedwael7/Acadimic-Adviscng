@@ -108,14 +108,13 @@ describe("registration", () => {
 });
 
 describe("streaming", () => {
-  test("saves ordered choices and refuses more than ten, repeats and other divisions", async () => {
+  test("saves every possible choice in order, and refuses a short list, repeats and other divisions", async () => {
     await signIn(DEMO.levelOne);
-    const saved = await put("/streaming/me/choices", { programIds: [3, 1] });
-    expect(saved.choices.map((c) => [c.rank, c.programId])).toEqual([
-      [1, 3],
-      [2, 1],
-    ]);
-    for (const programIds of [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 1], [21]]) {
+    const order = [3, 1, 2, 4, 5, 6, 7, 8, 9, 10];
+    const saved = await put("/streaming/me/choices", { programIds: order });
+    expect(saved.choices.map((c) => c.programId)).toEqual(order);
+    expect(saved.choices[0].rank).toBe(1);
+    for (const programIds of [[3, 1], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [1, 1, 2, 3, 4, 5, 6, 7, 8, 9], [21]]) {
       await expect(put("/streaming/me/choices", { programIds })).rejects.toMatchObject({ status: 422 });
     }
   });

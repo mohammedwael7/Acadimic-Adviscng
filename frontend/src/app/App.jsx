@@ -5,7 +5,6 @@ import AcademicProfile from "../features/student/profile/AcademicProfile";
 import AdvisorDashboard from "../features/advisor/dashboard/AdvisorDashboard";
 import AdvisorLogin from "../features/auth/AdvisorLogin";
 import AdvisorMeetings from "../features/advisor/meetings/AdvisorMeetings";
-import AdvisorNotifications from "../features/advisor/notifications/AdvisorNotifications";
 import AdvisorSettings from "../features/advisor/settings/AdvisorSettings";
 import AdvisorStudent from "../features/advisor/students/AdvisorStudent";
 import AdvisorStudents from "../features/advisor/students/AdvisorStudents";
@@ -72,7 +71,10 @@ function App() {
         <Route path="/advisor/students/:id" element={<AdvisorStudent />} />
         <Route path="/advisor/meetings" element={<AdvisorMeetings />} />
         <Route path="/advisor/meetings/:id" element={<MeetingDetails />} />
-        <Route path="/advisor/notifications" element={<AdvisorNotifications />} />
+        <Route
+          path="/advisor/notifications"
+          element={<Navigate to="/advisor/settings?section=notifications" replace />}
+        />
         <Route path="/advisor/settings" element={<AdvisorSettings />} />
       </Route>
 

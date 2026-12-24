@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { Bell, ShieldCheck, User } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { Bell, LogOut, ShieldCheck, SlidersHorizontal, User } from "lucide-react";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import ChangePasswordForm from "../../../shared/components/ChangePasswordForm";
+import LogoutModal from "../../../shared/components/LogoutModal";
+import NotificationList from "../../../shared/components/NotificationList";
 import NotificationPreferences from "../../../shared/components/NotificationPreferences";
+import { advisorLink } from "../../../shared/components/notificationLinks";
 import SettingsLayout from "../../../shared/components/SettingsLayout";
-import { Actions, Alert, Button, Card, Details, ErrorAlert, Field, Loaded, Page } from "../../../shared/ui";
+import DisplayPreferences from "../../../shared/display/DisplayPreferences";
+import { Actions, Alert, Button, Card, Details, ErrorAlert, Field, Loaded, Page, Tabs } from "../../../shared/ui";
+import StreamingNoticeDialog from "../dashboard/StreamingNoticeDialog";
 import { useAction } from "../../../shared/hooks/useAction";
 import { useApi } from "../../../shared/hooks/useApi";
 import { getAdvisorProfile, saveAdvisorProfile } from "../advisorService";
@@ -87,28 +92,93 @@ function Security() {
   );
 }
 
+/** The notification centre and the preferences, together. A streaming case opens here, in a dialog. */
+function Notifications() {
+  const query = useOutletContext();
+  const [view, setView] = useState("list");
+  const [filter, setFilter] = useState("all");
+  const [streaming, setStreaming] = useState(null);
+  const unread = query.data?.unreadCount ?? 0;
+  const openHere = (n) => {
+    if (n.category !== "Streaming" || !n.studentId) return false;
+    setStreaming(n.studentId);
+    return true;
+  };
+  return (
+    <Card>
+      <Tabs
+        label="أقسام الإشعارات"
+        value={view}
+        onChange={setView}
+        items={[
+          { key: "list", text: unread ? `مركز الإشعارات · ${unread}` : "مركز الإشعارات" },
+          { key: "preferences", text: "تفضيلات الإشعارات" },
+        ]}
+      />
+      {view === "list" ? (
+        <>
+          <div>
+            <h2>الإشعارات</h2>
+            <p className="muted">تصلك تنبيهات الإرشاد الأكاديمي هنا وتبقى محفوظة داخل النظام.</p>
+          </div>
+          <Tabs
+            label="الإشعارات"
+            value={filter}
+            onChange={setFilter}
+            items={[
+              { key: "all", text: "الكل" },
+              { key: "unread", text: "غير المقروءة" },
+            ]}
+          />
+          <NotificationList
+            query={query}
+            linkOf={advisorLink}
+            onlyUnread={filter === "unread"}
+            openHere={openHere}
+          />
+        </>
+      ) : (
+        <NotificationPreferences />
+      )}
+      {streaming && (
+        <StreamingNoticeDialog
+          studentId={streaming}
+          onClose={() => setStreaming(null)}
+          onSent={() => query.reload()}
+        />
+      )}
+    </Card>
+  );
+}
+
+function Preferences() {
+  const query = useApi(getAdvisorProfile);
+  return (
+    <Card title="التفضيلات" note="خصّص طريقة عرض النظام بما يناسب راحتك.">
+      <DisplayPreferences
+        greeting={`مرحبًا ${query.data?.fullName ?? ""}، طلابك ولقاءاتك في مكان واحد.`.replace(" ،", "،")}
+      />
+    </Card>
+  );
+}
+
 function AdvisorSettings() {
   const [params, setParams] = useSearchParams();
+  const [leaving, setLeaving] = useState(false);
   return (
-    <Page title="الإعدادات" subtitle="إدارة حسابك وتفضيلات استخدام النظام">
+    <Page title="الإعدادات" subtitle="إدارة حسابك وإشعاراتك وتفضيلات استخدام النظام">
       <SettingsLayout
         value={params.get("section")}
         onChange={(section) => setParams({ section })}
         sections={[
           { key: "account", label: "الحساب الشخصي", icon: User, content: <Account /> },
           { key: "security", label: "الأمان وتسجيل الدخول", icon: ShieldCheck, content: <Security /> },
-          {
-            key: "notifications",
-            label: "الإشعارات",
-            icon: Bell,
-            content: (
-              <Card title="تفضيلات الإشعارات">
-                <NotificationPreferences />
-              </Card>
-            ),
-          },
+          { key: "notifications", label: "الإشعارات", icon: Bell, content: <Notifications /> },
+          { key: "preferences", label: "التفضيلات", icon: SlidersHorizontal, content: <Preferences /> },
+          { key: "logout", label: "تسجيل الخروج", icon: LogOut, danger: true, onClick: () => setLeaving(true) },
         ]}
       />
+      {leaving && <LogoutModal text="هل تريد إنهاء الجلسة؟" onClose={() => setLeaving(false)} />}
     </Page>
   );
 }

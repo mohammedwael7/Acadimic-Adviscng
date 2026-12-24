@@ -752,6 +752,29 @@ tr.row-blocked small {
   gap: var(--space-16);
   font-size: 13px;
 }
+.pager-numbers {
+  gap: var(--space-8);
+}
+.pager-numbers button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface, #fff);
+  font: inherit;
+  font-size: 13px;
+  color: var(--primary);
+  cursor: pointer;
+}
+.pager-numbers button[aria-current="page"] {
+  background: var(--bg-muted);
+  font-weight: 700;
+}
+.pager-numbers button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 @media (max-width: 640px) {
   .filter {
     flex: 1 1 100%;

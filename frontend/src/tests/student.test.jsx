@@ -194,14 +194,23 @@ describe("registration", () => {
     expect(await screen.findByText("لم تختر أي مقررات بعد")).toBeVisible();
     expect(screen.getByRole("button", { name: "تأكيد التسجيل" })).toBeDisabled();
 
-    await press(user, "أضف للتسجيل", within(screen.getByRole("row", { name: /ر361/ })));
+    // The main course list replaces the suggested plan here.
+    expect(screen.queryByText("الخطة المقترحة")).not.toBeInTheDocument();
+    const list = await card("المقررات الدراسية");
+    expect(rows(list)).toHaveLength(5);
+    await press(user, "إضافة تصميم وتحليل خوارزميات", within(list));
     expect(await screen.findByText("3 ساعات مختارة من حد أقصى 19 ساعة")).toBeVisible();
     expect(screen.getByText("الساعات المختارة 3، والحد الأدنى 14 ساعة.")).toBeVisible();
     expect(screen.getByRole("button", { name: "تأكيد التسجيل" })).toBeDisabled();
+    expect(within(list).getByRole("row", { name: /ر361/ })).toHaveTextContent("تمت الإضافة");
 
-    await press(user, "إضافة الخطة كاملة");
-    expect(await screen.findByText("تمت إضافة الخطة المقترحة")).toBeVisible();
-    expect(screen.getByText("نتيجة التحقق: يمكن تأكيد التسجيل")).toBeVisible();
+    for (const name of ["النظرية الإحصائية", "برمجة ويب", "نظم تشغيل", "جبر مجرد (1)"]) {
+      await press(user, `إضافة ${name}`, within(list));
+      await within(list).findByRole("row", { name: new RegExp(name.replace(/[()]/g, "\\$&")) });
+    }
+    await press(user, "الصفحة 2", within(list));
+    await press(user, "إضافة شبكات حاسب (2)", within(list));
+    expect(await screen.findByText("نتيجة التحقق: يمكن تأكيد التسجيل")).toBeVisible();
     await press(user, "تأكيد التسجيل");
     expect(await screen.findByText("تم تسجيل المقررات بنجاح")).toBeVisible();
     expect(rows(await card("المقررات المسجلة"))).toHaveLength(6);
@@ -215,7 +224,8 @@ describe("registration", () => {
   });
 
   test("explains a missing prerequisite and does not offer the course", async () => {
-    await openAs(DEMO.student, "/course-registration");
+    const user = await openAs(DEMO.student, "/course-registration");
+    await press(user, "الصفحة 2", within(await card("المقررات الدراسية")));
     const row = await screen.findByRole("row", { name: /^نظرية الاحتمالات \(1\)/ });
     expect(row).toHaveTextContent("المتطلب السابق النظرية الإحصائية ر243 لم يُجتز بعد");
     expect(within(row).getByRole("button", { name: "غير متاح" })).toBeDisabled();
@@ -235,7 +245,9 @@ describe("registration", () => {
     const user = await openAs(DEMO.student, "/course-registration", () => draft(2));
     await screen.findByText("6 ساعات مختارة من حد أقصى 19 ساعة");
     await draft(4); // another tab
-    await press(user, "أضف للتسجيل", within((await screen.findAllByRole("row", { name: /ر367/ })).at(-1)));
+    const list = await card("المقررات الدراسية");
+    await press(user, "الصفحة 2", within(list));
+    await press(user, "إضافة شبكات حاسب (2)", within(list));
     expect(await screen.findByRole("alert")).toHaveTextContent("تغيرت البيانات");
     expect(await screen.findByText("12 ساعة مختارة من حد أقصى 19 ساعة")).toBeVisible();
   });
@@ -261,8 +273,8 @@ describe("registration", () => {
   test("is read-only after the period ends", async () => {
     await openAs(DEMO.closed, "/course-registration");
     expect(await screen.findByText("انتهت فترة تسجيل المقررات")).toBeVisible();
-    expect(rows(await card(/المقررات المقترحة/))[0]).toHaveTextContent("مقترح");
-    expect(screen.queryByRole("button", { name: /أضف|تأكيد/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/المقررات المقترحة/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /أضف|إضافة|تأكيد/ })).not.toBeInTheDocument();
   });
 });
 
@@ -313,9 +325,15 @@ describe("streaming choices", () => {
     expect(await names()).toEqual(start);
 
     await press(user, "تقديم رياضيات");
+    // Four of ten are ranked: the list cannot be saved yet.
+    expect(screen.getByText("باقي 6 رغبات لم تُرتَّب")).toBeVisible();
+    expect(screen.getByRole("button", { name: "حفظ الرغبات" })).toBeDisabled();
+    const others = await card(/البرامج المتاحة/);
+    for (let i = 0; i < 6; i++) await user.click(within(others).getAllByRole("button")[0]);
     await press(user, "حفظ الرغبات");
     expect(await screen.findByText("تم حفظ الرغبات")).toBeVisible();
-    expect(db.students[2].streaming.choiceIds).toEqual([1, 3, 2, 4]);
+    expect(db.students[2].streaming.choiceIds.slice(0, 4)).toEqual([1, 3, 2, 4]);
+    expect(db.students[2].streaming.choiceIds).toHaveLength(10);
   });
 
   test("accepts ten choices at most", async () => {
