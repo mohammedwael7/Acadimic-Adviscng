@@ -26,16 +26,11 @@ public sealed class ImprovementPlan : IAuditable
     {
         Guard.That(warningId is not null || riskId is not null, "PLAN_NEEDS_CAUSE",
             "An improvement plan must be linked to a risk or a warning.");
-        Guard.That(targetDate is null || targetDate >= startDate, Guard.InvalidValue,
-            "The target date is before the start date.");
         StudentId = studentId;
         AdvisorId = advisorId;
         WarningId = warningId;
         RiskId = riskId;
-        Goals = Guard.Required(goals, int.MaxValue, nameof(Goals));
-        Rationale = Guard.Optional(rationale, 1000, nameof(Rationale));
-        StartDate = startDate;
-        TargetDate = targetDate;
+        SetContent(goals, rationale, startDate, targetDate);
     }
 
     public int ImprovementPlanId { get; private set; }
@@ -56,6 +51,13 @@ public sealed class ImprovementPlan : IAuditable
     public Student Student { get; private set; } = null!;
     public Advisor Advisor { get; private set; } = null!;
     public IReadOnlyCollection<ImprovementPlanItem> Items => _items;
+
+    /// <summary>Changes the text and the dates. The cause and the author stay as they were.</summary>
+    public void Revise(string goals, string? rationale, DateOnly startDate, DateOnly? targetDate)
+    {
+        EnsureActive("edit the plan");
+        SetContent(goals, rationale, startDate, targetDate);
+    }
 
     /// <summary>Adds a step that does not change the term's courses.</summary>
     public ImprovementPlanItem AddStep(
@@ -98,6 +100,25 @@ public sealed class ImprovementPlan : IAuditable
 
     public void Cancel(string outcomeNote, DateTime now) =>
         Close(ImprovementPlanStatus.Cancelled, outcomeNote, now);
+
+    /// <summary>Corrects what was written at the closing. The closing time stays, and the plan does not open again.</summary>
+    public void CorrectOutcome(ImprovementPlanStatus status, string outcomeNote)
+    {
+        Guard.State(Status != ImprovementPlanStatus.Active, Status, "correct the outcome");
+        Guard.That(status != ImprovementPlanStatus.Active, Guard.InvalidValue, "A closed plan does not open again.");
+        OutcomeNote = Guard.Required(outcomeNote, 1000, nameof(OutcomeNote));
+        Status = status;
+    }
+
+    private void SetContent(string goals, string? rationale, DateOnly startDate, DateOnly? targetDate)
+    {
+        Guard.That(targetDate is null || targetDate >= startDate, Guard.InvalidValue,
+            "The target date is before the start date.");
+        Goals = Guard.Required(goals, int.MaxValue, nameof(Goals));
+        Rationale = Guard.Optional(rationale, 1000, nameof(Rationale));
+        StartDate = startDate;
+        TargetDate = targetDate;
+    }
 
     private ImprovementPlanItem Add(ImprovementPlanItem item)
     {
