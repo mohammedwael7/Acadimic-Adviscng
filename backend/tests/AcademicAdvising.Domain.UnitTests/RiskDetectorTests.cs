@@ -14,6 +14,10 @@ public class RiskDetectorTests
 
     private static CourseName Course(int id) => new(id, $"س {id}", $"مقرر {id}");
 
+    /// <summary>A course of this term that needs one course of every group.</summary>
+    private static PlannedCourse Needing(int course, params int[][] groups) =>
+        new(Course(course), [.. groups.Select(oneOf => oneOf.Select(Course).ToList())]);
+
     private static CourseAttempt[] Attempts(int course, params AttemptOutcome[] outcomes) =>
         [.. outcomes.Select(o => new CourseAttempt(Course(course), o))];
 
@@ -35,7 +39,7 @@ public class RiskDetectorTests
         Assert.Empty(Detect());
         Assert.Empty(Detect([Semester(3.2), Semester(3.1, term: Term.Second, level: 2)],
             Attempts(1, AttemptOutcome.Failed, AttemptOutcome.Passed),
-            planned: [new(Course(5), [Course(1)])]));
+            planned: [Needing(5, [1])]));
     }
 
     [Theory]
@@ -104,7 +108,7 @@ public class RiskDetectorTests
         AttemptOutcome? prerequisite, bool isRisk)
     {
         var risks = Detect(attempts: prerequisite is null ? [] : Attempts(1, prerequisite.Value),
-            planned: [new(Course(5), [Course(1)]), new(Course(6), [])]);
+            planned: [Needing(5, [1]), Needing(6)]);
 
         Assert.Equal(isRisk ? ["5"] : [], risks.Select(r => r.ScopeKey));
         Assert.All(risks, r => Assert.Contains("س 1 مقرر 1", r.Finding.ReasonText));
@@ -114,21 +118,32 @@ public class RiskDetectorTests
     public void Only_the_prerequisites_that_are_missing_are_named()
     {
         var risk = Assert.Single(Detect(attempts: Attempts(1, AttemptOutcome.Passed),
-            planned: [new(Course(5), [Course(1), Course(2)])]));
+            planned: [Needing(5, [1], [2])]));
 
         Assert.Equal("سجّل المتطلب الناقص أولًا: س 2 مقرر 2", risk.Finding.RecommendedNextStep);
     }
 
+    [Theory]
+    [InlineData(null, "سجّل المتطلب الناقص أولًا: س 1 مقرر 1 أو س 2 مقرر 2")]
+    [InlineData(2, null)]
+    public void One_of_the_alternatives_is_enough(int? passed, string? nextStep)
+    {
+        var risks = Detect(attempts: passed is null ? [] : Attempts(passed.Value, AttemptOutcome.Passed),
+            planned: [Needing(5, [1, 2])]);
+
+        Assert.Equal(nextStep, risks.SingleOrDefault()?.Finding.RecommendedNextStep);
+    }
+
     [Fact]
     public void A_planned_course_that_is_already_taken_is_no_risk() => Assert.Empty(
-        Detect(attempts: Attempts(5, AttemptOutcome.Pending), planned: [new(Course(5), [Course(1)])]));
+        Detect(attempts: Attempts(5, AttemptOutcome.Pending), planned: [Needing(5, [1])]));
 
     [Fact]
     public void Long_course_names_still_fit_the_columns()
     {
         var many = Enumerable.Range(1, 30).Select(i => new CourseName(i, $"س {i}", new string('م', 60))).ToList();
 
-        var finding = Assert.Single(Detect(planned: [new(Course(99), many)])).Finding;
+        var finding = Assert.Single(Detect(planned: [new(Course(99), [.. many.Select(c => new[] { c })])])).Finding;
 
         Assert.Equal((500, 300), (finding.ReasonText.Length, finding.RecommendedNextStep!.Length));
     }
@@ -180,7 +195,7 @@ public class RiskDetectorTests
         Assert.DoesNotContain(RiskType.HighAbsence, RiskDetector.Types);
         var found = Detect(
             [Semester(0.8, Probation), Semester(0.8, Probation)], Attempts(7, AttemptOutcome.Failed, AttemptOutcome.Failed),
-            [2], [new(Course(5), [Course(1)])]);
+            [2], [Needing(5, [1])]);
         Assert.Equal(RiskDetector.Types.Order(), found.Select(r => r.Type).Order());
     }
 }

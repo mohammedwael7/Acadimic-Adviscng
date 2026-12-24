@@ -39,4 +39,6 @@ public sealed record CourseName(int CourseId, string Code, string TitleAr)
 
 public sealed record CourseAttempt(CourseName Course, AttemptOutcome Outcome);
 
-public sealed record PlannedCourse(CourseName Course, IReadOnlyList<CourseName> Prerequisites);
+/// <param name="Course">The course.</param>
+/// <param name="Prerequisites">What the plan asks for: one course of every group.</param>
+public sealed record PlannedCourse(CourseName Course, IReadOnlyList<IReadOnlyList<CourseName>> Prerequisites);
