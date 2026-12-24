@@ -142,7 +142,7 @@ internal sealed class RiskRepository(AppDbContext context) : IRiskRepository
 
     public void Add(AcademicRisk risk) => context.AcademicRisks.Add(risk);
 
-    /// <summary>The required courses of this term in each student's plans, at every level, with what they need.</summary>
+    /// <summary>The required courses of this term in each student's plans, at every level, with what that plan asks for before.</summary>
     private async Task<ILookup<int, (byte? Level, PlannedCourse Course)>> GetTermCoursesAsync(
         IReadOnlyCollection<int> studentIds, Semester semester, CancellationToken cancellationToken)
     {
@@ -164,27 +164,19 @@ internal sealed class RiskRepository(AppDbContext context) : IRiskRepository
                 c.StudyPlanId,
                 c.RecommendedLevel,
                 Course = new CourseName(c.CourseId, c.Course.CourseCode, c.Course.TitleAr),
+                Prerequisites = c.Prerequisites.OrderBy(p => p.GroupNo).ThenBy(p => p.PrerequisiteCourse.CourseCode)
+                    .Select(p => new
+                    {
+                        p.GroupNo,
+                        Course = new CourseName(
+                            p.PrerequisiteCourseId, p.PrerequisiteCourse.CourseCode, p.PrerequisiteCourse.TitleAr),
+                    })
+                    .ToList(),
             })
             .ToListAsync(cancellationToken);
 
-        var courseIds = courses.Select(c => c.Course.CourseId).Distinct().ToList();
-        var prerequisites = (await (
-            from link in context.CoursePrerequisites
-            where courseIds.Contains(link.CourseId)
-            join start in context.Semesters on link.EffectiveFromSemesterId equals start.SemesterId
-            where start.StartDate <= semester.StartDate
-            where link.EffectiveToSemesterId == null || context.Semesters
-                .Any(end => end.SemesterId == link.EffectiveToSemesterId && end.StartDate >= semester.StartDate)
-            orderby link.PrerequisiteCourse.CourseCode
-            select new
-            {
-                link.CourseId,
-                Needs = new CourseName(
-                    link.PrerequisiteCourseId, link.PrerequisiteCourse.CourseCode, link.PrerequisiteCourse.TitleAr),
-            }).ToListAsync(cancellationToken)).ToLookup(p => p.CourseId, p => p.Needs);
-
-        var byPlan = courses.ToLookup(c => c.StudyPlanId, c => (
-            c.RecommendedLevel, new PlannedCourse(c.Course, [.. prerequisites[c.Course.CourseId]])));
+        var byPlan = courses.ToLookup(c => c.StudyPlanId, c => (c.RecommendedLevel, new PlannedCourse(
+            c.Course, [.. c.Prerequisites.GroupBy(p => p.GroupNo, p => p.Course).Select(oneOf => oneOf.ToList())])));
         return plans.SelectMany(p => byPlan[p.StudyPlanId], (p, course) => (p.StudentId, course))
             .ToLookup(p => p.StudentId, p => p.course);
     }

@@ -101,10 +101,11 @@ public static class RiskDetector
             .Select(a => a.Course.CourseId).ToHashSet();
         foreach (var planned in student.TermCourses.Where(c => !passedOrPending.Contains(c.Course.CourseId)))
         {
-            var missing = planned.Prerequisites.Where(p => !passedOrPending.Contains(p.CourseId)).ToList();
+            var missing = planned.Prerequisites
+                .Where(oneOf => !oneOf.Any(p => passedOrPending.Contains(p.CourseId))).ToList();
             if (missing.Count > 0)
             {
-                var names = string.Join("، ", missing);
+                var names = string.Join("، ", missing.Select(oneOf => string.Join(" أو ", oneOf)));
                 yield return About(RiskType.MissingPrereq, planned.Course, new(
                     RiskSeverity.Medium,
                     Shortened($"مقرر {planned.Course} في خطة هذا الفصل، ولا يمكن تسجيله قبل النجاح في: {names}", 500),
