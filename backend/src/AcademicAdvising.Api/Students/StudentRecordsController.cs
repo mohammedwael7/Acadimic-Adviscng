@@ -1,7 +1,9 @@
 using AcademicAdvising.Api.Common;
 using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Students;
+using AcademicAdvising.Domain.Identity;
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AcademicAdvising.Api.Students;
@@ -50,4 +52,13 @@ public sealed class StudentRecordsController : ApiControllerBase
     public async Task<ActionResult<AdvisorCard>> Advisor(
         string student, [FromServices] IQueryHandler<GetStudentAdvisor, AdvisorCard> handler,
         CancellationToken cancellationToken) => Respond(await handler.HandleAsync(new(student), cancellationToken));
+
+    /// <summary>
+    /// Replaces the phone number and the alternate email. Only for the signed-in student: the advisor reads them.
+    /// </summary>
+    [HttpPut("/api/v{version:apiVersion}/students/me/contact")]
+    [Authorize(Roles = nameof(RoleName.Student))]
+    public async Task<ActionResult<StudentContact>> SaveContact(
+        SaveStudentContact command, [FromServices] ICommandHandler<SaveStudentContact, StudentContact> handler,
+        CancellationToken cancellationToken) => Respond(await handler.HandleAsync(command, cancellationToken));
 }
