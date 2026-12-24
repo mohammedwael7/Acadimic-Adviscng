@@ -525,6 +525,12 @@ const routes = [
       const known = new Set(s.streaming.programs.map((p) => p.programId));
       if (s.streaming.state !== "Open")
         throw ruleBroken("تم قفل الرغبات", [fail("STREAMING_CLOSED", "لا يمكن تعديل الرغبات الآن")]);
+      // The team's rule: every possible choice is ranked, up to the most the period allows.
+      const required = Math.min(known.size, s.streaming.maxChoices);
+      if (ids.length !== required)
+        throw ruleBroken("قائمة الرغبات ناقصة", [
+          fail("STREAMING_INCOMPLETE", `يجب ترتيب كل الرغبات المتاحة (${required}) قبل الإرسال`),
+        ]);
       if (
         ids.length > s.streaming.maxChoices ||
         new Set(ids).size !== ids.length ||

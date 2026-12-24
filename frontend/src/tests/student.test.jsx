@@ -313,9 +313,15 @@ describe("streaming choices", () => {
     expect(await names()).toEqual(start);
 
     await press(user, "تقديم رياضيات");
+    // Four of ten are ranked: the list cannot be saved yet.
+    expect(screen.getByText("باقي 6 رغبات لم تُرتَّب")).toBeVisible();
+    expect(screen.getByRole("button", { name: "حفظ الرغبات" })).toBeDisabled();
+    const others = await card(/البرامج المتاحة/);
+    for (let i = 0; i < 6; i++) await user.click(within(others).getAllByRole("button")[0]);
     await press(user, "حفظ الرغبات");
     expect(await screen.findByText("تم حفظ الرغبات")).toBeVisible();
-    expect(db.students[2].streaming.choiceIds).toEqual([1, 3, 2, 4]);
+    expect(db.students[2].streaming.choiceIds.slice(0, 4)).toEqual([1, 3, 2, 4]);
+    expect(db.students[2].streaming.choiceIds).toHaveLength(10);
   });
 
   test("accepts ten choices at most", async () => {

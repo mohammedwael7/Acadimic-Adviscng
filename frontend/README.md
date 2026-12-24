@@ -72,6 +72,8 @@ A feature may use `shared` and its own portal's folders. When a second portal ne
 
 ## Rules to keep
 
+- Streaming choices are saved only when every possible choice is ranked: all the programs of the division, up to the
+  most the period allows. The mock refuses a shorter list (`STREAMING_INCOMPLETE`); the backend must refuse it too.
 - The student code is the student's password, and the national id is enough to get the code. Advisor screens show the
   university number (the student code, `studentNumber`), as the design does, and never the national id.
 - The registration has no approval step. The advisor only reads it.
