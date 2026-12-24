@@ -172,14 +172,22 @@ public sealed class DetectRisksTests(SqlServerFixture fixture) : RiskRunTest(fix
     {
         await LoadDemoAsync();
 
-        // ر 103 is in the first term of the plan of DEMO-005. Make it need ف 106, which the student never took.
-        var (course, needed) = await DbAsync(async db => (
+        // ر 103 is in the first term of the plan of DEMO-005. Make that plan ask for ف 106 or ف 102, which the
+        // student never took. An active plan cannot change, so the rows go in directly.
+        var (course, needed, other) = await DbAsync(async db => (
             await db.Courses.SingleAsync(c => c.CourseCode == "ر 103", Token),
-            await db.Courses.SingleAsync(c => c.CourseCode == "ف 106", Token)));
+            await db.Courses.SingleAsync(c => c.CourseCode == "ف 106", Token),
+            await db.Courses.SingleAsync(c => c.CourseCode == "ف 102", Token)));
         await ChangeAsync(async db =>
         {
-            db.Add(new Domain.Catalog.CoursePrerequisite(course.CourseId, needed.CourseId,
-                await db.Semesters.OrderBy(s => s.StartDate).Select(s => s.SemesterId).FirstAsync(Token)));
+            await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO StudyPlanCoursePrerequisites (StudyPlanId, CourseId, GroupNo, PrerequisiteCourseId)
+                SELECT p.StudyPlanId, {course.CourseId}, 1, needed.CourseId
+                FROM StudentStudyPlans p
+                JOIN Students s ON s.StudentId = p.StudentId AND s.StudentNumber = 'DEMO-005'
+                CROSS JOIN Courses needed
+                WHERE needed.CourseId IN ({needed.CourseId}, {other.CourseId})
+                """, Token);
             var enrollment = await db.Enrollments.SingleAsync(
                 e => e.Student.StudentNumber == "DEMO-005" && e.CourseId == course.CourseId, Token);
             enrollment.Drop();
@@ -188,7 +196,8 @@ public sealed class DetectRisksTests(SqlServerFixture fixture) : RiskRunTest(fix
         await DetectAsync();
         var risk = Assert.Single(await RisksAsync("DEMO-005"));
         Assert.Equal((RiskType.MissingPrereq, $"{course.CourseId}"), (risk.RiskType, risk.ScopeKey));
-        Assert.Contains("ف 106", risk.ReasonText);
+        Assert.Contains($"{needed.CourseCode} {needed.TitleAr}", risk.ReasonText);
+        Assert.Contains(" أو ", risk.ReasonText);
 
         await ChangeAsync(async db =>
         {
