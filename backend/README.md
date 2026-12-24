@@ -200,6 +200,8 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
 
 - `RecommendationPlanner` in the Domain orders what `RegistrationRules` allow: retakes, then what holds other required
   courses back, then late and current required courses, then electives, up to the student's own maximum.
+- A student with a low average needs exactly 14 hours. When the plan stops at 13, one course gives way to a longer one,
+  electives first, and an elective never replaces a required course. If no exchange helps, the plan stays short.
 - `SystemPlan` compares the stored plan with the rules on every read. Only a difference stores a new set, and the old one
   becomes `Superseded`. Nothing has to be scheduled. A running semester without an open period keeps its last plan.
 - Unpublished results are ignored, because a suggestion to repeat a course would reveal them.

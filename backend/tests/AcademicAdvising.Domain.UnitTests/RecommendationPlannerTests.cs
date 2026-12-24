@@ -162,6 +162,87 @@ public sealed class RecommendationPlannerTests : RegistrationRulesTest
     }
 
     [Fact]
+    [Trait("Task", "T09.6")]
+    public void A_choice_gives_way_to_a_longer_one_when_the_plan_is_too_short_to_confirm()
+    {
+        var facts = LowAverage(required: [201, 202, 203], choiceOfThreeHours: 910);
+
+        // 201, 202, 203, 901 and 902 are 13 hours, and nothing fits in the last one.
+        Assert.Equal([201, 202, 203, 901, 910], Ids(Plan(facts)));
+        Assert.Empty(Refusals(facts, [201, 202, 203, 901, 910]));
+    }
+
+    [Fact]
+    [Trait("Task", "T09.6")]
+    public void A_required_course_never_gives_way_to_a_choice()
+    {
+        var facts = WithHours(LowAverage(required: [201, 202, 203, 204], choiceOfThreeHours: 910), 2, 204);
+        Assert.Equal([201, 202, 203, 204, 910], Ids(Plan(facts)));
+
+        // Required courses alone are 13 hours, so the plan stays too short and the student sees it.
+        facts = WithHours(LowAverage(required: [201, 202, 203, 204, 205], choiceOfThreeHours: 910), 2, 204, 205);
+        Assert.Equal([201, 202, 203, 204, 205], Ids(Plan(facts)));
+    }
+
+    [Fact]
+    [Trait("Task", "T09.6")]
+    public void A_choice_that_opens_a_required_course_stays()
+    {
+        var facts = Requires(LowAverage(required: [201, 202, 203], choiceOfThreeHours: 910), 301, 902);
+
+        Assert.Equal([902, 201, 202, 203, 910], Ids(Plan(facts)));
+
+        // Nothing else can leave now: 201 to 203 are required too.
+        facts = Requires(facts, 302, 901);
+        Assert.Equal([901, 902, 201, 202, 203], Ids(Plan(facts)));
+    }
+
+    [Fact]
+    [Trait("Task", "T09.6")]
+    public void A_required_course_may_give_way_to_a_longer_required_one()
+    {
+        var facts = WithHours(LowAverage(required: [201, 202, 203, 204, 205, 206]), 2, 201, 202) with
+        {
+            FailedCourseIds = new HashSet<int> { 201, 202, 206 },
+        };
+
+        // In the normal order 201, 202, 206, 203 and 204 are 13 hours. 205 replaces the last course of 2 hours.
+        Assert.Equal([201, 206, 203, 204, 205], Ids(Plan(facts)));
+    }
+
+    [Fact]
+    [Trait("Task", "T09.6")]
+    public void A_plan_that_cannot_reach_the_minimum_stays_as_it_is() => Assert.Equal(
+        [201, 202, 203, 901, 902], Ids(Plan(LowAverage(required: [201, 202, 203]))));
+
+    /// <summary>A student limited to exactly 14 hours, who has only these required courses left in the term.</summary>
+    private static RegistrationFacts LowAverage(int[] required, int? choiceOfThreeHours = null)
+    {
+        var facts = Facts() with { Cgpa = 0.9m };
+        facts = facts with { PassedCourseIds = Passed(facts, required) };
+        if (choiceOfThreeHours is not { } id)
+        {
+            return facts;
+        }
+
+        facts = facts with
+        {
+            Curriculum = facts.Curriculum with
+            {
+                Courses = [.. facts.Curriculum.Courses, new(id, null, 3, "UNIV", GroupId + 1)],
+                Groups = [.. facts.Curriculum.Groups, new(GroupId + 1, 3, 1)],
+            },
+        };
+        return With(facts, id, c => c with { Offer = new(id, null, false) });
+    }
+
+    private static HashSet<int> Passed(RegistrationFacts facts, params int[] except) =>
+        [.. facts.PassedCourseIds, .. Courses(201, 10).Except(except)];
+
+    private static RegistrationFacts WithHours(RegistrationFacts facts, byte hours, params int[] courses) =>
+        courses.Aggregate(facts, (f, id) => With(f, id, c => c with { CreditHours = hours }));
+
+    [Fact]
     public void The_limit_of_courses_in_the_period_applies() => Assert.Equal(4, Plan(
         Facts() with { Period = new(PeriodType.Regular, IsOpen: true, MaxCourses: 4) }).Count);
 

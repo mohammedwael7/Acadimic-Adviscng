@@ -36,7 +36,8 @@ public static class RecommendationPlanner
 
         // An awaited course may turn out passed, so it already takes its place in a choice.
         var hoped = facts with { PassedCourseIds = facts.PassedCourseIds.Union(awaitedCourseIds).ToHashSet() };
-        var eligible = facts.Curriculum.Courses.DistinctBy(c => c.CourseId)
+        var planned = facts.Curriculum.Courses.DistinctBy(c => c.CourseId).ToList();
+        var eligible = planned
             .Where(c => !awaitedCourseIds.Contains(c.CourseId)
                 && RegistrationRules.CheckCourse(facts, c.CourseId).All(f => f.Severity != ValidationSeverity.Fail))
             .ToList();
@@ -49,19 +50,61 @@ public static class RecommendationPlanner
             .OrderBy(c => c.Choice!.Value.Rank).ThenByDescending(c => c.Opens.Count)
             .ThenBy(c => c.Course.Level ?? byte.MaxValue).ThenBy(c => c.Term)
             .ThenBy(c => facts.CodeOf(c.Course.CourseId), StringComparer.Ordinal)
-            .Select(c => c.Choice!.Value.Course);
+            .Select(c => c.Choice!.Value.Course).ToList();
 
-        var plan = new List<PlannedCourse>();
-        foreach (var course in candidates)
+        var plan = Fill(hoped, [], candidates.Select(c => c.CourseId));
+        var important = planned.Where(c => c.ElectiveGroupId is null).Select(c => c.CourseId).Union(opened.Keys).ToHashSet();
+        plan = LongEnough(hoped, plan, [.. candidates.Select(c => c.CourseId)], important) ?? plan;
+        return [.. candidates.Where(c => plan.Contains(c.CourseId))];
+    }
+
+    /// <summary>Adds every course that still fits, in this order.</summary>
+    private static List<int> Fill(RegistrationFacts facts, IEnumerable<int> start, IEnumerable<int> courseIds)
+    {
+        var plan = start.ToList();
+        foreach (var id in courseIds)
         {
-            if (Fits(hoped, [.. plan.Select(c => c.CourseId), course.CourseId]))
+            if (!plan.Contains(id) && Fits(facts, [.. plan, id]))
             {
-                plan.Add(course);
+                plan.Add(id);
             }
         }
 
         return plan;
     }
+
+    /// <summary>
+    /// A student with a low average must take exactly 14 hours, and courses of 2 and 3 hours can stop at 13. Then
+    /// one course gives way to a longer one, the last of the order first. A choice never takes the place of an
+    /// important course, so the hours do not delay what the student must finish.
+    /// </summary>
+    /// <param name="facts">The student in the semester.</param>
+    /// <param name="plan">The plan in the normal order.</param>
+    /// <param name="candidates">Every course that has a reason to be taken now, the most important first.</param>
+    /// <param name="important">The required courses, and the choices that a required course waits for.</param>
+    /// <returns>Null when the plan needs no change or no exchange helps.</returns>
+    private static List<int>? LongEnough(
+        RegistrationFacts facts, List<int> plan, IReadOnlyList<int> candidates, HashSet<int> important)
+    {
+        if (plan.Count == 0 || ReachesMinimum(facts, plan))
+        {
+            return null;
+        }
+
+        return (
+            from leaving in candidates.Where(plan.Contains).Reverse().OrderBy(important.Contains)
+            let rest = plan.Where(id => id != leaving).ToList()
+            from entering in candidates.Except(plan)
+            where !important.Contains(leaving) || important.Contains(entering)
+            where Fits(facts, [.. rest, entering])
+            let changed = Fill(facts, [.. rest, entering], candidates.Where(id => id != leaving))
+            where ReachesMinimum(facts, changed)
+            select changed).FirstOrDefault();
+    }
+
+    private static bool ReachesMinimum(RegistrationFacts facts, IReadOnlyList<int> courseIds) =>
+        RegistrationRules.Check(facts, courseIds).Findings
+            .All(f => f.RuleCode != RegistrationRuleCodes.CreditMin || f.Severity != ValidationSeverity.Fail);
 
     /// <summary>
     /// The plan covers the whole semester. Without this it would lose each course as soon as the student
