@@ -38,6 +38,12 @@ else
 }
 
 app.UseHttpsRedirection();
+if (app.Environment.IsDevelopment())
+{
+    // After the redirect, because a browser drops the token when a request moves from http to https.
+    app.UseSwaggerPage();
+}
+
 app.UseCors();
 app.UseRateLimiter();
 app.UseApiAuth();

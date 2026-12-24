@@ -51,6 +51,17 @@ dotnet run --project src/AcademicAdvising.Api
 `/health/live` answers when the process runs. `/health/ready` answers `Healthy` only when the database is reachable
 and has every migration. In Development, the OpenAPI document is at `/openapi/v1.json`.
 
+### Try the endpoints
+
+In Development, `/swagger` lists every endpoint (with `dotnet run`, <http://localhost:5084/swagger>):
+
+1. Open `POST /api/v1/auth/staff/login` or `student/login`, choose **Try it out**, and send the sign-in data.
+2. Copy `accessToken` from the answer.
+3. Choose **Authorize**, paste it without the word `Bearer`, and confirm.
+
+A lock marks the endpoints that need the token. It lasts 15 minutes, and after that they answer 401 until you sign in
+again. The page and the document do not exist outside Development.
+
 ## Load data
 
 The loader reads the folders in [data](data/README.md) and uses the same connection string. Look first with `--check`,

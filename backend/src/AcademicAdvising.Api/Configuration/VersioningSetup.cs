@@ -15,7 +15,7 @@ public static class VersioningSetup
                 options.GroupNameFormat = "'v'VVV";
                 options.SubstituteApiVersionInUrl = true;
             })
-            .AddOpenApi();
+            .AddOpenApi(options => options.Document.DescribeSignIn());
         return services;
     }
 }
