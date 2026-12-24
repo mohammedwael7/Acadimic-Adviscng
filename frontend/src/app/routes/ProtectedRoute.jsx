@@ -10,7 +10,7 @@ function ProtectedRoute({ children, role }) {
   if (!user)
     return (
       <Navigate
-        to={role === "Student" ? "/" : "/advisor/login"}
+        to={role === "Student" ? "/login" : "/advisor/login"}
         state={{ from: pathname + search }}
         replace
       />

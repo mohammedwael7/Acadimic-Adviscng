@@ -9,7 +9,7 @@ beforeEach(reset);
 const press = (user, name) => user.click(screen.getByRole("button", { name }));
 
 test("a student signs in with the national id and the student code", async () => {
-  const user = open("/");
+  const user = open("/login");
   await user.type(screen.getByLabelText("الرقم القومي"), DEMO.student.nationalId);
   await user.type(screen.getByLabelText("كود الطالب"), DEMO.student.studentCode);
   await press(user, "تسجيل الدخول");
@@ -18,7 +18,7 @@ test("a student signs in with the national id and the student code", async () =>
 });
 
 test("the student form checks the 14 digits before it asks the server", async () => {
-  const user = open("/");
+  const user = open("/login");
   await user.type(screen.getByLabelText("الرقم القومي"), "123abc");
   await press(user, "تسجيل الدخول");
   expect(screen.getByLabelText("الرقم القومي")).toHaveValue("123");
@@ -56,7 +56,7 @@ test("a temporary password must be changed before anything else", async () => {
 
 test("a private page asks for sign-in, then comes back to it", async () => {
   const user = open("/transcript");
-  expect(address()).toBe("/");
+  expect(address()).toBe("/login");
   await user.type(screen.getByLabelText("الرقم القومي"), DEMO.student.nationalId);
   await user.type(screen.getByLabelText("كود الطالب"), DEMO.student.studentCode);
   await press(user, "تسجيل الدخول");
@@ -84,7 +84,7 @@ test("the session ends in this tab when another tab signs out", async () => {
   await heading("الرئيسية");
   localStorage.removeItem(session.KEY);
   window.dispatchEvent(new StorageEvent("storage", { key: session.KEY }));
-  await waitFor(() => expect(address()).toBe("/"));
+  await waitFor(() => expect(address()).toBe("/login"));
 });
 
 test("shows a student code from the national id", async () => {

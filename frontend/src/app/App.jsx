@@ -15,6 +15,7 @@ import Courses from "../features/student/courses/Courses";
 import Dashboard from "../features/student/dashboard/Dashboard";
 import ForgotPassword from "../features/auth/ForgotPassword";
 import GetCode from "../features/auth/GetCode";
+import Landing from "../features/landing/Landing";
 import Login from "../features/auth/Login";
 import MeetingDetails from "../features/advisor/meetings/MeetingDetails";
 import MeetingRequest from "../features/student/advising/MeetingRequest";
@@ -33,7 +34,8 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Login />} />
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
       <Route path="/get-code" element={<GetCode />} />
       <Route path="/advisor/login" element={<AdvisorLogin />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
