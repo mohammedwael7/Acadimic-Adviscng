@@ -266,6 +266,26 @@ public sealed class HiddenReasonTests : RegistrationRulesTest
         201, awaited: 201, "SUMMER_ELIGIBLE");
 
     [Fact]
+    public void A_course_that_awaits_its_result_looks_the_same_after_a_pass_and_after_a_failure()
+    {
+        HashSet<int> awaited = [201];
+        var failed = Facts() with { FailedCourseIds = awaited, AwaitedCourseIds = awaited };
+        var passed = failed with
+        {
+            FailedCourseIds = NothingPassed,
+            PassedCourseIds = Courses(101, 10).Append(201).ToHashSet(),
+        };
+
+        var refusal = Assert.Single(RegistrationRules.CheckCourse(failed, 201));
+
+        Assert.Equal((AlreadyRegistered, ValidationSeverity.Fail), (refusal.RuleCode, refusal.Severity));
+        Assert.Equal([refusal], RegistrationRules.CheckCourse(passed, 201));
+        Assert.Equal(RegistrationRules.Check(passed, FifteenHours).Findings.ToHashSet(),
+            RegistrationRules.Check(failed, FifteenHours).Findings.ToHashSet());
+        Assert.Empty(RegistrationRules.CheckCourse(failed with { AwaitedCourseIds = NothingPassed }, 201));
+    }
+
+    [Fact]
     public void Another_awaited_result_hides_nothing()
     {
         var facts = With(Facts(), 201, c => c with { Prerequisites = [[555]] }) with

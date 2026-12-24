@@ -162,7 +162,7 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
 - A student who needs fewer hours than the minimum to graduate has no minimum (`CreditLimits`). An unpublished result
   counts as passed here.
 - The rules use every recorded result, but a reason never reveals one that is not published. A course whose own result is
-  not published has the code `ALREADY_REGISTERED` ("مسجل بالفعل"). A course that depends on such a result has
+  not published has the code `ALREADY_REGISTERED` ("مسجل بالفعل"), and nobody can take it again before that. A course that depends on such a result has
   `NOT_AVAILABLE_NOW` and a general message. The answer then leaves out the passed rules that are about results.
 - To change a draft from another feature, use `RequestEditor.ChangeAsync`. It checks the scope, the owner and the version.
 

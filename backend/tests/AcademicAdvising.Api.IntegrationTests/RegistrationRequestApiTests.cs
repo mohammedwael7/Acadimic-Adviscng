@@ -248,7 +248,8 @@ public sealed class RegistrationConfirmApiTests(SqlServerFixture sql) : Registra
     {
         await PrepareAsync();
         var (student, session) = await JoinedStudentAsync();
-        await ArrangeAsync(s => s.AddPastResultAsync(student, s.Courses[0], passed: false, cgpa: 2.5m));
+        await ArrangeAsync(async s => await PublishAsync(
+            await s.AddPastResultAsync(student, s.Courses[0], passed: false, cgpa: 2.5m), student));
 
         var confirmed = await RegisterAsync(session, Scenario.FifteenHours);
 

@@ -24,8 +24,12 @@ internal abstract class RegistrationRule(string code)
         IEnumerable<int> resultsOf, RegistrationFacts facts, string message, int courseId) =>
         !resultsOf.Any(facts.AwaitedCourseIds.Contains) ? Fail(message, courseId)
             : facts.AwaitedCourseIds.Contains(courseId)
-                ? new(RegistrationRuleCodes.AlreadyRegistered, ValidationSeverity.Fail,
-                    $"المقرر {facts.CodeOf(courseId)} مسجل بالفعل", courseId)
+                ? Awaiting(facts, courseId)
                 : new(RegistrationRuleCodes.NotAvailableNow, ValidationSeverity.Fail,
                     $"المقرر {facts.CodeOf(courseId)} غير متاح للتسجيل حاليًا", courseId);
+
+    /// <summary>One wording for every rule, so that a course is named once.</summary>
+    protected static RuleFinding Awaiting(RegistrationFacts facts, int courseId) => new(
+        RegistrationRuleCodes.AlreadyRegistered, ValidationSeverity.Fail,
+        $"المقرر {facts.CodeOf(courseId)} مسجل بالفعل", courseId);
 }

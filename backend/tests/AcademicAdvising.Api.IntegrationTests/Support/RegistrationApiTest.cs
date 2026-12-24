@@ -28,6 +28,15 @@ public abstract class RegistrationApiTest(SqlServerFixture sql) : AuthTest(sql)
         return true;
     });
 
+    /// <summary>Publishes the results of a semester for every program.</summary>
+    protected Task PublishAsync(Semester semester, Student student) => DbAsync(async db =>
+    {
+        var publication = new GradePublication(semester.SemesterId, ResultType.Final);
+        publication.Publish(student.UserId, UtcNow);
+        db.Add(publication);
+        return await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+    });
+
     protected async Task<(Student Student, Session Session)> JoinedStudentAsync(Advisor? advisor = null)
     {
         var student = await StudentAsync();
