@@ -23,7 +23,7 @@ public abstract class RegistrationRulesTest
         Int(AcademicRuleCodes.MinCreditLoad, 14), Int(AcademicRuleCodes.MaxCreditLoad, 19),
         Int(AcademicRuleCodes.MaxCreditLoadLowCgpa, 14), Int(AcademicRuleCodes.ProbationCreditLoad, 14),
         Int(AcademicRuleCodes.LastSemesterExtraCredits, 3), Int(AcademicRuleCodes.SummerMaxCredits, 6),
-        Int(AcademicRuleCodes.AddDropLastWeek, 1),
+        Int(AcademicRuleCodes.AddDropLastWeek, 1), Int(AcademicRuleCodes.TotalCredits, 126),
         new(AcademicRuleCodes.SummerOnlyForRetake, RuleValueType.Bool, "false", false));
 
     protected static readonly int[] FifteenHours = [201, 202, 203, 204, 205];
@@ -223,6 +223,9 @@ public sealed class HiddenReasonTests : RegistrationRulesTest
 {
     private static readonly HashSet<int> NothingPassed = [];
 
+    private const string AlreadyRegistered = "ALREADY_REGISTERED";
+
+    /// <summary>A course that awaits its own result is "already registered". Any other one gets a general text.</summary>
     private static void IsHidden(RegistrationFacts facts, int course, int awaited, string reason)
     {
         Assert.Equal(reason, Assert.Single(RegistrationRules.CheckCourse(facts, course)).RuleCode);
@@ -230,8 +233,10 @@ public sealed class HiddenReasonTests : RegistrationRulesTest
         var hidden = Assert.Single(RegistrationRules.CheckCourse(
             facts with { AwaitedCourseIds = new HashSet<int> { awaited } }, course));
 
-        Assert.Equal(("NOT_AVAILABLE_NOW", ValidationSeverity.Fail), (hidden.RuleCode, hidden.Severity));
-        Assert.Equal($"المقرر C{course} غير متاح للتسجيل حاليًا", hidden.Message);
+        var (code, message) = course == awaited
+            ? (AlreadyRegistered, $"المقرر C{course} مسجل بالفعل")
+            : ("NOT_AVAILABLE_NOW", $"المقرر C{course} غير متاح للتسجيل حاليًا");
+        Assert.Equal((code, ValidationSeverity.Fail, message), (hidden.RuleCode, hidden.Severity, hidden.Message));
     }
 
     [Fact]
@@ -261,6 +266,26 @@ public sealed class HiddenReasonTests : RegistrationRulesTest
         201, awaited: 201, "SUMMER_ELIGIBLE");
 
     [Fact]
+    public void A_course_that_awaits_its_result_looks_the_same_after_a_pass_and_after_a_failure()
+    {
+        HashSet<int> awaited = [201];
+        var failed = Facts() with { FailedCourseIds = awaited, AwaitedCourseIds = awaited };
+        var passed = failed with
+        {
+            FailedCourseIds = NothingPassed,
+            PassedCourseIds = Courses(101, 10).Append(201).ToHashSet(),
+        };
+
+        var refusal = Assert.Single(RegistrationRules.CheckCourse(failed, 201));
+
+        Assert.Equal((AlreadyRegistered, ValidationSeverity.Fail), (refusal.RuleCode, refusal.Severity));
+        Assert.Equal([refusal], RegistrationRules.CheckCourse(passed, 201));
+        Assert.Equal(RegistrationRules.Check(passed, FifteenHours).Findings.ToHashSet(),
+            RegistrationRules.Check(failed, FifteenHours).Findings.ToHashSet());
+        Assert.Empty(RegistrationRules.CheckCourse(failed with { AwaitedCourseIds = NothingPassed }, 201));
+    }
+
+    [Fact]
     public void Another_awaited_result_hides_nothing()
     {
         var facts = With(Facts(), 201, c => c with { Prerequisites = [[555]] }) with
@@ -283,7 +308,7 @@ public sealed class HiddenReasonTests : RegistrationRulesTest
         var afterFailure = RegistrationRules.Check(failed, [101, .. FifteenHours]);
 
         Assert.False(afterPass.CanConfirm);
-        Assert.Equal([("NOT_AVAILABLE_NOW", 101)], Refusals(passed, [101, .. FifteenHours]));
+        Assert.Equal([(AlreadyRegistered, 101)], Refusals(passed, [101, .. FifteenHours]));
         Assert.DoesNotContain(afterPass.Findings, f => f.RuleCode is "ALREADY_PASSED" or "PREREQ");
         Assert.Equal(afterPass.Findings.ToHashSet(), afterFailure.Findings.ToHashSet());
     }
@@ -340,6 +365,54 @@ public sealed class CreditLoadTests : RegistrationRulesTest
     [Fact]
     public void No_exception_lowers_the_minimum() => Assert.Equal([("CREDIT_MIN", null)],
         Refusals(Facts() with { Overrides = [Exception(RegistrationRuleCodes.CreditMin)] }, 201));
+
+    /// <summary>Everything is passed, which is 126 hours, except the last courses of Level 4 and some choices.</summary>
+    private static RegistrationFacts Graduating(int missingCourses, int missingChoices = 0) => Facts() with
+    {
+        AcademicLevel = 4,
+        PassedCourseIds =
+            Courses(101, 10).Union(Courses(201, 10)).Union(Courses(301, 10)).Union(Courses(401, 10 - missingCourses))
+                .Union(Courses(901, 3 - missingChoices)).ToHashSet(),
+    };
+
+    [Fact]
+    public void A_student_who_needs_less_than_the_minimum_to_graduate_has_no_minimum()
+    {
+        Assert.Equal((0, 19), CreditLimits.Of(Graduating(missingCourses: 4)));
+        Assert.Empty(Refusals(Graduating(missingCourses: 4), 410));
+    }
+
+    [Fact]
+    public void A_student_who_needs_the_minimum_or_more_keeps_it()
+    {
+        var needsFourteen = Graduating(missingCourses: 4, missingChoices: 1);
+
+        Assert.Equal((14, 19), CreditLimits.Of(needsFourteen));
+        Assert.Equal([("CREDIT_MIN", null)], Refusals(needsFourteen, 410));
+    }
+
+    [Fact]
+    public void An_awaited_result_counts_as_passed_so_the_limit_reveals_nothing()
+    {
+        var awaited = new HashSet<int> { 406 };
+        var passed = Graduating(missingCourses: 4) with { AwaitedCourseIds = awaited };
+        var failed = Graduating(missingCourses: 5) with { AwaitedCourseIds = awaited };
+
+        Assert.Equal((0, 19), CreditLimits.Of(passed));
+        Assert.Equal(CreditLimits.Of(passed), CreditLimits.Of(failed));
+    }
+
+    [Fact]
+    public void The_last_term_lifts_the_minimum_of_a_period_and_not_the_limit_of_a_low_average()
+    {
+        var facts = Graduating(missingCourses: 1) with
+        {
+            Period = new(PeriodType.Late, true, MinCredits: 6),
+            Cgpa = 0.9m,
+        };
+
+        Assert.Equal((0, 14), CreditLimits.Of(facts));
+    }
 
     [Fact]
     public void The_summer_has_six_hours_at_most_and_no_minimum()

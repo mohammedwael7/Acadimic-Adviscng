@@ -26,7 +26,7 @@ Every column must be present, and a value can be empty where the table says so. 
 | `students.csv` | `NationalId` | `StudentCode` never changes. `ProgramCode` and `ProgramFrom` are empty before streaming. |
 | `advisor-assignments.csv` | `StudentCode` | A new advisor ends the old assignment. |
 | `offerings.csv` | `CourseCode`, `Semester` | An empty `Capacity` means no limit. |
-| `registration-periods.csv` | `Semester`, `Type` | Times need an offset, such as `2026-09-20T08:00+03:00`. |
+| `registration-periods.csv` | `Semester`, `Type` | Times need an offset, such as `2026-09-20T08:00+03:00`. A `Regular` period without both times runs from a week before the semester to a month after its first day. Load it as `Open` in advance: students can register only inside its times. |
 | `academic-records.csv` | `StudentCode`, `CourseCode`, `Semester` | `Outcome` is `Registered`, `Graded`, `Absent` or `Deprived`. `Total` is out of 100, `FinalTheory` is the exam's own mark (out of 70, or 60 with a practical). The system works out the grade. |
 
 A semester in another file is written as `2026/2027 First`.

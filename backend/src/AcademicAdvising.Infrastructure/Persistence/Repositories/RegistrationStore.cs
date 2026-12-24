@@ -74,6 +74,11 @@ internal sealed class RegistrationStore(AppDbContext context) : IRegistrationSto
             .GroupBy(e => e.CourseId).Select(g => new { g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken);
 
+    public Task<RegistrationPeriod?> GetPeriodAsync(int periodId, CancellationToken cancellationToken = default) =>
+        context.RegistrationPeriods.SingleOrDefaultAsync(p => p.PeriodId == periodId, cancellationToken);
+
+    public void Add(RegistrationPeriod period) => context.RegistrationPeriods.Add(period);
+
     public void Add(AuditLog entry) => context.AuditLogs.Add(entry);
 
     public void Add(Notification notification) => context.Notifications.Add(notification);

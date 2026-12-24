@@ -20,6 +20,7 @@ public sealed class RecommendedPlanTests
         Rule(AcademicRuleCodes.MinCreditLoad, RuleValueType.Int, "14"),
         Rule(AcademicRuleCodes.MaxCreditLoad, RuleValueType.Int, "19"),
         Rule(AcademicRuleCodes.LowCgpaThreshold, RuleValueType.Decimal, "1.00"),
+        Rule(AcademicRuleCodes.TotalCredits, RuleValueType.Int, "146"),
     ]);
 
     private readonly Dictionary<string, int> _ids = [];

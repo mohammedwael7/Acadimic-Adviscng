@@ -2,7 +2,7 @@ using AcademicAdvising.Domain.AcademicCalendar;
 
 namespace AcademicAdvising.Domain.Registration.Rules;
 
-/// <summary>Art. 14-1. The regulations give no exception to the minimum, not even in the last semester.</summary>
+/// <summary>Art. 14-1. No exception of the council lowers it. For the last term see <see cref="CreditLimits"/>.</summary>
 internal sealed class CreditMinRule() : RegistrationRule(RegistrationRuleCodes.CreditMin)
 {
     public override IEnumerable<RuleFinding> Check(RegistrationChange change)

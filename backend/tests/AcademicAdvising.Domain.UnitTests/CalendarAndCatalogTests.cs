@@ -42,6 +42,17 @@ public class CalendarTests
         Assert.Equal(week, NewSemester().WeekOf(Today.AddDays(days)));
 
     [Fact]
+    public void The_usual_registration_runs_from_the_week_before_the_semester_to_a_month_after_its_start()
+    {
+        var semester = new Semester("2026/2027", Term.First, new(2026, 9, 19), new(2027, 1, 14));
+
+        var (opensAt, closesAt) = RegistrationPeriod.UsualWindow(semester.StartDate);
+
+        Assert.Equal(new DateTime(2026, 9, 12, 0, 0, 0, DateTimeKind.Utc), opensAt);
+        Assert.Equal(new DateTime(2026, 10, 19, 0, 0, 0, DateTimeKind.Utc), closesAt);
+    }
+
+    [Fact]
     public void Registration_is_open_only_inside_its_window_after_it_was_opened()
     {
         var period = NewPeriod();

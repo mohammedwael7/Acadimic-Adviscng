@@ -53,6 +53,13 @@ public sealed class RegistrationPeriod : ICreatedAt
 
     public Semester Semester { get; private set; } = null!;
 
+    /// <summary>
+    /// The window of the ordinary registration. It opens a week before the semester (Art. 13-1) and closes a month
+    /// after its first day. Art. 13-2 ends it with the first week, but the college decided on a month.
+    /// </summary>
+    public static (DateTime OpensAt, DateTime ClosesAt) UsualWindow(DateOnly semesterStart) =>
+        (AsUtc(semesterStart.AddDays(-7)), AsUtc(semesterStart.AddMonths(1)));
+
     public void Reschedule(DateTime opensAt, DateTime closesAt)
     {
         Guard.State(State != PeriodState.Closed, State, "move the registration period");
@@ -80,4 +87,6 @@ public sealed class RegistrationPeriod : ICreatedAt
     /// <summary>Open now means both the state and the scheduled window allow it (Art. 13).</summary>
     public bool IsOpenAt(DateTime now) =>
         State == PeriodState.Open && now >= ScheduledOpenAt && now < ScheduledCloseAt;
+
+    private static DateTime AsUtc(DateOnly date) => date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 }
