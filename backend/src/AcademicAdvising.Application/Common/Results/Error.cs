@@ -15,6 +15,9 @@ public enum ErrorType
 
     /// <summary>The input is well formed, but an academic rule refuses it.</summary>
     RuleViolation,
+
+    /// <summary>Something the system depends on is not set up or does not answer.</summary>
+    Unavailable,
 }
 
 public sealed record FieldError(string Field, string Message);
@@ -51,6 +54,8 @@ public sealed record Error
     public static Error Conflict(
         string message = "تغيرت البيانات. أعد التحميل ثم حاول مرة أخرى", string code = "CONFLICT") =>
         new(ErrorType.Conflict, code, message);
+
+    public static Error Unavailable(string message, string code) => new(ErrorType.Unavailable, code, message);
 
     public static Error RuleViolation(string message, IReadOnlyList<RuleViolation> violations) =>
         violations.Count > 0

@@ -117,6 +117,7 @@ dotnet run --project src/AcademicAdvising.StreamingCommand -- 2025/2026 --as adm
 | `Jwt:SigningKey` | Required. A secret of at least 32 bytes. Changing it signs everybody out of their access token. |
 | `Jwt:Issuer`, `Audience`, `AccessTokenMinutes` | Optional. An access token lasts 15 minutes. |
 | `Login:MaxFailedAttempts`, `LockMinutes`, `SessionDays`, `MinPasswordLength` | 5 attempts, 15 minutes, 7 days, 8 characters. All temporary, because the documents give no number (OQ-13). |
+| `Login:ResetCodeMinutes`, `ResetMaxAttempts`, `ResetResendSeconds` | A reset code works for 15 minutes and 5 wrong guesses, and another one is sent after 60 seconds. Temporary (OQ-13). |
 | `Cors:AllowedOrigins` | The addresses of the frontend, without a slash at the end. Development allows `http://localhost:5173`. Set it on every deployment, or browsers are refused. |
 | `RateLimiting:Login:PermitLimit`, `WindowSeconds` | Login attempts per address. The documents give no number, so 10 per 60 seconds is temporary (OQ-13). |
 | `Email:Host`, `Port`, `Security`, `UserName`, `Password`, `FromAddress`, `FromName`, `TimeoutSeconds` | The mail server. Without a host nothing is sent and every email is recorded as skipped. `Password` is a secret. |
@@ -148,9 +149,23 @@ Academic numbers never go here. They are rows in `AcademicRules`.
 | `POST refresh` | A new pair. Each refresh token works once: a second use ends the session, so two browser tabs must share one renewal. |
 | `POST logout`, `GET me` | Signed-in users. |
 | `POST change-password` | Staff. It answers a new session and ends all others. |
+| `POST password-reset/request-code` | Staff who forgot the password: `{ email }`. Emails a code of 5 digits. |
+| `POST password-reset/verify-code` | `{ email, code }`. Checks the code and does not use it up. |
+| `POST password-reset/reset` | `{ email, code, newPassword }`. Sets the password, opens a locked account and ends every session. |
 
 A user with a temporary password gets `mustChangePassword: true`, and 403 `PASSWORD_CHANGE_REQUIRED` everywhere until it
 is changed. An access token keeps working for up to 15 minutes after the account is deactivated.
+
+About the password reset:
+
+- `request-code` always answers 204, also for an unknown, inactive or student account, so it never tells who has one.
+  Without a mail server it answers everybody 503 `EMAIL_UNAVAILABLE`.
+- The code goes only to the university email, and only when `Users.EmailVerifiedAt` is set. The loader sets it. The
+  alternate email is for contact and never receives a code.
+- `PasswordResetCodes` holds one row per user with the hash of the code. It is a technical table like `RefreshTokens`.
+  The email with the code waits in memory (`IEmailQueue`) and never in `Notifications`, so the code is nowhere in the
+  database. When the process stops before sending, the user asks again.
+- Both steps count wrong codes. After the limit the code stops working, and no other is sent until its time is over.
 
 ## Registration
 

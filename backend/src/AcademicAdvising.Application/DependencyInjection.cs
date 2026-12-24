@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IStudentScope, StudentScope>();
         services.AddScoped<SessionStarter>();
         services.AddScoped<CredentialCheck>();
+        services.AddScoped<PasswordResetAccess>();
         services.AddScoped<MeetingAccess>();
         services.AddScoped<INotifier, Notifier>();
         services.AddScoped<RegistrationContext>();

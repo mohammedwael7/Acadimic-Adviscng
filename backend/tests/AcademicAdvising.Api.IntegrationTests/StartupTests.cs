@@ -2,6 +2,7 @@ using System.Net;
 using AcademicAdvising.Api.IntegrationTests.Support;
 using AcademicAdvising.Application.Advising;
 using AcademicAdvising.Application.Advisors;
+using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Catalog;
 using AcademicAdvising.Application.Common.Jobs;
 using AcademicAdvising.Application.Common.Persistence;
@@ -77,6 +78,8 @@ public sealed class StartupTests : IDisposable
     [InlineData(typeof(INotifier))]
     [InlineData(typeof(INotificationRepository))]
     [InlineData(typeof(IEmailSender))]
+    [InlineData(typeof(IEmailQueue))]
+    [InlineData(typeof(IPasswordResetCodeRepository))]
     [InlineData(typeof(ICatalogRepository))]
     [InlineData(typeof(IStudentFileRepository))]
     [InlineData(typeof(IAdvisorRepository))]

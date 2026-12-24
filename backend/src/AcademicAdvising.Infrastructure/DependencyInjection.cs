@@ -76,6 +76,9 @@ public static class DependencyInjection
         services.AddOptions<LoginSettings>().Bind(configuration.GetSection(LoginSettings.Section))
             .ValidateDataAnnotations().ValidateOnStart();
         services.AddSingleton(provider => ToPolicy(provider.GetRequiredService<IOptions<LoginSettings>>().Value));
+        services.AddSingleton(
+            provider => ToResetPolicy(provider.GetRequiredService<IOptions<LoginSettings>>().Value));
+        services.AddScoped<IPasswordResetCodeRepository, PasswordResetCodeRepository>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenIssuer, TokenIssuer>();
         services.AddScoped<IAuditTrail, AuditTrail>();
@@ -100,6 +103,7 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddSingleton(provider => ToPolicy(provider.GetRequiredService<IOptions<EmailSettings>>().Value));
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddSingleton<IEmailQueue, EmailQueue>();
     }
 
     private static EmailPolicy ToPolicy(EmailSettings settings) => new(
@@ -108,6 +112,10 @@ public static class DependencyInjection
     private static AuthPolicy ToPolicy(LoginSettings settings) => new(
         settings.MaxFailedAttempts, TimeSpan.FromMinutes(settings.LockMinutes),
         TimeSpan.FromDays(settings.SessionDays), settings.MinPasswordLength);
+
+    private static PasswordResetPolicy ToResetPolicy(LoginSettings settings) => new(
+        TimeSpan.FromMinutes(settings.ResetCodeMinutes), settings.ResetMaxAttempts,
+        TimeSpan.FromSeconds(settings.ResetResendSeconds));
 
     private static string RequiredConnectionString(IConfiguration configuration)
     {

@@ -30,18 +30,23 @@ public abstract class AuthTest : IDisposable
     private static readonly SemaphoreSlim SemesterLock = new(1);
     private static int _sequence;
 
-    protected AuthTest(SqlServerFixture sql)
-        : this(sql.ConnectionString)
+    protected AuthTest(SqlServerFixture sql, FakeMailServer? mail = null)
+        : this(sql.ConnectionString, mail)
     {
     }
 
-    protected AuthTest(string connection)
+    protected AuthTest(string connection, FakeMailServer? mail = null)
     {
         // Starts at the real time, because the token check of ASP.NET Core always uses the real clock.
         Clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
-        Host = new ApiHost { Clock = Clock }
+        Host = new ApiHost { Clock = Clock, Mail = mail }
             .With($"ConnectionStrings:{DependencyInjection.ConnectionStringName}", connection)
             .With("RateLimiting:Login:PermitLimit", "1000");
+        if (mail is not null)
+        {
+            Host.With("Email:Host", "mail.test").With("Email:FromAddress", "advising@test.edu");
+        }
+
         Client = Host.Https();
     }
 

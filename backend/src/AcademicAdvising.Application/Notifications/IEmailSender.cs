@@ -14,4 +14,16 @@ public interface IEmailSender
     Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default);
 }
 
+/// <summary>
+/// For an email with a secret, which must never be stored like a notification. It waits in memory and is lost when
+/// the process stops, and the user asks again. The request does not wait for the mail server either, because a slower
+/// answer would tell that the account exists.
+/// </summary>
+public interface IEmailQueue
+{
+    void Enqueue(EmailMessage message);
+
+    IAsyncEnumerable<EmailMessage> ReadAllAsync(CancellationToken cancellationToken);
+}
+
 public sealed class EmailDeliveryException(string message, Exception? inner = null) : Exception(message, inner);

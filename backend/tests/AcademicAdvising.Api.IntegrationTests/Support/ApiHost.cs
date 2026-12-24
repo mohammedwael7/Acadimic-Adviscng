@@ -2,7 +2,9 @@ using System.Collections.Concurrent;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AcademicAdvising.Application.Common.Messaging;
+using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Infrastructure;
+using AcademicAdvising.Infrastructure.Tests.Support;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +36,9 @@ public sealed class ApiHost : WebApplicationFactory<Program>, ILogEventSink
     /// <summary>Set it to move the time in a test.</summary>
     public TimeProvider Clock { get; init; } = TimeProvider.System;
 
+    /// <summary>Set it to read the emails instead of sending them.</summary>
+    public FakeMailServer? Mail { get; init; }
+
     public ConcurrentQueue<LogEvent> Logs { get; } = [];
 
     public ApiHost With(string key, string value)
@@ -59,6 +64,11 @@ public sealed class ApiHost : WebApplicationFactory<Program>, ILogEventSink
         {
             services.AddSingleton<ILogEventSink>(this);
             services.AddSingleton(Clock);
+            if (Mail is not null)
+            {
+                services.AddSingleton<IEmailSender>(Mail);
+            }
+
             services.AddHandlersFrom(typeof(ApiHost).Assembly);
             services.AddControllers().AddApplicationPart(typeof(ApiHost).Assembly);
         });

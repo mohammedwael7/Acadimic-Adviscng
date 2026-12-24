@@ -1724,6 +1724,30 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AcademicAdvising.Domain.Identity.PasswordResetCode", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("FailedAttempts")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("PasswordResetCodes");
+                });
+
             modelBuilder.Entity("AcademicAdvising.Domain.Identity.RefreshToken", b =>
                 {
                     b.Property<long>("RefreshTokenId")
@@ -3882,6 +3906,16 @@ namespace AcademicAdvising.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("PrerequisiteCourse");
+                });
+
+            modelBuilder.Entity("AcademicAdvising.Domain.Identity.PasswordResetCode", b =>
+                {
+                    b.HasOne("AcademicAdvising.Domain.Identity.User", "User")
+                        .WithOne()
+                        .HasForeignKey("AcademicAdvising.Domain.Identity.PasswordResetCode", "UserId")
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("AcademicAdvising.Domain.Identity.RefreshToken", b =>
