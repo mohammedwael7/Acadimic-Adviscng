@@ -10,8 +10,19 @@ namespace AcademicAdvising.Api.IntegrationTests.Support;
 /// The registration endpoints on a real database. Each test has its own semester, and names it in its requests,
 /// because other tests have open periods at the same time.
 /// </summary>
-public abstract class RegistrationApiTest(SqlServerFixture sql) : AuthTest(sql)
+public abstract class RegistrationApiTest : AuthTest
 {
+    protected RegistrationApiTest(SqlServerFixture sql)
+        : base(sql)
+    {
+    }
+
+    /// <summary>For a test with a database of its own, where its period is the only open one.</summary>
+    protected RegistrationApiTest(string connection)
+        : base(connection)
+    {
+    }
+
     protected RegistrationScenario Scenario { get; private set; } = null!;
 
     protected int SemesterId => Scenario.Semester.SemesterId;

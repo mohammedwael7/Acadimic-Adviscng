@@ -45,7 +45,13 @@ internal sealed record AttemptCourse(int CourseId, string Code, string TitleAr, 
 /// <summary>A semester as the student may see it. A null figure is not published or not calculated.</summary>
 internal sealed record RecordedSemester(
     SemesterItem Semester, bool ResultsPublished, IReadOnlyList<Attempt> Attempts, decimal? SemesterGpa,
-    decimal? CumulativeGpa, StandingItem? Standing);
+    decimal? CumulativeGpa, StandingItem? Standing)
+{
+    /// <summary>The hours passed. Null until the results are published.</summary>
+    public int? EarnedCredits => ResultsPublished
+        ? Attempts.Where(a => a.Status == CourseStatus.Passed).Sum(a => a.CreditHours)
+        : null;
+}
 
 /// <summary>A student's record without anything that is not published. Oldest semester first.</summary>
 internal sealed record StudentRecord(IReadOnlyList<RecordedSemester> Semesters)

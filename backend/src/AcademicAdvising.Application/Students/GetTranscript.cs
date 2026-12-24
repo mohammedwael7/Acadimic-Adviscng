@@ -57,9 +57,7 @@ internal sealed class GetTranscriptHandler(
         recorded.Semester.SemesterId, recorded.Semester.AcademicYear, recorded.Semester.Term,
         recorded.ResultsPublished, recorded.SemesterGpa, recorded.CumulativeGpa, recorded.Standing,
         recorded.Attempts.Sum(a => a.CreditHours),
-        recorded.ResultsPublished
-            ? recorded.Attempts.Where(a => a.Status == CourseStatus.Passed).Sum(a => a.CreditHours)
-            : null,
+        recorded.EarnedCredits,
         [.. recorded.Attempts.Select(a => new TranscriptCourse(
             a.Course.CourseId, a.Course.Code, a.Course.TitleAr, a.Course.TitleEn, a.CreditHours, a.AttemptNo,
             a.IsExempted, a.Status, a.Grade?.Letter, a.Grade?.NameAr, a.Grade?.Points, a.Grade?.Percentage))]);

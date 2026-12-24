@@ -15,6 +15,12 @@ namespace AcademicAdvising.Api.Students;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class StudentRecordsController : ApiControllerBase
 {
+    /// <summary>The first page: figures, registration, risks, the next meeting and the latest notifications.</summary>
+    [HttpGet("dashboard")]
+    public async Task<ActionResult<StudentDashboard>> Dashboard(
+        string student, [FromServices] IQueryHandler<GetStudentDashboard, StudentDashboard> handler,
+        CancellationToken cancellationToken) => Respond(await handler.HandleAsync(new(student), cancellationToken));
+
     /// <summary>The personal and academic data, with the progress towards graduation.</summary>
     [HttpGet("profile")]
     public async Task<ActionResult<StudentProfile>> Profile(

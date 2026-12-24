@@ -16,6 +16,9 @@ public sealed class RegistrationCheck
     /// <summary>The hours of the student's whole semester after the change.</summary>
     public int TotalCredits => _change.TotalCredits;
 
+    /// <summary>Every course of the student's semester after the request.</summary>
+    public IReadOnlyList<int> SemesterCourseIds => _change.Semester;
+
     public IReadOnlyList<int> AddedCourseIds => _change.Added;
 
     /// <summary>Only the add/drop week drops courses.</summary>
