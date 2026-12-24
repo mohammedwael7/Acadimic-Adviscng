@@ -1,8 +1,0 @@
-﻿NationalId,StudentCode,FullNameAr,FullNameEn,Email,Gender,Nationality,DivisionCode,AdmissionSemester,ProgramCode,ProgramFrom
-29900000000001,DEMO-001,طالب تجريبي 1 (متفوق),,student1@demo.example.edu,Male,مصري,MATH,2025/2026 First,,
-29900000000002,DEMO-002,طالب تجريبي 2 (متفوق),,student2@demo.example.edu,Female,مصري,SCI,2025/2026 First,,
-29900000000003,DEMO-003,طالب تجريبي 3 (إنذار أول),,student3@demo.example.edu,Male,مصري,MATH,2025/2026 First,,
-29900000000004,DEMO-004,طالب تجريبي 4 (إنذار ثان),,student4@demo.example.edu,Female,مصري,SCI,2025/2026 First,,
-29900000000005,DEMO-005,طالب تجريبي 5 (مستجد),,student5@demo.example.edu,Male,مصري,MATH,2026/2027 First,,
-29900000000006,DEMO-006,طالب تجريبي 6 (مستجد),,student6@demo.example.edu,Female,مصري,SCI,2026/2027 First,,
-29900000000007,DEMO-007,طالب تجريبي 7 (أعاد في الصيفي),,student7@demo.example.edu,Male,مصري,MATH,2025/2026 First,,

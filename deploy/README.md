@@ -1,5 +1,8 @@
 # Deploy (Docker)
 
+> **مهم:** `backend/` رجع للنسخة القديمة (models بس، من غير database ولا migrations)، فـ `docker compose up` للمشروع كامل **مش هيشتغل** دلوقتي.
+> الفرونت لوحده بيشتغل على الـ mock بـ `npm run dev` من فولدر `frontend`. النسخة الكاملة محفوظة في الفرع `backup/main-before-backend-revert-2026-12-24`.
+
 الفولدر ده بيشغّل المشروع كامل على جهازك بأمر واحد: **SQL Server + Backend (ASP.NET Core) + Frontend (React على nginx)**.
 
 ## المتطلبات
@@ -38,4 +41,4 @@ docker compose down -v             # إيقاف ومسح الداتابيز
 `Server=localhost,1433;Database=AcademicAdvising;User Id=sa;Password=<الباسورد اللي في .env>;TrustServerCertificate=True`
 
 ## CI
-`.github/workflows/docker-ci.yml` بيبني الـ images ويشغّل الـ stack كامل ويختبره مع كل push أو PR بيعدّل في `backend/` أو `frontend/` أو `deploy/`.
+`.github/workflows/docker-ci.yml` بيبني image الفرونت بس ويختبرها، مع كل push أو PR بيعدّل في `frontend/` أو `deploy/`.

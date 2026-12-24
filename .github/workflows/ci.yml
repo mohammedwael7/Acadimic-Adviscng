@@ -33,7 +33,7 @@ jobs:
       - run: npm test
 
   backend:
-    name: Backend (build, tests per layer)
+    name: Backend (build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -43,29 +43,8 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - run: dotnet build -c Release
-      # An entity or configuration changed without a migration: the build and tests can still pass, and the database
-      # breaks later. dotnet ef builds the API host, which refuses to start without a connection string, so it gets a
-      # placeholder. Nothing connects to it.
-      - name: Migrations match the model
-        env:
-          ConnectionStrings__AcademicAdvising: Server=ci-placeholder;Database=AcademicAdvising;TrustServerCertificate=True
-        run: |
-          dotnet tool restore
-          dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
-            -p src/AcademicAdvising.Infrastructure -s src/AcademicAdvising.Api
-      # One step per layer, inner layer first, so a red step names the layer that broke.
-      - name: Domain layer
-        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Domain.UnitTests
-      - name: Curriculum seed data
-        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.SeedData.Tests
-      - name: Application layer
-        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Application.Tests
-      # Testcontainers starts a real SQL Server in Docker.
-      - name: Infrastructure layer
-        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Infrastructure.Tests
-      - name: Api layer
-        run: dotnet test -c Release --no-build --project tests/AcademicAdvising.Api.IntegrationTests
+      # There is no test project yet. When one is added to the .slnx, add a dotnet test step here.
+      - run: dotnet build AcademicAdvisingProject.slnx -c Release
 
   dependencies:
     name: Dependencies (known vulnerabilities)
@@ -82,8 +61,8 @@ jobs:
       - name: NuGet packages
         working-directory: backend
         run: |
-          dotnet restore
-          dotnet list package --vulnerable --include-transitive | tee nuget-audit.txt
+          dotnet restore AcademicAdvisingProject.slnx
+          dotnet list AcademicAdvisingProject.slnx package --vulnerable --include-transitive | tee nuget-audit.txt
           if grep -q "has the following vulnerable packages" nuget-audit.txt; then
             echo "::error::A NuGet package has a known vulnerability. See the list above."
             exit 1

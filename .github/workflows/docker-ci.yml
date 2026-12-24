@@ -1,29 +1,28 @@
 name: Docker CI
 
-# بيتأكد إن deploy/ شغال: بيبني الـ images، بيشغّل المشروع كامل بـ docker compose،
-# وبيختبر إن الفرونت والباك والربط بينهم شغالين.
+# بيبني image الفرونت من deploy/ وبيختبر إنها شغالة.
+# الباك والـ migrations مش هنا: backend/ رجع للنسخة القديمة اللي مفيهاش database ولا /health.
+# لما يبقى فيه API و migrations، رجّعوا اختبار الـ stack كامل (موجود في backup/main-before-backend-revert-2026-12-24).
 
 on:
   push:
     branches: [ main ]
     paths:
-      - 'backend/**'
       - 'frontend/**'
       - 'deploy/**'
       - '.github/workflows/docker-ci.yml'
   pull_request:
     branches: [ main ]
     paths:
-      - 'backend/**'
       - 'frontend/**'
       - 'deploy/**'
       - '.github/workflows/docker-ci.yml'
   workflow_dispatch:
 
 jobs:
-  compose:
+  frontend-image:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
 
     defaults:
       run:
@@ -47,59 +46,26 @@ jobs:
       - name: Validate compose file
         run: docker compose config --quiet
 
-      - name: Build images
-        run: docker compose build
+      - name: Build frontend image
+        run: docker compose build frontend
 
-      - name: Start stack
-        run: docker compose up -d
-
-      - name: Migrations applied
-        run: |
-          # migrate بيشتغل مرة وبيقفل: لازم يكون خلص بـ exit code 0
-          for i in $(seq 1 60); do
-            STATE=$(docker compose ps -a --format '{{.State}} {{.ExitCode}}' migrate)
-            case "$STATE" in
-              "exited 0") echo "migrations applied"; exit 0 ;;
-              exited*) echo "::error::migrate failed: $STATE"; exit 1 ;;
-            esac
-            sleep 5
-          done
-          echo "::error::migrate did not finish in time"; exit 1
+      - name: Start frontend
+        # nginx مش بيبدأ لو اسم backend مش معروف، فبنديله عنوان وهمي
+        run: docker run -d --name frontend --add-host backend:127.0.0.1 -p 3000:80 academic-advising-frontend
 
       - name: Smoke test
         run: |
           set -e
           FRONT=http://localhost:3000
-          BACK=http://localhost:5084
-
-          echo "-> Backend /health/live"
-          curl -fsS --retry 30 --retry-delay 3 --retry-all-errors "$BACK/health/live"; echo
-
-          echo "-> Backend /health/ready (database reachable and every migration applied)"
-          curl -fsS --retry 30 --retry-delay 3 --retry-all-errors "$BACK/health/ready"; echo
 
           echo "-> Frontend serves the React app"
-          curl -fsS "$FRONT/" | grep -q 'id="root"'
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors "$FRONT/" | grep -q 'id="root"'
 
           echo "-> React Router fallback (deep link returns index.html)"
           curl -fsS "$FRONT/student/transcript" | grep -q 'id="root"'
 
-          echo "-> nginx forwards /api/ to the Backend"
-          # GET /api/v1/auth/me من غير token: الباك لازم يرد 401 (لو nginx مش واصل للباك هيرد 502)
-          CODE=$(curl -s -o /dev/null -w '%{http_code}' "$FRONT/api/v1/auth/me")
-          echo "status: $CODE"
-          if [ "$CODE" != "401" ]; then
-            echo "::error::expected 401 from the backend through nginx, got $CODE"; exit 1
-          fi
-
           echo "All checks passed"
 
-      - name: Show container status and logs
+      - name: Show logs
         if: always()
-        run: |
-          docker compose ps -a
-          docker compose logs --no-color --tail=200
-
-      - name: Tear down
-        if: always()
-        run: docker compose down -v
+        run: docker logs frontend
