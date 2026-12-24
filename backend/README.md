@@ -300,6 +300,7 @@ The other side is told through `INotifier`, in the application and by email.
 | `GET students/{student}/transcript` | Every semester and attempt, with the grades and averages. |
 | `GET students/{student}/study-plan` | The division plan and the program plan, with the state of each course. |
 | `GET students/{student}/advisor` | The current advisor. 404 `ADVISOR_NOT_ASSIGNED` when there is none. |
+| `PUT students/me/contact` | The student replaces the own `phoneNumber` and `alternateEmail`. An empty or missing one is removed, so send both. |
 | `GET departments`, `divisions`, `programs?divisionId=` | Reference lists. |
 | `GET courses?search=&level=&departmentId=&page=&pageSize=` | The active courses, in pages of up to 100. |
 | `GET courses/{id}?student=`, `courses/{id}/prerequisites?student=` | One course, by the plan of the student. |

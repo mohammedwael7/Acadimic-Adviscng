@@ -1,8 +1,8 @@
-using System.Net.Mail;
 using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Results;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.Common.Validation;
 using FluentValidation;
 
 namespace AcademicAdvising.Application.Advisors;
@@ -16,13 +16,9 @@ internal sealed class SaveAdvisorContactValidator : AbstractValidator<SaveAdviso
 {
     public SaveAdvisorContactValidator()
     {
-        RuleFor(c => c.PhoneNumber).MaximumLength(20).Matches(@"^\s*(\+?[0-9]+)?\s*$").WithName("رقم التواصل");
-        RuleFor(c => c.AlternateEmail).MaximumLength(256).Must(BeAnAddress).WithName("البريد البديل")
-            .WithMessage("أدخل بريدًا إلكترونيًا صحيحًا");
+        RuleFor(c => c.PhoneNumber).PhoneNumber();
+        RuleFor(c => c.AlternateEmail).AlternateEmail();
     }
-
-    private static bool BeAnAddress(string? email) => string.IsNullOrWhiteSpace(email)
-        || (MailAddress.TryCreate(email.Trim(), out var parsed) && parsed.Address == email.Trim());
 }
 
 internal sealed class SaveAdvisorContactHandler(
