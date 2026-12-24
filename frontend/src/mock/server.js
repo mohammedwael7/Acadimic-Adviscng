@@ -108,7 +108,13 @@ const limits = (s) => {
 };
 const meetingView = (m) => {
   const s = find(db.students, "studentId", m.studentId);
-  return { ...m, studentName: s.fullName, programName: s.program, advisorName: db.advisor.fullName };
+  return {
+    ...m,
+    studentName: s.fullName,
+    studentNumber: s.studentNumber,
+    programName: s.program,
+    advisorName: db.advisor.fullName,
+  };
 };
 const suggestedSet = (s) => {
   const items = s.suggested.map((r, i) => ({

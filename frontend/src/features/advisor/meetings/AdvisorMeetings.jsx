@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { CalendarDays, Plus, Search } from "lucide-react";
 import MeetingDialog from "./MeetingDialog";
-import { PROGRAM, STUDENT } from "../students/studentColumns";
+import { NUMBER, PROGRAM, STUDENT } from "../students/studentColumns";
 import { Badge, Button, Card, Empty, Loaded, Page, Table, Tabs } from "../../../shared/ui";
 import { useApi } from "../../../shared/hooks/useApi";
 import { getMeetings } from "../../../shared/services/followUp";
 import { dateText, timeText } from "../../../shared/utils/format";
-import { MEETING_STATUS } from "../../../shared/utils/labels";
+import { MEETING_MODE, MEETING_STATUS } from "../../../shared/utils/labels";
 
 const GROUPS = [
   { key: "upcoming", text: "القادمة", states: ["Scheduled"] },
@@ -17,6 +17,7 @@ const GROUPS = [
 
 const COLUMNS = [
   STUDENT,
+  NUMBER,
   PROGRAM,
   { head: "الموضوع", cell: (m) => m.topic },
   {
@@ -24,6 +25,7 @@ const COLUMNS = [
     cell: (m) => (m.scheduledAt ? dateText(m.scheduledAt) : `طُلب في ${dateText(m.requestedAt)}`),
   },
   { head: "الوقت", cell: (m) => timeText(m.scheduledAt) || "لم يُحدد" },
+  { head: "نوع اللقاء", cell: (m) => MEETING_MODE[m.mode] ?? "—" },
   { head: "الحالة", cell: (m) => <Badge {...MEETING_STATUS[m.status]} /> },
   {
     head: "الإجراء",
@@ -43,6 +45,12 @@ function AdvisorMeetings() {
   const [adding, setAdding] = useState(false);
   const requests = query.data?.filter((m) => m.status === "Requested").length ?? 0;
   const { states } = GROUPS.find((g) => g.key === tab);
+  const text = words.trim();
+  const shown =
+    query.data?.filter(
+      (m) =>
+        states.includes(m.status) && (m.studentName.includes(text) || (m.studentNumber ?? "").includes(text)),
+    ) ?? [];
 
   return (
     <Page
@@ -54,7 +62,10 @@ function AdvisorMeetings() {
         </Button>
       }
     >
-      <Card title="جدول اللقاءات الإرشادية">
+      <Card
+        title="جدول اللقاءات الإرشادية"
+        badge={query.data && { text: `${shown.length} مواعيد في العرض`, type: "info" }}
+      >
         <Tabs
           label="اللقاءات"
           value={tab}
@@ -67,26 +78,25 @@ function AdvisorMeetings() {
         <div className="search-box">
           <Search size={18} />
           <input
-            aria-label="ابحث باسم الطالب"
-            placeholder="ابحث باسم الطالب"
+            aria-label="ابحث باسم الطالب أو الرقم الجامعي"
+            placeholder="ابحث باسم الطالب أو الرقم الجامعي..."
             value={words}
             onChange={(e) => setWords(e.target.value)}
           />
         </div>
         <Loaded query={query}>
-          {(all) => {
-            const rows = all.filter((m) => states.includes(m.status) && m.studentName.includes(words.trim()));
-            return rows.length ? (
+          {() =>
+            shown.length ? (
               <Table
                 label="جدول اللقاءات الإرشادية"
-                rows={rows}
+                rows={shown}
                 columns={COLUMNS}
                 rowKey={(m) => m.meetingId}
               />
             ) : (
               <Empty icon={CalendarDays} title="لا توجد لقاءات هنا" />
-            );
-          }}
+            )
+          }
         </Loaded>
       </Card>
       {adding && <MeetingDialog onClose={() => setAdding(false)} onDone={query.reload} />}

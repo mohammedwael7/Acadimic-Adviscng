@@ -92,7 +92,7 @@ These are used here and are **not in the API document yet**. The backend has to 
 - `POST /auth/password-reset/request-code`, `verify-code` and `reset`
 - `request` and `editableUntil` in the current registration period
 - `suggestions` in the improvement plans of a student, for the advisor only
-- `studentNumber` in each row of `GET /advisor/students` (the profile already returns it)
+- `studentNumber` in each row of `GET /advisor/students` and in every meeting (the profile already returns it)
 - `PUT /improvement-plans/{id}/outcome`: the advisor corrects the result (`Completed` or `Cancelled`) and the note of a
   plan that is already closed
 - `studentId` and `meetingId` in a notification, to open its subject

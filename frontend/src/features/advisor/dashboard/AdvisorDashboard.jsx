@@ -1,7 +1,7 @@
 import { CalendarDays, ChevronLeft, FileText, Info, TriangleAlert, Users } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import StreamingNoticeDialog from "./StreamingNoticeDialog";
-import { LEVEL, PROGRAM, STUDENT, STUDENT_COLUMNS } from "../students/studentColumns";
+import { LEVEL, NUMBER, PROGRAM, STUDENT, STUDENT_COLUMNS } from "../students/studentColumns";
 import { Badge, Button, Card, Empty, Loaded, Page, Table } from "../../../shared/ui";
 import { useAuth } from "../../auth/AuthContext";
 import { useApi } from "../../../shared/hooks/useApi";
@@ -29,6 +29,7 @@ const ALERT_LINK = {
 };
 const REGISTRATION_COLUMNS = [
   STUDENT,
+  NUMBER,
   PROGRAM,
   LEVEL,
   { head: "آخر تحديث", cell: (r) => dateText(r.updatedAt) },

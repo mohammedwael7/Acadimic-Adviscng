@@ -241,7 +241,7 @@ describe("meetings", () => {
     await waitFor(() => expect(rows(list)).toHaveLength(3));
     await user.click(screen.getByRole("tab", { name: "طلبات معلقة (2)" }));
     expect(rows(list)).toHaveLength(2);
-    await user.type(screen.getByLabelText("ابحث باسم الطالب"), "كريم");
+    await user.type(screen.getByLabelText("ابحث باسم الطالب أو الرقم الجامعي"), "كريم");
     expect(rows(list)).toHaveLength(1);
   });
 
@@ -264,10 +264,19 @@ describe("meetings", () => {
     expect(await screen.findByRole("button", { name: "إعادة الجدولة" })).toBeVisible();
   });
 
+  test("a scheduled meeting shows its student, number and time", async () => {
+    await open("/advisor/meetings/1");
+    expect(await screen.findByRole("heading", { name: "تفاصيل لقاء مجدول", level: 1 })).toBeVisible();
+    expect(screen.getByText("ZAG-2025-00421")).toBeVisible();
+    expect(screen.getByText("تاريخ اللقاء")).toBeVisible();
+  });
+
   test("a refusal needs a reason", async () => {
     const user = await open("/advisor/meetings/5");
-    await user.click(await screen.findByRole("button", { name: "رفض" }));
+    await user.click(await screen.findByRole("button", { name: "رفض الطلب" }));
     const box = await dialog("رفض طلب اللقاء");
+    expect(box).toHaveTextContent("سلمى عماد فوزي");
+    expect(box).toHaveTextContent("طلب بتاريخ");
     await press(user, "تأكيد الرفض", within(box));
     expect(within(box).getByText("اكتب السبب")).toBeVisible();
     await user.type(within(box).getByRole("textbox"), "خارج الاختصاص");
