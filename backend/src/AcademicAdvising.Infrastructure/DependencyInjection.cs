@@ -10,6 +10,7 @@ using AcademicAdvising.Application.ImprovementPlans;
 using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
+using AcademicAdvising.Application.Results;
 using AcademicAdvising.Application.Streaming;
 using AcademicAdvising.Application.Students;
 using AcademicAdvising.Infrastructure.Advising;
@@ -81,6 +82,7 @@ public static class DependencyInjection
         services.TryAddScoped<IRequestContext, NoRequestContext>();
         services.AddScoped<DataImporter>();
         services.AddScoped<IStreamingRepository, StreamingRepository>();
+        services.AddScoped<IResultsRepository, ResultsRepository>();
         services.AddScoped<IAdvisorRepository, AdvisorRepository>();
         services.AddFollowUp(configuration);
         return services;

@@ -126,15 +126,15 @@ public sealed class DetectRisksTests(SqlServerFixture fixture) : RiskRunTest(fix
     public async Task Results_that_are_not_published_give_no_risk()
     {
         await LoadDemoAsync(publish: false);
-        await WarnAsync("DEMO-003", 1, WarningReason.LowCgpa);
+        await WarnAsync("DEMO-003", 2, WarningReason.LowCgpa);
 
         Assert.Equal(0, (await DetectAsync()).RisksCreated);
 
         await PublishAsync(ResultType.CumulativeGpa);
         Assert.NotEqual(0, (await DetectAsync()).RisksCreated);
 
-        // The warning belongs to the running semester, whose CGPA is still hidden.
-        Assert.DoesNotContain(await RisksAsync("DEMO-003"), r => r.RiskType == RiskType.WarningStatus);
+        // The first warning is from last year. The second belongs to the running semester, whose CGPA is still hidden.
+        Assert.Equal(1, (await RiskAsync("DEMO-003", RiskType.WarningStatus)).MetricValue);
     }
 
     [Fact]

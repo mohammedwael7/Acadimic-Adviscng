@@ -10,6 +10,7 @@ ASP.NET Core (.NET 10), EF Core 10 and SQL Server, in four layers. References po
 | `src/AcademicAdvising.Api` | The HTTP host. |
 | `src/AcademicAdvising.DataLoader` | A command that loads college data from CSV files. |
 | `src/AcademicAdvising.StreamingCommand` | A command that distributes Level 1 students over the programs. |
+| `src/AcademicAdvising.ResultsCommand` | A command that closes a semester and publishes its results. |
 
 ## Run it locally
 
@@ -64,6 +65,30 @@ dotnet run --project src/AcademicAdvising.DataLoader -- data/level1 data/program
 One error anywhere saves nothing, and every error names its file and line. Loading the same files again changes nothing.
 Staff find their temporary password in the file you named: hand them out, then delete it. Loading results does not
 publish them to students. Never load `data/demo` into a real database.
+
+## Close a semester and publish its results
+
+Load every result of the running semester with `academic-records.csv` first. An absent student has a result too. Then
+an administrator closes the semester, and publishes as a separate decision (BR-PUB-01). `--check` shows the result of any
+of these and saves nothing:
+
+```bash
+dotnet run --project src/AcademicAdvising.ResultsCommand -- close 2026/2027 First --as admin@demo.example.edu --check
+dotnet run --project src/AcademicAdvising.ResultsCommand -- close 2026/2027 First --as admin@demo.example.edu
+dotnet run --project src/AcademicAdvising.ResultsCommand -- publish 2026/2027 First --as admin@demo.example.edu
+dotnet run --project src/AcademicAdvising.ResultsCommand -- withdraw 2026/2027 First --as admin@demo.example.edu
+```
+
+- Closing locks the results and calculates the averages, the level, the standing and the warnings of Art. 22. It is all
+  or nothing, and it refuses a semester in which a registration has no result.
+- A low CGPA gives the first warning and a repeated one the second. There is no third: `DISMISSAL_RISK` only alerts, and
+  the college council decides. `WarningLedger` keeps the warnings equal to the standings, also for loaded history.
+- Students and advisors see nothing before `publish`. That also tells the students, and checks the risks. A warning ends
+  when the CGPA that ended it is published, because its end would reveal that CGPA.
+- `--only Final,SemesterGpa` publishes some types. An average is never visible while the final results are hidden.
+  `--program` decides for one program, and wins over what is set for all.
+- Every command can run again: nothing is added twice and nobody is told twice. Closing a closed semester calculates
+  again, which is how a corrected grade takes effect.
 
 ## Distribute the students over the programs
 
