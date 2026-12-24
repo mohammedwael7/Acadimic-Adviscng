@@ -235,6 +235,26 @@ The other side is told through `INotifier`, in the application and by email.
 - `PUT advisor/profile` replaces `phoneNumber` and `alternateEmail`, and an empty or missing one is removed, so send
   both. Everything else belongs to the Admin (decided on 2026-12-24).
 
+## Improvement plans
+
+| Endpoint under `/api/v1` | For |
+| --- | --- |
+| `GET improvement-plans?studentId=` | The student (`me`) and the current advisor. The active plans come first, then the closed ones. |
+| `POST improvement-plans` | The current advisor. It needs `riskId` (open) or `warningId` (active). A student can have several active plans. |
+| `PUT improvement-plans/{id}` | The current advisor replaces the text and the steps. 409 `REGISTRATION_CLOSED` once the registration of the semesters it names is over. |
+| `POST improvement-plans/{id}/close` | `{ status, outcomeNote }` with `Completed` or `Cancelled`. |
+| `PUT improvement-plans/{id}/outcome` | Corrects the result and the note of a closed plan, also after the registration. |
+
+- The advisor writes every plan. The system creates none, and a plan registers nothing and blocks nothing.
+- `changeType` holds the difference from the system's plan of `targetSemesterId`. A course outside that plan must be
+  `Added`. The rule `IMPROVEMENT_PLAN_MAX_COURSES` allows 2 added and 2 removed courses in a semester, for all active
+  plans of the student together.
+- An added course passes the same `RegistrationRules` as a registration, and the changed term stays inside the limits of
+  the hours. Broken rules answer 422. A semester whose courses do not change is not checked again.
+- Registration is over when the `Regular` (or `Summer`) period of the semester ended. Late and add/drop do not extend it.
+- Every change is audited as `PlanChange` with the old and new values, and the student is told.
+- Manual warnings (`POST warnings`) are Phase 2.
+
 ## Student records and catalog
 
 | Endpoint under `/api/v1` | Answers |

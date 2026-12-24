@@ -67,7 +67,7 @@ public static class RecommendationPlanner
     /// The plan covers the whole semester. Without this it would lose each course as soon as the student
     /// registers it.
     /// </summary>
-    private static RegistrationFacts WithoutRegistration(RegistrationFacts facts) => facts with
+    internal static RegistrationFacts WithoutRegistration(RegistrationFacts facts) => facts with
     {
         RegisteredCredits = new Dictionary<int, byte>(),
         Courses = facts.Courses.ToDictionary(c => c.Key, c =>

@@ -6,6 +6,7 @@ using AcademicAdvising.Application.Common.Jobs;
 using AcademicAdvising.Application.Common.Persistence;
 using AcademicAdvising.Application.Common.Security;
 using AcademicAdvising.Application.FollowUp;
+using AcademicAdvising.Application.ImprovementPlans;
 using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
@@ -65,6 +66,7 @@ public static class DependencyInjection
         services.AddScoped<IMeetingRepository, MeetingRepository>();
         services.AddScoped<IAdvisingNoteRepository, AdvisingNoteRepository>();
         services.AddScoped<IMeetingNotifier, MeetingNotifier>();
+        services.AddScoped<IImprovementPlanRepository, ImprovementPlanRepository>();
 
         services.AddOptions<JwtSettings>().Bind(configuration.GetSection(JwtSettings.Section))
             .ValidateDataAnnotations()
