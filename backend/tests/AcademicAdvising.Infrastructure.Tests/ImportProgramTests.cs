@@ -37,7 +37,10 @@ public sealed class ImportProgramTests(SqlServerFixture fixture) : ImportTest(fi
         Assert.NotEqual(Find("ب", "ج 221").CourseId, Find("جف", "ج 221").CourseId);
 
         Assert.Equal(["ر 212"], Find("س", "ر 311").Prerequisites.Select(p => p.PrerequisiteCourse.CourseCode));
-        Assert.Equal("ج 223", Find("جف", "ج 411").UnknownPrerequisites);
+
+        // Their prerequisites are in no plan of the student, so they are cancelled.
+        Assert.Empty(Find("ج", "ج 412").Prerequisites);
+        Assert.Null(Find("جف", "ج 411").UnknownPrerequisites);
 
         StudyPlanCourse Find(string program, string code) =>
             plans[program].Courses.Single(c => c.Course.CourseCode == code);

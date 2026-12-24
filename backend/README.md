@@ -195,8 +195,8 @@ others cannot be taken. The rules live in `Domain/Registration/Rules`, one class
 - `SystemPlan` compares the stored plan with the rules on every read. Only a difference stores a new set, and the old one
   becomes `Superseded`. Nothing has to be scheduled. A running semester without an open period keeps its last plan.
 - Unpublished results are ignored, because a suggestion to repeat a course would reveal them.
-- `RecommendedPlanTests` follows the plan through all 28 real programs. Its `Blocked` list names what nobody can register
-  because the regulations require a course outside the plan.
+- `RecommendedPlanTests` follows the plan through all 28 real programs. Every required
+  course and choice must be done in its term.
 
 ## Errors and logs
 
