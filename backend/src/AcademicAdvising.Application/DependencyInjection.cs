@@ -3,6 +3,7 @@ using AcademicAdvising.Application.Advising;
 using AcademicAdvising.Application.Auth;
 using AcademicAdvising.Application.Common.Messaging;
 using AcademicAdvising.Application.Common.Security;
+using AcademicAdvising.Application.ImprovementPlans;
 using AcademicAdvising.Application.Notifications;
 using AcademicAdvising.Application.Recommendations;
 using AcademicAdvising.Application.Registration;
@@ -28,6 +29,9 @@ public static class DependencyInjection
         services.AddScoped<RequestEditor>();
         services.AddScoped<RegistrationJournal>();
         services.AddScoped<SystemPlan>();
+        services.AddScoped<PlanAccess>();
+        services.AddScoped<PlanStepChecker>();
+        services.AddScoped<PlanJournal>();
         services.AddScoped<StudentRecordReader>();
         services.AddScoped<ProgressCalculator>();
         return services.AddHandlersFrom(typeof(DependencyInjection).Assembly);
