@@ -29,7 +29,7 @@ describe("dashboard", () => {
   test("opens the subject of an alert", async () => {
     const user = await open("/advisor/dashboard");
     const alerts = await card("تنبيهات ذات أولوية");
-    await user.click(within(alerts).getByRole("link", { name: /معدل تراكمي أقل من 1.00/ }));
+    await user.click(within(alerts).getByRole("link", { name: /معدل تراكمي أقل من 1.00.*مريم/ }));
     expect(address()).toBe("/advisor/students/2?tab=improvement");
   });
 
